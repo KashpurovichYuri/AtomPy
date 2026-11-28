@@ -23,7 +23,10 @@ and d blocks -- <L²> and <S²> cannot tell one configuration of a term
 from another), the committed E(2) anchors, the pin-on-pur gate at
 (4,12)@r1, the certified component class at (6,13), the s channel's
 pair at (6,13)@r1).  The constrained route refuses at birth (its
-seed, its trap check).
+seed, its trap check).  A route subset without a declared expectation
+(``casscf`` alone) leaves a notes-only ledger: the leg dumps it and
+exits 1 without a verdict -- its rows stand on their birth
+certificates.
 
 WHAT IS DISCLOSED: the per-root tables, the E(2) mean over the roots
 that are priced, the free-vs-pinned energy difference, each
@@ -625,6 +628,15 @@ def main(argv=None) -> int:
     if args.base:
         print()
         _increments(args.base)
+    if not v.gated:
+        # a route subset without a declared expectation (casscf alone)
+        # leaves a notes-only ledger: the leg claims no verdict, and
+        # its rows stand on their birth certificates
+        v.dump()
+        print("  no assertion was registered: the route subset carries "
+              "no declared expectation -- not a verdict (exit 1)",
+              flush=True)
+        return 1
     ok = v.report()
     return 0 if ok else 1
 

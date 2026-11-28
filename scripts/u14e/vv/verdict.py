@@ -31,13 +31,20 @@ class Verdict:
         lines were printed with its case; nothing is printed here."""
         self.rows.extend(tuple(r) for r in rows)
 
+    @property
+    def gated(self) -> bool:
+        """Whether a check was registered -- a leg without one has no
+        verdict (:meth:`dump`)."""
+        return any(kind == "check" for _name, _ok, kind in self.rows)
+
     def _print(self, empty_ok: bool) -> list:
         checks = [(n, ok) for n, ok, kind in self.rows if kind == "check"]
         if not checks and not empty_ok:
             raise ValueError(
                 "the verdict carries no assertion -- a leg gates on "
                 "something (a notes-only ledger is dumped, not reported)")
-        print("\n===== verdict =====", flush=True)
+        print("\n===== " + ("ledger (notes only -- no verdict)" if empty_ok
+                           else "verdict") + " =====", flush=True)
         for name, ok, kind in self.rows:
             tag = ("PASS" if ok else "FAIL") if kind == "check" \
                 else "REPORT"
