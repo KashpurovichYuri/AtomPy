@@ -399,11 +399,18 @@ per-contraction ΔE certificate). State, ticket 45 (2026-11-20): the
 PT2 wave is DONE on all seven atoms — the lane seam (the store's
 readout twin), the ladders collected/rendered/gated (the combined
 gate ALL GREEN, 1259 roots; the per-atom green logs committed), the
-CAS-size flagship read (the corrected ladder PREFERS (4,12) — the
-(4,15) promotion double-counts dynamic correlation).  Declared-out
+CAS-size flagship read — its "the corrected ladder prefers (4,12)"
+is NOT physics: an empty active orbital moves E(2) between Koopmans
+classes (README · Analysis; map F12, 2026-11-28), so NEVPT2 totals
+never rank windows that differ by one.  Declared-out
 classes recorded in the ticket: the uncs' lane substrate steer, the
 semi legs' Löwdin needles, the same-l distilled legs (the future
-seam).  Next: the wave review + the Stage-3 adoption
+seam).  State, the U14e V&V wave (2026-11-28): the minimal
+frozen-core window of every size 12–26 is in the V&V table (the
+`radial@pur` block — the composition-preserving state average; the
+free trio beside it), the E(2) analysis is in the README, and the
+records the map carries are F9–F12 (map Issues).  Next: the wave
+review + the Stage-3 adoption
 decision (map Disposition candidates) is the user's call; beyond it
 the candidates: spin–orbit, transition moments, g-factors.
 

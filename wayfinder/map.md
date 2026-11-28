@@ -338,26 +338,35 @@ configuration-inert).
   radial -0.174.  Runners-up: size 22, two second d radials -2.107
   (vs second f + p -6.661); size 26, three f radials -6.365 (vs
   second f + second d + 2s -11.087).
-  F12 (MEASURED 2026-11-28; probe_u14e_e2_radials + log) E(2) of the
-     (4,N) family is 98% the FROZEN 6s^2 6p^6 7s^2 shell's
-     correlation: six of the eight Koopmans classes carry a core hole
-     (-336.4 of -342.7 mEh); the valence shell's own correlation into
-     virtuals (Sr, Srs) is -8.4 mEh.  It is PARTITION-DEPENDENT: with
-     an EMPTY active orbital the core's coupling to that orbital moves
-     from the virtual-target classes to the active-target ones (the
-     total perturber norm conserved, 1.32 -> 1.31; -95 mEh out, +73
-     mEh in), and the net (+25 mEh for a second d radial, +12 for a
-     second f radial) is what makes those totals look worse although
-     the state is 99.8% the same.  The valence part is consistent: the
-     base's PT2 attributes -5.0 mEh to valence -> f'-type and -3.0 to
-     valence -> d'-type excitations, which become the static gains
-     (-5.93, -1.93 mEh).  CONSEQUENCES (the user's call): NEVPT2
+  F12 (MEASURED 2026-11-28; probe_u14e_e2_radials + log; its numbers
+     CORRECTED 2026-11-28 against the log) E(2) of the (4,N) family
+     is 97.5% carried by the six Koopmans classes whose perturbers
+     have a core hole (the FROZEN 6s^2 6p^6 7s^2 shell's own and the
+     core-valence correlation: -334.3 of -342.7 mEh; the entry first
+     read -336.4 -- a transcription slip); the valence shell's own
+     correlation into virtuals (Sr, Srs) is -8.4 mEh.  It is
+     PARTITION-DEPENDENT: with an EMPTY active orbital the core's
+     coupling to that orbital moves from the virtual-target classes to
+     the active-target ones (the summed class norms 1.32 -> 1.31; with
+     a second d radial the classes with a virtual index +98 mEh, those
+     without -73), and the net (+25 mEh for a second d radial, +12 for
+     a second f radial) is what makes those totals look worse although
+     the state is 99.8% the same.  The valence classes turn static as
+     a radial is adopted: Srs -6.2 mEh on the base, -3.3 beside the
+     second d radial, -1.2 beside the second f radial -- of the static
+     gains' size (-1.93, -5.93 mEh).  UNLOGGED READING: "the base's
+     PT2 attributes -5.0 mEh to valence -> f'-type and -3.0 to
+     d'-type" was read in an ad-hoc run whose output was never
+     committed (the cited log carries class totals only) -- certify it
+     by a probe (per-virtual resolution of Sr/Srs by l) or drop it;
+     until then the README states the logged classes only.
+     CONSEQUENCES (the user's call): NEVPT2
      totals cannot rank windows that differ by an empty active orbital
      -- the state-averaged energy can; the table's "static/dynamic
      trade" across windows (incl. "the corrected ladder prefers
      (4,12)" over the f-enriched (4,15)/(4,16)) is this redistribution
-     of the frozen core's correlation; an E(2) column that is 98%
-     frozen core says little about the valence shell's dynamical
+     of the frozen core's correlation; an E(2) column that is 97.5%
+     core-hole classes says little about the valence shell's dynamical
      correlation.
   THE HF-VIRTUAL CHANNEL SCREEN -- MEASURED 2026-11-27
   (`u14e_vv_screen.py` + logs/u14e_vv_screen.log,
@@ -386,9 +395,46 @@ configuration-inert).
   NEXT (the user's decisions, 2026-11-28): (a) table rows for the
   minimal windows need a `radial@pur` block (vv/table.py BLOCKS,
   GROUPS) + cases in vv/cases.py; (b) the converted (4,15)/(4,16)
-  free rows; (c) the frozen 7s^2 pair and the 98%-frozen-core E(2)
+  free rows; (c) the frozen 7s^2 pair and the core-hole-dominated E(2)
   (F12) -- a (6,N) family or an unfrozen-core treatment is a physics
   decision.  Pricing the sizes >= 20 waits on (c).
+  STATE 2026-11-28 (the user's decisions of the day, EXECUTED;
+  commits d570678, aff4525): (a) DONE -- the minimal family is in
+  the table: 15 cases (`(4,N)m+<channels>`; vv.cases: LADDER_MIN,
+  channels_of, converged_base, minimal_window -- the base = the free
+  state average's CONVERGED (4,12)@r1 active block on the purified
+  core), the `radial@pur` block (vv.table.COVERS: a route's column
+  carries the ladder groups that run it; 98 keys, 94 carrying rows
+  -- the four (4,21)@r1 keys are F4), 94 rows in all.  PASS 1
+  (casci + free SA + constrained SA, logs/u14e_vv_ladder_min.log,
+  12029 s, 90/90 green): every constrained row reproduces the
+  sweep's static gain to the digit; E(2) AS SOLVED on the
+  constrained rows, sizes 20-26 (mEh): -330.02, -329.77, -328.20,
+  -327.44, -312.08, -311.51, -311.45.  PASS 2 (the single-root
+  casscf at a 50-cycle budget, logs/u14e_vv_ladder_min_casscf.log,
+  3486 s): 15 rows `50*`, <L2> 64.55..71.78, static below both state
+  averages on all 15 (the broken root buys energy); its exit 1 is
+  the verdict module's refusal of a notes-only ledger (a casscf-only
+  subset has no declared expectation) -- no failed check; the leg
+  now dumps such a ledger (Verdict.gated).  E(2) of sizes >= 20 no
+  longer waits on anything.  (b) DECIDED: the existing rows stay
+  (certified for their objects); what they measure is in the README's
+  reading notes (F9-F11, F5, the (6,13) partition).  THE READING
+  (README . Analysis): the constrained rows' TOTALS against the
+  base -- p -1.78, d +23.29, f +6.43, f+d +19.55 mEh, against static
+  gains -0.65, -1.93, -5.93, -11.09: the static column ranks the
+  family, the total column follows the pricing partition.  PASS 1'S
+  NEW MEASUREMENTS (F9 extended): the free state average turns
+  EVERY s and p channel into f (the share of added columns keeping
+  their l: 0.00 on the s/p windows, 0.64..0.88 beside a second f
+  radial) and a d channel too when the window holds no second f
+  radial (0.00 at sizes 17/18; 1.00 beside it at 24, 0.92 at 25,
+  0.86 at 26); its root 0 sits below the constrained one by up to
+  4.7 mEh where it converts a channel (size 21: -52.55 vs -47.83).
+  (c) STILL OPEN (the user's call): the frozen 7s^2 pair and the
+  core-hole-dominated E(2) (a (6,N) family or an unfrozen-core
+  treatment); F12's unlogged l-resolution; the term-resolved (6,13)
+  (5L vs 7L) -- approved, next.
 - **The u14e V&V wave continued — the (6,13) fix + the unification
   ladder — COMPLETE (2026-11-23)** (the lx4 plan: the optimizer
   budgets, the (6,13) @r1 fix, the pin-on-pur unification, the

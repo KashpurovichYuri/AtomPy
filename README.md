@@ -14,7 +14,7 @@ machine-precision closure.
 
 ```bash
 conda activate pyscf    # PySCF 2.13; bare shell: source <conda-root>/etc/profile.d/conda.sh first
-pytest -m fast          # 282 tests, seconds — the per-commit gate's base
+pytest -m fast          # 372 tests, seconds — the per-commit gate's base
 python scripts/run.py C # term tables -> elements/C/
 python scripts/regen_cells.py Ti --method sa-casscf   # one slice of the methods grid
 ```
@@ -52,13 +52,15 @@ construction and verification are separate instruments.
 | **CASSCF** | one root, orbitals free | the escape disclosure — a single root breaks symmetry by m-incompleteness |
 | **SA-CASSCF** | the ensemble over the declared term's M_L set; the two-pass readout in the frozen window | the term — the rotationally scalar object; exact ⟨L̂²⟩ |
 
-Two routes run the same methods: **free** (symmetry-blind; ⟨L̂²⟩
-*measured* afterwards) and **pinned** (the declared term's D2h
+Three routes run the same methods: **free** (symmetry-blind; ⟨L̂²⟩
+*measured* afterwards), **pinned** (the declared term's D2h
 branching *constructed*: one `wfnsym` solver per component — the
 frozen pinned CI reads term identity at 1e-13 and is the
-term-identity certification instrument). **PT2** (strongly contracted
-NEVPT2, via `pyscf.mrpt`) adds the dynamic-correlation axis: per root,
-per Koopmans class.
+term-identity certification instrument), and **constrained** (the
+free state average under the radial mask: rotations only inside an
+(l, member) sector, the core frozen — the window keeps its
+composition). **PT2** (strongly contracted NEVPT2, via `pyscf.mrpt`)
+adds the dynamic-correlation axis: per root, per Koopmans class.
 
 ## Core and window
 
@@ -133,7 +135,21 @@ the pipeline **certifies** the atomic ground term, not just labels it.
   (the frozen → the optimized): the static gain rises while the E(2)
   remainder falls; across windows the E(2) is nearly constant while the
   static gain carries the window economics — the trade is not an
-  across-window law. See the V&V record (`scripts/u14e/VV.md`).
+  across-window law. Where E(2) does move between windows, a
+  near-empty active orbital is the cause (the bullet on it below). See
+  the V&V record (`scripts/u14e/VV.md`).
+- The free state average does not always keep a window's composition:
+  on an f-block atom it turns an empty s or p channel into f (a d
+  channel too when the window holds no second f radial) and splits the
+  term by 0.4–1.3 mEh (on carbon it keeps compositions). The
+  constrained route holds the composition.
+- ⟨L̂²⟩ and ⟨Ŝ²⟩ cannot tell two configurations of one term apart: a
+  frozen window's ground can be a different configuration than the
+  atom's ground state. Gate the electrons per shell block.
+- A near-empty active orbital moves E(2), not the state: promoting a
+  virtual into the window shifts its share of the core's correlation
+  between Koopmans classes (Analysis). Rank windows by the
+  state-averaged energy, never by NEVPT2 totals.
 - A band-named shell is its dominant radial, not the whole shell; the
   core column names the core's shells when the noble guess would lie.
 
@@ -147,18 +163,64 @@ a key outside the declared table is refused):
 - **Method column** — `free@pur`: PySCF-direct, started on the
   purified core; `pinned@pur`: the wfnsym-pinned state average, started
   on the same core (PySCF's optimizer lets the core relax; every
-  solution's certificate reads how far it moved). One optimizer class
-  per block; inside a block the plain windows come first, then the
-  `@r1` windows.
-- **Rows** — every dE is against the ROHF row. A free row carries
-  root 0; a pinned SA row carries the mean over the term's component
-  blocks.
+  solution's certificate reads how far it moved); `radial@pur`: the
+  constrained state average (the composition held, the core frozen).
+  One optimizer class per block; inside a block the plain windows come
+  first, then the `@r1` windows, then the minimal family `m`.
+- **CAS column** — `m` marks the minimal family, `(4,N)m+<channels>`:
+  the converged ground-term base [5f, 6d] plus the channels named
+  (`s` an s virtual, `p` a p radial, `d` a second d radial, `f` a
+  second f radial; `2s`, two s virtuals) — per active-space size the
+  window with the lowest state-averaged energy in the variant sweep
+  (`scripts/u14e/u14e_vv_variants.py`).
+- **Rows** — every dE is against the ROHF row. A free or constrained
+  row carries root 0; a pinned SA row carries the mean over the term's
+  component blocks (the two conventions are not comparable
+  root-to-root).
 - **conv** — `<achieved |dE|>/<macro-cycle count>`; a trailing `*`
   marks a cycle-cap draw; `…/—` a CI solve (no iteration structure).
 - **E(2)** — strongly contracted NEVPT2 on the row's own solution:
-  the orbitals and the CI vectors of one solve.
+  the orbitals and the CI vectors of one solve. The free and pinned
+  rows carry PySCF's partition (the production twin: an active natural
+  orbital occupied below 1e-6 is priced together with the virtuals);
+  the constrained rows carry the window as solved.
 - **Dashes** in ⟨L²⟩, E(2) or E_tot — a cell withdrawn pending
   re-measurement; the row's other cells stand.
+
+What several rows measure, read from the sweep and the probes
+(`wayfinder/map.md`, Issues, carries the measurements):
+
+- **The frozen `casci` rows read the window as built**, which is not
+  always the ground term's configuration. In `(4,12)@r1` it is the ⁵L
+  term of 5f²6d² (2.0 electrons in f, 2.0 in d; +149 mEh; the other
+  `@r1` four-electron windows share it); in `(4,12)`, `(4,15)` and
+  `(4,16)` it is ⁵I. Every optimized four-electron window is 5f³6d¹.
+  The minimal family's `casci` rows start from the ground term's own
+  basin, and the ladder gates its configuration.
+- **The free state average does not keep a composition on this atom.**
+  Beside an f/d base it turns every empty s and p channel into f, and
+  a d channel too when the window holds no second f radial (in the
+  ladder's log the share of added columns keeping their l is 0.00 on
+  the s, p and d windows; 0.64–0.88 for s/p channels beside a second f
+  radial; 1.00 for f + d). Such SA rows are m-incomplete pieces of a
+  second f shell, not p/s/d windows: not comparable at their nominal
+  size. Certified on `(4,15)@r1` and on the minimal family;
+  `(4,16)@r1` and the plain `(4,15)`/`(4,16)` SA rows carry the same
+  signature — ⟨L̂²⟩ 71.37–71.97 instead of 72, the term split.
+  The `radial@pur` rows hold the composition: 72.0000 on every root.
+- **`@pur` names the start core.** The free and pinned optimizers let
+  it relax (leak 1e-2 on the state-averaged rows, 8e-2 on the
+  family's single-root rows). On the base, freezing it costs 0.064
+  mEh of static energy and buys 1.02 mEh of E(2): 0.95 mEh better in
+  the total.
+- **The single-root `casscf` rows leave the term** (⟨L̂²⟩ 64.6–71.8
+  on the minimal family, 71.3–71.9 on the other windows); on the
+  minimal family they are capped at 50 macro cycles (`*`) and sit
+  below both state averages in static energy — the broken root buys
+  energy. They are the escape disclosure, not an optimization result.
+- **The `(6,13)` rows average an L = 9 partition** (⟨L̂²⟩ 90, S = 3),
+  not the ⁵L ground term: 17 roots were declared, and an L = 9 term
+  has 19 components. The term-resolved ordering is not yet measured.
 
 ## Analysis (PT2)
 
@@ -178,11 +240,64 @@ spin-free).
 dynamic correction the optimized solution of the same span carries: a
 window whose R dwarfs its neighbors is *fueling*; a ladder whose
 corrected totals are flat has SATURATED. The class norms are the
-honesty meter of the OBJECT, not of a gauge: a one-hole (Sr) norm far
-above its peers means the CI vector was not solved in the orbitals it
+honesty meter of the OBJECT, not of a gauge: an `Sr` norm (the class
+with one virtual index) far above its peers means the CI vector was not solved in the orbitals it
 is priced on — a certified solution reads ~0.004 there, a mispaired
 one 14–15. Absolute eV values are basis-bound; ladder *differences*
-are the usable signal.
+are the usable signal. One exception: corrected totals do not rank
+windows that differ by an empty active orbital (next paragraph).
+
+**A frozen-core family: what E(2) measures.** With the 6s²6p⁶7s² shell
+frozen and four valence electrons in [5f, 6d], E(2) is −342.7 mEh and
+−334.3 of it (97.5%) sits in the six Koopmans classes whose perturbers
+carry a core hole — the frozen shell's own and the core–valence
+correlation. The valence shell's own correlation into the virtuals
+(`Sr` + `Srs`) is −8.4 mEh. An E(2) column of this kind says little
+about the valence shell's dynamic correlation.
+
+**A near-empty active orbital moves E(2), not the state.** A second
+radial set beside the base holds 0.002–0.005 electrons, yet E(2)
+rises by 25 mEh (a second d radial) or 12 mEh (a second f radial)
+against a static gain of 1.9 or 5.9 mEh. The classes show the cause
+(`logs/probe_u14e_e2_radials.log`: root 0 of the constrained state
+average, mEh, each window priced as solved):
+
+| class | indices (i, j: core; r, s: virtual) | base | + a p radial | + a 2nd d radial | + a 2nd f radial |
+|---|---|---|---|---|---|
+| `Sr` | r | −2.20 | −1.92 | −4.47 | −3.86 |
+| `Si` | i | −24.97 | −39.59 | −50.49 | −27.59 |
+| `Sijrs` | ijrs | −75.86 | −44.51 | −41.81 | −71.52 |
+| `Sijr` | ijr | −84.20 | −81.50 | −54.53 | −85.05 |
+| `Srsi` | rsi | −55.24 | −37.55 | −32.57 | −33.23 |
+| `Srs` | rs | −6.22 | −6.14 | −3.26 | −1.20 |
+| `Sij` | ij | −46.37 | −75.94 | −91.31 | −48.72 |
+| `Sir` | ir | −47.67 | −56.71 | −39.05 | −59.19 |
+| **sum** | | **−342.72** | **−343.85** | **−317.50** | **−330.36** |
+
+With a second d radial the classes with a virtual index lose 98 mEh in
+sum (`Sijrs` +34.0, `Sijr` +29.7, `Srsi` +22.7, `Sir` +8.6, `Srs`
++3.0) and those without gain 73 (`Sij` −44.9, `Si` −25.5, `Sr` −2.3):
+the core's coupling to the orbitals the window just adopted moves from
+the virtual-target Σ functions to the active-target ones, whose
+denominators differ. The summed class norms barely move (1.32 → 1.31)
+— the perturbers are redistributed, not lost. Consequences:
+
+- NEVPT2 totals cannot rank windows that differ by an empty active
+  orbital; the state-averaged energy can — it is the comparator that
+  chose the minimal family.
+- PySCF's prelude adds an effect of the same kind: a natural orbital
+  occupied below 1e-6 is priced as a virtual (the p radial reads
+  −343.2 mEh there, −343.9 as solved).
+- Valence → virtual correlation turns static as a radial is adopted:
+  `Srs` reads −6.2 mEh on the base, −3.3 beside a second d radial,
+  −1.2 beside a second f radial — sizes consistent with the static
+  gains (1.9 and 5.9 mEh).
+
+Read off the table's constrained rows (totals against the base): a p
+radial −1.8 mEh, a second d radial +23.3, a second f radial +6.4,
+both +19.6 — against static gains of 0.6, 1.9, 5.9 and 11.1 mEh. The
+static column is the family's ranking; the total column is the
+partition's.
 
 ## Files and regeneration
 
@@ -210,11 +325,15 @@ The U14e V&V family — the library `scripts/u14e/vv` (the reference
 substrate, the active spaces, the routes, the pricing, the table; each
 module's docstring owns its contract), its legs
 `scripts/u14e/u14e_vv_ladder.py` (the table's one writer: every case
-of the CAS ladder through the free trio and the pinned SA) and
+of the CAS ladder through the free trio, the pinned SA and — on the
+minimal family — the constrained SA; `--jobs J` computes the cases in
+parallel while one process writes) and
 `u14e_vv_uhf.py` (the reference rows), the driver
 `u14e_vv_orchestration.py`, the HF-virtual channel screen
 `u14e_vv_screen.py` and the window-variant sweep
-`u14e_vv_variants.py` (print-only); its table `scripts/u14e/VV.md`.
+`u14e_vv_variants.py` (print-only; the E(2) class probe beside it:
+`scripts/probes/probe_u14e_e2_radials.py`); its table
+`scripts/u14e/VV.md`.
 The test suite is the executable documentation.
 
 ## Status and directions
@@ -222,7 +341,11 @@ The test suite is the executable documentation.
 C, Si, Sc, Ti, the uncontracted twins, and U14e delivered end-to-end;
 the uranium ground term's parent ⁵L certified at machine-precision
 closure, with the term-identity readout (the pinned CI) and the V&V
-family re-deriving every number standalone. Open physics: a NIST
+family re-deriving every number standalone. For its frozen-core (4,N)
+family the minimal window of every size 12–26 is located and in the
+V&V table: only a channel's l matters (7p = 8p, 7d = 8d, 5f = 6f in
+the state-averaged energy to 1e-8 Eh) and an s virtual never moves
+the energy. Open physics: a NIST
 comparison round; inner core-pair valence. Forward: spin–orbit
 (extends in place — Ĵ², Ĵz as determinant-basis matrices), transition
 moments, g-factors, scalar relativity. Further atoms = element files +
