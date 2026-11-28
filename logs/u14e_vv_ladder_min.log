@@ -1,0 +1,670 @@
+===== the ladder: 15 case(s); routes casci,sa,radial; 4 job(s) x 32 threads =====
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+/home/kashpur/pylibgrpp/test/AtomTerm/src/atomterm/core.py:114: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mf.mo_coeff[:, occupied_core_idx(mf, ncore)])
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+/home/kashpur/pylibgrpp/test/AtomTerm/src/atomterm/core.py:114: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mf.mo_coeff[:, occupied_core_idx(mf, ncore)])
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/windows.py:495: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mo = build_full_mo(sub.mf, occupied_core_idx(sub.mf, nc), act,
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+/home/kashpur/pylibgrpp/test/AtomTerm/src/atomterm/core.py:114: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mf.mo_coeff[:, occupied_core_idx(mf, ncore)])
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/windows.py:495: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mo = build_full_mo(sub.mf, occupied_core_idx(sub.mf, nc), act,
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+/home/kashpur/pylibgrpp/test/AtomTerm/src/atomterm/core.py:114: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mf.mo_coeff[:, occupied_core_idx(mf, ncore)])
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/windows.py:495: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mo = build_full_mo(sub.mf, occupied_core_idx(sub.mf, nc), act,
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/windows.py:495: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mo = build_full_mo(sub.mf, occupied_core_idx(sub.mf, nc), act,
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/cases.py:210: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mo = build_full_mo(sub.mf, occupied_core_idx(sub.mf, st.ncore),
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/cases.py:210: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mo = build_full_mo(sub.mf, occupied_core_idx(sub.mf, st.ncore),
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/cases.py:210: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mo = build_full_mo(sub.mf, occupied_core_idx(sub.mf, st.ncore),
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/cases.py:210: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mo = build_full_mo(sub.mf, occupied_core_idx(sub.mf, st.ncore),
+===== (4,23)m+f+p+s =====
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 5f: 4 l-pure signal column(s) [28, 29, 30, 31]
+  channel: one m-averaged radial on 6 bands; the Gram's ratio 2nd/1st 2.4e-04 (declared tail 0.01); capture 1.00 1.00 1.00 1.00
+  channel 7p: 3 l-pure signal column(s) [0, 1, 2]
+  channel: one m-averaged radial on 4 bands; the Gram's ratio 2nd/1st 1.2e-03 (declared tail 0.01); capture 0.99 0.99 0.99
+  channel 8s: 1 l-pure signal column(s) [3]
+  channel: the virtuals' s sector (a single-member shell is its own radial; the C1 gauge's d tail is projected out -- keeps cos^2 0.99966)
+  [note] (4,23)m+f+p+s: the start window's rotation closure: 23 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 1.1e-11; ||[P,Lz]|| 3.67e-04, ||[P,Lperp]|| 6.25e-04 (the free optimizer's residual; not a constructed window)
+  [casci] NOTE: 1 empty active orbital(s) re-partitioned with the virtuals before pricing (the lowest virtuals take their slots) -- the priced partition is not the solved window
+  [casci] 971.1 s | conv 1.0e-08/— | certificate: orbitals 1.1e-11, eigenpairs 0.0e+00, core leak 4.5e-16
+    root 0: e_ref -50.42392376, E(2) -342.3120 mEh, <L2> 71.999998, <S2> 6.000000
+  [sa] 943.6 s | conv 1.3e-08/13 | certificate: orbitals 1.7e-11, eigenpairs 1.1e-14, core leak 9.7e-03
+    root 0: e_ref -50.43512049, E(2) -315.2480 mEh, <L2> 71.987714, <S2> 6.000000
+    ensemble -50.43373566
+  [radial-sa] NOTE: 2 empty active orbital(s); this row is priced with the window AS SOLVED (PySCF's default prelude would re-partition them with the virtuals)
+  [radial-sa] 1184.7 s | conv 8.2e-12/15 | certificate: orbitals 3.5e-12, eigenpairs 8.9e-15, core leak 8.7e-16, next level 10.32 mEh, window closure 5.2e-05
+    root 0: e_ref -50.43040821, E(2) -327.4399 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.43040820
+  [PASS] (4,23)m+f+p+s: the frozen ground carries a definite L: <L2> 71.999998 -- nearest L(L+1) within 1.89e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,23)m+f+p+s: the frozen ground is the record's term: <L2> 71.999998, <S2> 6.000000 vs (72.0, 6.0) (dev 1.89e-06)
+  [PASS] (4,23)m+f+p+s: the frozen ground is the ground configuration (5f^3 6d^1): 3.000 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,23)m+f+p+s: what the free state average made of the composition: <L2> in [71.7185, 71.9905]; 0.64 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,23)m+f+p+s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,23)m+f+p+s: every constrained-SA root carries the term: 17 roots, max dev 2.56e-08 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,23)m+f+p+s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 2.992 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,23)m+f+p+s: the constrained state average's converged window: the next level 10.32 mEh above the term; largest closure meter 5.2e-05; core leak 8.7e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -42.07 mEh / -1.1448 eV | -342.31 mEh / -9.3148 eV | -384.38 mEh / -10.4596 eV
+    sa-casscf: -53.27 mEh / -1.4495 eV | -315.25 mEh / -8.5783 eV | -368.52 mEh / -10.0278 eV
+    sa-casscf radial: -48.56 mEh / -1.3213 eV | -327.44 mEh / -8.9101 eV | -376.00 mEh / -10.2314 eV
+===== (4,24)m+f+d =====
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 5f: 4 l-pure signal column(s) [28, 29, 30, 31]
+  channel: one m-averaged radial on 6 bands; the Gram's ratio 2nd/1st 2.4e-04 (declared tail 0.01); capture 1.00 1.00 1.00 1.00
+  channel 7d: 5 l-pure signal column(s) [4, 5, 9, 10, 11]
+  channel: one m-averaged radial on 4 bands; the Gram's ratio 2nd/1st 1.4e-01 (declared tail 0.2); capture 0.96 0.96 0.98 0.99 0.52
+  [note] (4,24)m+f+d: the start window's rotation closure: 24 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 2.0e-11; ||[P,Lz]|| 5.45e-04, ||[P,Lperp]|| 8.83e-04 (the free optimizer's residual; not a constructed window)
+  [casci] 1150.3 s | conv 1.0e-08/— | certificate: orbitals 2.0e-11, eigenpairs 2.7e-15, core leak 4.5e-16
+    root 0: e_ref -50.42420500, E(2) -345.1358 mEh, <L2> 71.999998, <S2> 6.000000
+  [sa] 1257.8 s | conv 1.1e-08/7 | certificate: orbitals 1.8e-11, eigenpairs 8.0e-15, core leak 8.2e-03
+    root 0: e_ref -50.43486933, E(2) -311.2741 mEh, <L2> 71.999999, <S2> 6.000000
+    ensemble -50.43486704
+  [radial-sa] 1292.8 s | conv 4.9e-09/6 | certificate: orbitals 4.0e-12, eigenpairs 8.0e-15, core leak 8.9e-16, next level 9.98 mEh, window closure 1.2e-04
+    root 0: e_ref -50.43483167, E(2) -312.0818 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.43483166
+  [PASS] (4,24)m+f+d: the frozen ground carries a definite L: <L2> 71.999998 -- nearest L(L+1) within 2.28e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,24)m+f+d: the frozen ground is the record's term: <L2> 71.999998, <S2> 6.000000 vs (72.0, 6.0) (dev 2.28e-06)
+  [PASS] (4,24)m+f+d: the frozen ground is the ground configuration (5f^3 6d^1): 2.999 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,24)m+f+d: what the free state average made of the composition: <L2> in [72.0000, 72.0000]; 1.00 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,24)m+f+d: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,24)m+f+d: every constrained-SA root carries the term: 17 roots, max dev 2.26e-06 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,24)m+f+d: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 2.990 / 0.999 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,24)m+f+d: the constrained state average's converged window: the next level 9.98 mEh above the term; largest closure meter 1.2e-04; core leak 8.9e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -42.35 mEh / -1.1525 eV | -345.14 mEh / -9.3916 eV | -387.49 mEh / -10.5441 eV
+    sa-casscf: -53.02 mEh / -1.4427 eV | -311.27 mEh / -8.4702 eV | -364.29 mEh / -9.9129 eV
+    sa-casscf radial: -52.98 mEh / -1.4416 eV | -312.08 mEh / -8.4922 eV | -365.06 mEh / -9.9338 eV
+===== (4,22)m+f+p =====
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 5f: 4 l-pure signal column(s) [28, 29, 30, 31]
+  channel: one m-averaged radial on 6 bands; the Gram's ratio 2nd/1st 2.4e-04 (declared tail 0.01); capture 1.00 1.00 1.00 1.00
+  channel 7p: 3 l-pure signal column(s) [0, 1, 2]
+  channel: one m-averaged radial on 4 bands; the Gram's ratio 2nd/1st 1.2e-03 (declared tail 0.01); capture 0.99 0.99 0.99
+  [note] (4,22)m+f+p: the start window's rotation closure: 22 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 2.5e-11; ||[P,Lz]|| 3.67e-04, ||[P,Lperp]|| 6.25e-04 (the free optimizer's residual; not a constructed window)
+  [casci] 538.1 s | conv 1.0e-08/— | certificate: orbitals 2.5e-11, eigenpairs 2.7e-15, core leak 4.5e-16
+    root 0: e_ref -50.42392375, E(2) -342.3425 mEh, <L2> 71.999998, <S2> 6.000000
+  [sa] 775.5 s | conv 7.9e-08/11 | certificate: orbitals 1.8e-11, eigenpairs 7.1e-15, core leak 9.1e-03
+    root 0: e_ref -50.43342389, E(2) -319.0546 mEh, <L2> 71.876276, <S2> 6.000000
+    ensemble -50.43264640
+  [radial-sa] NOTE: 1 empty active orbital(s); this row is priced with the window AS SOLVED (PySCF's default prelude would re-partition them with the virtuals)
+  [radial-sa] 698.1 s | conv 2.2e-08/8 | certificate: orbitals 6.7e-12, eigenpairs 1.1e-14, core leak 8.7e-16, next level 10.33 mEh, window closure 8.1e-05
+    root 0: e_ref -50.43040742, E(2) -328.1979 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.43040742
+  [PASS] (4,22)m+f+p: the frozen ground carries a definite L: <L2> 71.999998 -- nearest L(L+1) within 1.89e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,22)m+f+p: the frozen ground is the record's term: <L2> 71.999998, <S2> 6.000000 vs (72.0, 6.0) (dev 1.89e-06)
+  [PASS] (4,22)m+f+p: the frozen ground is the ground configuration (5f^3 6d^1): 3.000 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,22)m+f+p: what the free state average made of the composition: <L2> in [71.7864, 71.8763]; 0.70 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,22)m+f+p: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,22)m+f+p: every constrained-SA root carries the term: 17 roots, max dev 1.89e-07 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,22)m+f+p: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 2.992 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,22)m+f+p: the constrained state average's converged window: the next level 10.33 mEh above the term; largest closure meter 8.1e-05; core leak 8.7e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -42.07 mEh / -1.1448 eV | -342.34 mEh / -9.3156 eV | -384.41 mEh / -10.4604 eV
+    sa-casscf: -51.57 mEh / -1.4033 eV | -319.05 mEh / -8.6819 eV | -370.63 mEh / -10.0853 eV
+    sa-casscf radial: -48.56 mEh / -1.3213 eV | -328.20 mEh / -8.9307 eV | -376.75 mEh / -10.2520 eV
+===== (4,25)m+f+d+s =====
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 5f: 4 l-pure signal column(s) [28, 29, 30, 31]
+  channel: one m-averaged radial on 6 bands; the Gram's ratio 2nd/1st 2.4e-04 (declared tail 0.01); capture 1.00 1.00 1.00 1.00
+  channel 7d: 5 l-pure signal column(s) [4, 5, 9, 10, 11]
+  channel: one m-averaged radial on 4 bands; the Gram's ratio 2nd/1st 1.4e-01 (declared tail 0.2); capture 0.96 0.96 0.98 0.99 0.52
+  channel 8s: 1 l-pure signal column(s) [3]
+  channel: the virtuals' s sector (a single-member shell is its own radial; the C1 gauge's d tail is projected out -- keeps cos^2 0.99966)
+  [note] (4,25)m+f+d+s: the start window's rotation closure: 25 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 2.0e-11; ||[P,Lz]|| 5.45e-04, ||[P,Lperp]|| 8.83e-04 (the free optimizer's residual; not a constructed window)
+  [casci] NOTE: 1 empty active orbital(s) re-partitioned with the virtuals before pricing (the lowest virtuals take their slots) -- the priced partition is not the solved window
+  [casci] 1637.1 s | conv 1.0e-08/— | certificate: orbitals 2.0e-11, eigenpairs 1.8e-15, core leak 4.5e-16
+    root 0: e_ref -50.42420502, E(2) -344.9443 mEh, <L2> 71.999998, <S2> 6.000000
+  [sa] 1834.8 s | conv 1.5e-08/16 | certificate: orbitals 2.0e-11, eigenpairs 8.9e-15, core leak 8.2e-03
+    root 0: e_ref -50.43517520, E(2) -310.1199 mEh, <L2> 71.983678, <S2> 6.000000
+    ensemble -50.43506021
+  [radial-sa] NOTE: 2 empty active orbital(s); this row is priced with the window AS SOLVED (PySCF's default prelude would re-partition them with the virtuals)
+  [radial-sa] 1916.9 s | conv 4.6e-09/9 | certificate: orbitals 4.1e-12, eigenpairs 8.9e-15, core leak 8.8e-16, next level 9.97 mEh, window closure 8.9e-05
+    root 0: e_ref -50.43483311, E(2) -311.5052 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.43483310
+  [PASS] (4,25)m+f+d+s: the frozen ground carries a definite L: <L2> 71.999998 -- nearest L(L+1) within 2.28e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,25)m+f+d+s: the frozen ground is the record's term: <L2> 71.999998, <S2> 6.000000 vs (72.0, 6.0) (dev 2.28e-06)
+  [PASS] (4,25)m+f+d+s: the frozen ground is the ground configuration (5f^3 6d^1): 2.999 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,25)m+f+d+s: what the free state average made of the composition: <L2> in [71.9837, 72.0000]; 0.92 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,25)m+f+d+s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,25)m+f+d+s: every constrained-SA root carries the term: 17 roots, max dev 5.67e-07 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,25)m+f+d+s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 2.990 / 0.999 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,25)m+f+d+s: the constrained state average's converged window: the next level 9.97 mEh above the term; largest closure meter 8.9e-05; core leak 8.8e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -42.35 mEh / -1.1525 eV | -344.94 mEh / -9.3864 eV | -387.30 mEh / -10.5389 eV
+    sa-casscf: -53.32 mEh / -1.4510 eV | -310.12 mEh / -8.4388 eV | -363.44 mEh / -9.8898 eV
+    sa-casscf radial: -52.98 mEh / -1.4417 eV | -311.51 mEh / -8.4765 eV | -364.49 mEh / -9.9182 eV
+===== (4,21)m+f+2s =====
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 5f: 4 l-pure signal column(s) [28, 29, 30, 31]
+  channel: one m-averaged radial on 6 bands; the Gram's ratio 2nd/1st 2.4e-04 (declared tail 0.01); capture 1.00 1.00 1.00 1.00
+  channel 8s: 1 l-pure signal column(s) [3]
+  channel: the virtuals' s sector (a single-member shell is its own radial; the C1 gauge's d tail is projected out -- keeps cos^2 0.99966)
+  channel 9s: 1 l-pure signal column(s) [16]
+  channel: the virtuals' s sector (a single-member shell is its own radial; the C1 gauge's d tail is projected out -- keeps cos^2 0.99953)
+  [note] (4,21)m+f+2s: the start window's rotation closure: 21 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 2.1e-11; ||[P,Lz]|| 4.68e-04, ||[P,Lperp]|| 7.80e-04 (the free optimizer's residual; not a constructed window)
+  [casci] NOTE: 2 empty active orbital(s) re-partitioned with the virtuals before pricing (the lowest virtuals take their slots) -- the priced partition is not the solved window
+  [casci] 461.5 s | conv 1.0e-08/— | certificate: orbitals 2.1e-11, eigenpairs 1.8e-15, core leak 4.5e-16
+    root 0: e_ref -50.42390276, E(2) -343.0981 mEh, <L2> 71.999998, <S2> 6.000000
+  [sa] 912.9 s | conv 4.5e-08/49 | certificate: orbitals 1.9e-11, eigenpairs 7.1e-15, core leak 1.3e-02
+    root 0: e_ref -50.43440305, E(2) -322.6764 mEh, <L2> 71.988913, <S2> 6.000000
+    ensemble -50.43164004
+  [radial-sa] NOTE: 2 empty active orbital(s); this row is priced with the window AS SOLVED (PySCF's default prelude would re-partition them with the virtuals)
+  [radial-sa] 536.8 s | conv 3.7e-11/10 | certificate: orbitals 2.8e-12, eigenpairs 1.2e-14, core leak 9.4e-16, next level 9.91 mEh, window closure 7.7e-05
+    root 0: e_ref -50.42968131, E(2) -329.7693 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.42968130
+  [PASS] (4,21)m+f+2s: the frozen ground carries a definite L: <L2> 71.999998 -- nearest L(L+1) within 2.01e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,21)m+f+2s: the frozen ground is the record's term: <L2> 71.999998, <S2> 6.000000 vs (72.0, 6.0) (dev 2.01e-06)
+  [PASS] (4,21)m+f+2s: the frozen ground is the ground configuration (5f^3 6d^1): 3.000 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,21)m+f+2s: what the free state average made of the composition: <L2> in [71.4393, 71.9889]; 0.78 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,21)m+f+2s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,21)m+f+2s: every constrained-SA root carries the term: 17 roots, max dev 2.94e-07 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,21)m+f+2s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 2.995 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,21)m+f+2s: the constrained state average's converged window: the next level 9.91 mEh above the term; largest closure meter 7.7e-05; core leak 9.4e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -42.05 mEh / -1.1443 eV | -343.10 mEh / -9.3362 eV | -385.15 mEh / -10.4804 eV
+    sa-casscf: -52.55 mEh / -1.4300 eV | -322.68 mEh / -8.7805 eV | -375.23 mEh / -10.2105 eV
+    sa-casscf radial: -47.83 mEh / -1.3015 eV | -329.77 mEh / -8.9735 eV | -377.60 mEh / -10.2750 eV
+===== (4,19)m+f =====
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 5f: 4 l-pure signal column(s) [28, 29, 30, 31]
+  channel: one m-averaged radial on 6 bands; the Gram's ratio 2nd/1st 2.4e-04 (declared tail 0.01); capture 1.00 1.00 1.00 1.00
+  [note] (4,19)m+f: the start window's rotation closure: 19 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 1.9e-11; ||[P,Lz]|| 4.68e-04, ||[P,Lperp]|| 7.80e-04 (the free optimizer's residual; not a constructed window)
+  [casci] 188.4 s | conv 1.0e-08/— | certificate: orbitals 1.9e-11, eigenpairs 1.8e-15, core leak 4.5e-16
+    root 0: e_ref -50.42390270, E(2) -343.5030 mEh, <L2> 71.999998, <S2> 6.000000
+  [sa] 243.9 s | conv 6.2e-09/9 | certificate: orbitals 1.9e-11, eigenpairs 5.3e-15, core leak 9.5e-03
+    root 0: e_ref -50.42973028, E(2) -329.5142 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.42972920
+  [radial-sa] 267.5 s | conv 3.9e-09/6 | certificate: orbitals 4.8e-12, eigenpairs 1.1e-14, core leak 9.3e-16, next level 9.91 mEh, window closure 1.1e-04
+    root 0: e_ref -50.42967977, E(2) -330.3586 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.42967975
+  [PASS] (4,19)m+f: the frozen ground carries a definite L: <L2> 71.999998 -- nearest L(L+1) within 2.02e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,19)m+f: the frozen ground is the record's term: <L2> 71.999998, <S2> 6.000000 vs (72.0, 6.0) (dev 2.02e-06)
+  [PASS] (4,19)m+f: the frozen ground is the ground configuration (5f^3 6d^1): 3.000 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,19)m+f: what the free state average made of the composition: <L2> in [72.0000, 72.0000]; 1.00 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,19)m+f: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,19)m+f: every constrained-SA root carries the term: 17 roots, max dev 1.49e-06 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,19)m+f: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 2.995 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,19)m+f: the constrained state average's converged window: the next level 9.91 mEh above the term; largest closure meter 1.1e-04; core leak 9.3e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -42.05 mEh / -1.1442 eV | -343.50 mEh / -9.3472 eV | -385.55 mEh / -10.4914 eV
+    sa-casscf: -47.88 mEh / -1.3028 eV | -329.51 mEh / -8.9665 eV | -377.39 mEh / -10.2694 eV
+    sa-casscf radial: -47.83 mEh / -1.3015 eV | -330.36 mEh / -8.9895 eV | -378.19 mEh / -10.2910 eV
+===== (4,20)m+f+s =====
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 5f: 4 l-pure signal column(s) [28, 29, 30, 31]
+  channel: one m-averaged radial on 6 bands; the Gram's ratio 2nd/1st 2.4e-04 (declared tail 0.01); capture 1.00 1.00 1.00 1.00
+  channel 8s: 1 l-pure signal column(s) [3]
+  channel: the virtuals' s sector (a single-member shell is its own radial; the C1 gauge's d tail is projected out -- keeps cos^2 0.99966)
+  [note] (4,20)m+f+s: the start window's rotation closure: 20 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 2.2e-11; ||[P,Lz]|| 4.68e-04, ||[P,Lperp]|| 7.80e-04 (the free optimizer's residual; not a constructed window)
+  [casci] NOTE: 1 empty active orbital(s) re-partitioned with the virtuals before pricing (the lowest virtuals take their slots) -- the priced partition is not the solved window
+  [casci] 266.6 s | conv 1.0e-08/— | certificate: orbitals 2.2e-11, eigenpairs 2.7e-15, core leak 4.5e-16
+    root 0: e_ref -50.42390272, E(2) -343.2803 mEh, <L2> 71.999998, <S2> 6.000000
+  [sa] 347.9 s | conv 1.3e-08/9 | certificate: orbitals 1.7e-11, eigenpairs 1.4e-14, core leak 1.0e-02
+    root 0: e_ref -50.43198323, E(2) -325.9106 mEh, <L2> 71.910090, <S2> 6.000000
+    ensemble -50.43065018
+  [radial-sa] NOTE: 1 empty active orbital(s); this row is priced with the window AS SOLVED (PySCF's default prelude would re-partition them with the virtuals)
+  [radial-sa] 365.6 s | conv 2.5e-11/11 | certificate: orbitals 4.9e-12, eigenpairs 6.2e-15, core leak 8.0e-16, next level 9.91 mEh, window closure 1.0e-04
+    root 0: e_ref -50.42968123, E(2) -330.0169 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.42968121
+  [PASS] (4,20)m+f+s: the frozen ground carries a definite L: <L2> 71.999998 -- nearest L(L+1) within 2.02e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,20)m+f+s: the frozen ground is the record's term: <L2> 71.999998, <S2> 6.000000 vs (72.0, 6.0) (dev 2.02e-06)
+  [PASS] (4,20)m+f+s: the frozen ground is the ground configuration (5f^3 6d^1): 3.000 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,20)m+f+s: what the free state average made of the composition: <L2> in [71.7319, 71.9955]; 0.88 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,20)m+f+s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,20)m+f+s: every constrained-SA root carries the term: 17 roots, max dev 1.79e-07 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,20)m+f+s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 2.995 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,20)m+f+s: the constrained state average's converged window: the next level 9.91 mEh above the term; largest closure meter 1.0e-04; core leak 8.0e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -42.05 mEh / -1.1442 eV | -343.28 mEh / -9.3411 eV | -385.33 mEh / -10.4854 eV
+    sa-casscf: -50.13 mEh / -1.3641 eV | -325.91 mEh / -8.8685 eV | -376.04 mEh / -10.2326 eV
+    sa-casscf radial: -47.83 mEh / -1.3015 eV | -330.02 mEh / -8.9802 eV | -377.85 mEh / -10.2817 eV
+===== (4,18)m+d+s =====
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 7d: 5 l-pure signal column(s) [4, 5, 9, 10, 11]
+  channel: one m-averaged radial on 4 bands; the Gram's ratio 2nd/1st 1.4e-01 (declared tail 0.2); capture 0.96 0.96 0.98 0.99 0.52
+  channel 8s: 1 l-pure signal column(s) [3]
+  channel: the virtuals' s sector (a single-member shell is its own radial; the C1 gauge's d tail is projected out -- keeps cos^2 0.99966)
+  [note] (4,18)m+d+s: the start window's rotation closure: 18 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 2.1e-11; ||[P,Lz]|| 5.04e-04, ||[P,Lperp]|| 8.05e-04 (the free optimizer's residual; not a constructed window)
+  [casci] NOTE: 1 empty active orbital(s) re-partitioned with the virtuals before pricing (the lowest virtuals take their slots) -- the priced partition is not the solved window
+  [casci] 120.5 s | conv 1.0e-08/— | certificate: orbitals 2.1e-11, eigenpairs 8.9e-16, core leak 4.5e-16
+    root 0: e_ref -50.42399214, E(2) -344.2830 mEh, <L2> 71.999998, <S2> 6.000000
+  [sa] 237.3 s | conv 4.2e-08/15 | certificate: orbitals 1.6e-11, eigenpairs 5.3e-15, core leak 9.8e-03
+    root 0: e_ref -50.42954668, E(2) -330.3593 mEh, <L2> 71.973015, <S2> 6.000000
+    ensemble -50.42835025
+  [radial-sa] NOTE: 1 empty active orbital(s); this row is priced with the window AS SOLVED (PySCF's default prelude would re-partition them with the virtuals)
+  [radial-sa] 148.7 s | conv 4.6e-08/4 | certificate: orbitals 4.0e-12, eigenpairs 8.0e-15, core leak 8.0e-16, next level 9.51 mEh, window closure 2.3e-04
+    root 0: e_ref -50.42567899, E(2) -317.4428 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.42567898
+  [PASS] (4,18)m+d+s: the frozen ground carries a definite L: <L2> 71.999998 -- nearest L(L+1) within 2.35e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,18)m+d+s: the frozen ground is the record's term: <L2> 71.999998, <S2> 6.000000 vs (72.0, 6.0) (dev 2.35e-06)
+  [PASS] (4,18)m+d+s: the frozen ground is the ground configuration (5f^3 6d^1): 2.999 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,18)m+d+s: what the free state average made of the composition: <L2> in [71.7695, 71.9730]; 0.00 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,18)m+d+s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,18)m+d+s: every constrained-SA root carries the term: 17 roots, max dev 3.21e-08 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,18)m+d+s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 2.997 / 1.001 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,18)m+d+s: the constrained state average's converged window: the next level 9.51 mEh above the term; largest closure meter 2.3e-04; core leak 8.0e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -42.14 mEh / -1.1467 eV | -344.28 mEh / -9.3684 eV | -386.42 mEh / -10.5151 eV
+    sa-casscf: -47.69 mEh / -1.2978 eV | -330.36 mEh / -8.9895 eV | -378.05 mEh / -10.2874 eV
+    sa-casscf radial: -43.83 mEh / -1.1926 eV | -317.44 mEh / -8.6381 eV | -361.27 mEh / -9.8306 eV
+===== (4,15)m+p =====
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 7p: 3 l-pure signal column(s) [0, 1, 2]
+  channel: one m-averaged radial on 4 bands; the Gram's ratio 2nd/1st 1.2e-03 (declared tail 0.01); capture 0.99 0.99 0.99
+  [note] (4,15)m+p: the start window's rotation closure: 15 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 2.5e-11; ||[P,Lz]|| 2.98e-04, ||[P,Lperp]|| 5.15e-04 (the free optimizer's residual; not a constructed window)
+  [casci] 34.8 s | conv 1.0e-08/— | certificate: orbitals 2.5e-11, eigenpairs 4.4e-15, core leak 4.5e-16
+    root 0: e_ref -50.42376254, E(2) -341.5703 mEh, <L2> 71.999996, <S2> 6.000000
+  [sa] 210.3 s | conv 3.8e-08/25 | certificate: orbitals 1.6e-11, eigenpairs 1.1e-14, core leak 1.0e-02
+    root 0: e_ref -50.42637827, E(2) -336.0290 mEh, <L2> 71.784633, <S2> 6.000000
+    ensemble -50.42530726
+  [radial-sa] NOTE: 1 empty active orbital(s); this row is priced with the window AS SOLVED (PySCF's default prelude would re-partition them with the virtuals)
+  [radial-sa] 59.7 s | conv 4.1e-11/5 | certificate: orbitals 4.1e-12, eigenpairs 7.1e-15, core leak 9.3e-16, next level 10.17 mEh, window closure 7.4e-05
+    root 0: e_ref -50.42439493, E(2) -343.8545 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.42439490
+  [PASS] (4,15)m+p: the frozen ground carries a definite L: <L2> 71.999996 -- nearest L(L+1) within 3.86e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,15)m+p: the frozen ground is the record's term: <L2> 71.999996, <S2> 6.000000 vs (72.0, 6.0) (dev 3.86e-06)
+  [PASS] (4,15)m+p: the frozen ground is the ground configuration (5f^3 6d^1): 3.000 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,15)m+p: what the free state average made of the composition: <L2> in [71.7846, 71.9654]; 0.00 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,15)m+p: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,15)m+p: every constrained-SA root carries the term: 17 roots, max dev 6.97e-08 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,15)m+p: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 2.998 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,15)m+p: the constrained state average's converged window: the next level 10.17 mEh above the term; largest closure meter 7.4e-05; core leak 9.3e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -41.91 mEh / -1.1404 eV | -341.57 mEh / -9.2946 eV | -383.48 mEh / -10.4350 eV
+    sa-casscf: -44.53 mEh / -1.2116 eV | -336.03 mEh / -9.1438 eV | -380.55 mEh / -10.3554 eV
+    sa-casscf radial: -42.54 mEh / -1.1576 eV | -343.85 mEh / -9.3568 eV | -386.40 mEh / -10.5144 eV
+===== (4,16)m+p+s =====
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 7p: 3 l-pure signal column(s) [0, 1, 2]
+  channel: one m-averaged radial on 4 bands; the Gram's ratio 2nd/1st 1.2e-03 (declared tail 0.01); capture 0.99 0.99 0.99
+  channel 8s: 1 l-pure signal column(s) [3]
+  channel: the virtuals' s sector (a single-member shell is its own radial; the C1 gauge's d tail is projected out -- keeps cos^2 0.99966)
+  [note] (4,16)m+p+s: the start window's rotation closure: 16 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 2.5e-11; ||[P,Lz]|| 2.98e-04, ||[P,Lperp]|| 5.14e-04 (the free optimizer's residual; not a constructed window)
+  [casci] NOTE: 1 empty active orbital(s) re-partitioned with the virtuals before pricing (the lowest virtuals take their slots) -- the priced partition is not the solved window
+  [casci] 58.8 s | conv 1.0e-08/— | certificate: orbitals 2.5e-11, eigenpairs 1.8e-15, core leak 4.5e-16
+    root 0: e_ref -50.42376254, E(2) -341.5381 mEh, <L2> 71.999996, <S2> 6.000000
+  [sa] 277.7 s | conv 5.1e-08/32 | certificate: orbitals 1.7e-11, eigenpairs 9.8e-15, core leak 1.0e-02
+    root 0: e_ref -50.42707507, E(2) -334.4457 mEh, <L2> 71.894497, <S2> 6.000000
+    ensemble -50.42616901
+  [radial-sa] NOTE: 2 empty active orbital(s); this row is priced with the window AS SOLVED (PySCF's default prelude would re-partition them with the virtuals)
+  [radial-sa] 90.7 s | conv 4.1e-11/5 | certificate: orbitals 3.7e-12, eigenpairs 8.0e-15, core leak 8.5e-16, next level 10.17 mEh, window closure 7.4e-05
+    root 0: e_ref -50.42439493, E(2) -343.7688 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.42439490
+  [PASS] (4,16)m+p+s: the frozen ground carries a definite L: <L2> 71.999996 -- nearest L(L+1) within 3.86e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,16)m+p+s: the frozen ground is the record's term: <L2> 71.999996, <S2> 6.000000 vs (72.0, 6.0) (dev 3.86e-06)
+  [PASS] (4,16)m+p+s: the frozen ground is the ground configuration (5f^3 6d^1): 3.000 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,16)m+p+s: what the free state average made of the composition: <L2> in [71.7761, 71.9122]; 0.00 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,16)m+p+s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,16)m+p+s: every constrained-SA root carries the term: 17 roots, max dev 6.97e-08 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,16)m+p+s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 2.998 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,16)m+p+s: the constrained state average's converged window: the next level 10.17 mEh above the term; largest closure meter 7.4e-05; core leak 8.5e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -41.91 mEh / -1.1404 eV | -341.54 mEh / -9.2937 eV | -383.45 mEh / -10.4342 eV
+    sa-casscf: -45.22 mEh / -1.2306 eV | -334.45 mEh / -9.1007 eV | -379.67 mEh / -10.3313 eV
+    sa-casscf radial: -42.54 mEh / -1.1576 eV | -343.77 mEh / -9.3544 eV | -386.31 mEh / -10.5121 eV
+===== (4,17)m+d =====
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 7d: 5 l-pure signal column(s) [4, 5, 9, 10, 11]
+  channel: one m-averaged radial on 4 bands; the Gram's ratio 2nd/1st 1.4e-01 (declared tail 0.2); capture 0.96 0.96 0.98 0.99 0.52
+  [note] (4,17)m+d: the start window's rotation closure: 17 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 2.1e-11; ||[P,Lz]|| 5.04e-04, ||[P,Lperp]|| 8.06e-04 (the free optimizer's residual; not a constructed window)
+  [casci] 83.5 s | conv 1.0e-08/— | certificate: orbitals 2.1e-11, eigenpairs 8.0e-15, core leak 4.5e-16
+    root 0: e_ref -50.42399214, E(2) -344.4660 mEh, <L2> 71.999998, <S2> 6.000000
+  [sa] 233.3 s | conv 5.5e-08/14 | certificate: orbitals 1.6e-11, eigenpairs 6.2e-15, core leak 9.9e-03
+    root 0: e_ref -50.42849817, E(2) -332.1286 mEh, <L2> 71.887872, <S2> 6.000000
+    ensemble -50.42715764
+  [radial-sa] 122.0 s | conv 4.6e-08/4 | certificate: orbitals 3.9e-12, eigenpairs 1.2e-14, core leak 8.6e-16, next level 9.51 mEh, window closure 2.3e-04
+    root 0: e_ref -50.42567899, E(2) -317.4988 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.42567898
+  [PASS] (4,17)m+d: the frozen ground carries a definite L: <L2> 71.999998 -- nearest L(L+1) within 2.35e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,17)m+d: the frozen ground is the record's term: <L2> 71.999998, <S2> 6.000000 vs (72.0, 6.0) (dev 2.35e-06)
+  [PASS] (4,17)m+d: the frozen ground is the ground configuration (5f^3 6d^1): 2.999 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,17)m+d: what the free state average made of the composition: <L2> in [71.7504, 71.9191]; 0.00 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,17)m+d: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,17)m+d: every constrained-SA root carries the term: 17 roots, max dev 3.21e-08 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,17)m+d: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 2.997 / 1.001 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,17)m+d: the constrained state average's converged window: the next level 9.51 mEh above the term; largest closure meter 2.3e-04; core leak 8.6e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -42.14 mEh / -1.1467 eV | -344.47 mEh / -9.3734 eV | -386.61 mEh / -10.5201 eV
+    sa-casscf: -46.65 mEh / -1.2693 eV | -332.13 mEh / -9.0377 eV | -378.77 mEh / -10.3070 eV
+    sa-casscf radial: -43.83 mEh / -1.1926 eV | -317.50 mEh / -8.6396 eV | -361.33 mEh / -9.8322 eV
+===== (4,14)m+2s =====
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 8s: 1 l-pure signal column(s) [3]
+  channel: the virtuals' s sector (a single-member shell is its own radial; the C1 gauge's d tail is projected out -- keeps cos^2 0.99966)
+  channel 9s: 1 l-pure signal column(s) [16]
+  channel: the virtuals' s sector (a single-member shell is its own radial; the C1 gauge's d tail is projected out -- keeps cos^2 0.99953)
+  [note] (4,14)m+2s: the start window's rotation closure: 14 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 2.7e-11; ||[P,Lz]|| 4.08e-04, ||[P,Lperp]|| 6.82e-04 (the free optimizer's residual; not a constructed window)
+  [casci] NOTE: 2 empty active orbital(s) re-partitioned with the virtuals before pricing (the lowest virtuals take their slots) -- the priced partition is not the solved window
+  [casci] 25.5 s | conv 1.0e-08/— | certificate: orbitals 2.7e-11, eigenpairs 3.6e-15, core leak 4.5e-16
+    root 0: e_ref -50.42374153, E(2) -342.3270 mEh, <L2> 71.999996, <S2> 6.000000
+  [sa] 107.7 s | conv 2.1e-08/18 | certificate: orbitals 1.7e-11, eigenpairs 6.2e-15, core leak 1.0e-02
+    root 0: e_ref -50.42517482, E(2) -338.0882 mEh, <L2> 71.942330, <S2> 6.000000
+    ensemble -50.42456762
+  [radial-sa] NOTE: 2 empty active orbital(s); this row is priced with the window AS SOLVED (PySCF's default prelude would re-partition them with the virtuals)
+  [radial-sa] 80.4 s | conv 3.1e-10/2 | certificate: orbitals 4.0e-12, eigenpairs 7.1e-15, core leak 9.4e-16, next level 9.80 mEh, window closure 1.7e-05
+    root 0: e_ref -50.42374654, E(2) -342.6761 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.42374651
+  [PASS] (4,14)m+2s: the frozen ground carries a definite L: <L2> 71.999996 -- nearest L(L+1) within 3.97e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,14)m+2s: the frozen ground is the record's term: <L2> 71.999996, <S2> 6.000000 vs (72.0, 6.0) (dev 3.97e-06)
+  [PASS] (4,14)m+2s: the frozen ground is the ground configuration (5f^3 6d^1): 3.000 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,14)m+2s: what the free state average made of the composition: <L2> in [71.9282, 71.9923]; 0.00 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,14)m+2s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,14)m+2s: every constrained-SA root carries the term: 17 roots, max dev 7.67e-07 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,14)m+2s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 3.000 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,14)m+2s: the constrained state average's converged window: the next level 9.80 mEh above the term; largest closure meter 1.7e-05; core leak 9.4e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -41.89 mEh / -1.1399 eV | -342.33 mEh / -9.3152 eV | -384.22 mEh / -10.4551 eV
+    sa-casscf: -43.32 mEh / -1.1789 eV | -338.09 mEh / -9.1998 eV | -381.41 mEh / -10.3787 eV
+    sa-casscf radial: -41.89 mEh / -1.1400 eV | -342.68 mEh / -9.3247 eV | -384.57 mEh / -10.4647 eV
+===== (4,12)m =====
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  [note] (4,12)m: the start window's rotation closure: 12 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 2.4e-11; ||[P,Lz]|| 4.08e-04, ||[P,Lperp]|| 6.83e-04 (the free optimizer's residual; not a constructed window)
+  [casci] 22.3 s | conv 1.0e-08/— | certificate: orbitals 2.4e-11, eigenpairs 5.3e-15, core leak 4.5e-16
+    root 0: e_ref -50.42374153, E(2) -342.7263 mEh, <L2> 71.999996, <S2> 6.000000
+  [sa] 70.5 s | conv 5.4e-09/7 | certificate: orbitals 1.6e-11, eigenpairs 7.1e-15, core leak 1.0e-02
+    root 0: e_ref -50.42381724, E(2) -341.6584 mEh, <L2> 71.999999, <S2> 6.000000
+    ensemble -50.42381002
+  [radial-sa] 34.9 s | conv 3.1e-10/2 | certificate: orbitals 4.4e-12, eigenpairs 6.2e-15, core leak 7.7e-16, next level 9.80 mEh, window closure 1.7e-05
+    root 0: e_ref -50.42374654, E(2) -342.7183 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.42374651
+  [PASS] (4,12)m: the frozen ground carries a definite L: <L2> 71.999996 -- nearest L(L+1) within 3.98e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,12)m: the frozen ground is the record's term: <L2> 71.999996, <S2> 6.000000 vs (72.0, 6.0) (dev 3.98e-06)
+  [PASS] (4,12)m: the frozen ground is the ground configuration (5f^3 6d^1): 3.000 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,12)m: what the free state average made of the composition: <L2> in [72.0000, 72.0000]; the constrained route holds the composition
+  [PASS] (4,12)m: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,12)m: every constrained-SA root carries the term: 17 roots, max dev 7.67e-07 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,12)m: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 3.000 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,12)m: the constrained state average's converged window: the next level 9.80 mEh above the term; largest closure meter 1.7e-05; core leak 7.7e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -41.89 mEh / -1.1399 eV | -342.73 mEh / -9.3261 eV | -384.62 mEh / -10.4659 eV
+    sa-casscf: -41.96 mEh / -1.1419 eV | -341.66 mEh / -9.2970 eV | -383.62 mEh / -10.4389 eV
+    sa-casscf radial: -41.89 mEh / -1.1400 eV | -342.72 mEh / -9.3258 eV | -384.61 mEh / -10.4658 eV
+===== (4,13)m+s =====
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 8s: 1 l-pure signal column(s) [3]
+  channel: the virtuals' s sector (a single-member shell is its own radial; the C1 gauge's d tail is projected out -- keeps cos^2 0.99966)
+  [note] (4,13)m+s: the start window's rotation closure: 13 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 2.8e-11; ||[P,Lz]|| 4.08e-04, ||[P,Lperp]|| 6.83e-04 (the free optimizer's residual; not a constructed window)
+  [casci] NOTE: 1 empty active orbital(s) re-partitioned with the virtuals before pricing (the lowest virtuals take their slots) -- the priced partition is not the solved window
+  [casci] 30.0 s | conv 1.0e-08/— | certificate: orbitals 2.8e-11, eigenpairs 8.0e-15, core leak 4.5e-16
+    root 0: e_ref -50.42374153, E(2) -342.5045 mEh, <L2> 71.999996, <S2> 6.000000
+  [sa] 131.5 s | conv 7.8e-08/16 | certificate: orbitals 1.7e-11, eigenpairs 8.9e-15, core leak 1.0e-02
+    root 0: e_ref -50.42439256, E(2) -340.0160 mEh, <L2> 71.970498, <S2> 6.000000
+    ensemble -50.42408061
+  [radial-sa] NOTE: 1 empty active orbital(s); this row is priced with the window AS SOLVED (PySCF's default prelude would re-partition them with the virtuals)
+  [radial-sa] 35.0 s | conv 3.1e-10/2 | certificate: orbitals 6.2e-12, eigenpairs 1.1e-14, core leak 8.5e-16, next level 9.80 mEh, window closure 1.7e-05
+    root 0: e_ref -50.42374654, E(2) -342.6891 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.42374651
+  [PASS] (4,13)m+s: the frozen ground carries a definite L: <L2> 71.999996 -- nearest L(L+1) within 3.98e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,13)m+s: the frozen ground is the record's term: <L2> 71.999996, <S2> 6.000000 vs (72.0, 6.0) (dev 3.98e-06)
+  [PASS] (4,13)m+s: the frozen ground is the ground configuration (5f^3 6d^1): 3.000 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,13)m+s: what the free state average made of the composition: <L2> in [71.9705, 71.9964]; 0.00 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,13)m+s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,13)m+s: every constrained-SA root carries the term: 17 roots, max dev 7.67e-07 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,13)m+s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 3.000 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,13)m+s: the constrained state average's converged window: the next level 9.80 mEh above the term; largest closure meter 1.7e-05; core leak 8.5e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -41.89 mEh / -1.1399 eV | -342.50 mEh / -9.3200 eV | -384.39 mEh / -10.4599 eV
+    sa-casscf: -42.54 mEh / -1.1576 eV | -340.02 mEh / -9.2523 eV | -382.56 mEh / -10.4099 eV
+    sa-casscf radial: -41.89 mEh / -1.1400 eV | -342.69 mEh / -9.3250 eV | -384.58 mEh / -10.4650 eV
+===== (4,26)m+f+d+2s =====
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  channel 5f: 4 l-pure signal column(s) [28, 29, 30, 31]
+  channel: one m-averaged radial on 6 bands; the Gram's ratio 2nd/1st 2.4e-04 (declared tail 0.01); capture 1.00 1.00 1.00 1.00
+  channel 7d: 5 l-pure signal column(s) [4, 5, 9, 10, 11]
+  channel: one m-averaged radial on 4 bands; the Gram's ratio 2nd/1st 1.4e-01 (declared tail 0.2); capture 0.96 0.96 0.98 0.99 0.52
+  channel 8s: 1 l-pure signal column(s) [3]
+  channel: the virtuals' s sector (a single-member shell is its own radial; the C1 gauge's d tail is projected out -- keeps cos^2 0.99966)
+  channel 9s: 1 l-pure signal column(s) [16]
+  channel: the virtuals' s sector (a single-member shell is its own radial; the C1 gauge's d tail is projected out -- keeps cos^2 0.99953)
+  [note] (4,26)m+f+d+2s: the start window's rotation closure: 26 active columns on 5 core pairs, sector (4, 0); max|C^T S C - I| 1.7e-11; ||[P,Lz]|| 5.45e-04, ||[P,Lperp]|| 8.82e-04 (the free optimizer's residual; not a constructed window)
+  [casci] NOTE: 2 empty active orbital(s) re-partitioned with the virtuals before pricing (the lowest virtuals take their slots) -- the priced partition is not the solved window
+  [casci] 2198.0 s | conv 1.0e-08/— | certificate: orbitals 1.7e-11, eigenpairs 6.2e-15, core leak 4.5e-16
+    root 0: e_ref -50.42420507, E(2) -344.7750 mEh, <L2> 71.999998, <S2> 6.000000
+  [sa] NOTE: 2 empty active orbital(s) re-partitioned with the virtuals before pricing (the lowest virtuals take their slots) -- the priced partition is not the solved window
+  [sa] 6160.3 s | conv 9.8e-09/17 | certificate: orbitals 1.6e-11, eigenpairs 8.0e-15, core leak 8.0e-03
+    root 0: e_ref -50.43547060, E(2) -311.6274 mEh, <L2> 71.997985, <S2> 6.000000
+    ensemble -50.43525999
+  [radial-sa] NOTE: 4 empty active orbital(s); this row is priced with the window AS SOLVED (PySCF's default prelude would re-partition them with the virtuals)
+  [radial-sa] 3444.2 s | conv 3.4e-10/8 | certificate: orbitals 5.8e-12, eigenpairs 1.4e-14, core leak 8.4e-16, next level 9.97 mEh, window closure 8.2e-05
+    root 0: e_ref -50.43483312, E(2) -311.4471 mEh, <L2> 72.000000, <S2> 6.000000
+    ensemble -50.43483311
+  [PASS] (4,26)m+f+d+2s: the frozen ground carries a definite L: <L2> 71.999998 -- nearest L(L+1) within 2.28e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (4,26)m+f+d+2s: the frozen ground is the record's term: <L2> 71.999998, <S2> 6.000000 vs (72.0, 6.0) (dev 2.28e-06)
+  [PASS] (4,26)m+f+d+2s: the frozen ground is the ground configuration (5f^3 6d^1): 2.999 / 1.000 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,26)m+f+d+2s: what the free state average made of the composition: <L2> in [71.9851, 71.9980]; 0.86 of the added columns still dominated by their channel's l; the constrained route holds the composition
+  [PASS] (4,26)m+f+d+2s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions): root 0: spin_square (S^2, 2S+1) = (6.00000000, 5.0000); the meters read <S2> 6.00000000
+  [PASS] (4,26)m+f+d+2s: every constrained-SA root carries the term: 17 roots, max dev 9.44e-07 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (4,26)m+f+d+2s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1): 2.990 / 0.999 electrons in the f / d block (declared 3 / 1; band +-0.1)
+  [note] (4,26)m+f+d+2s: the constrained state average's converged window: the next level 9.97 mEh above the term; largest closure meter 8.2e-05; core leak 8.4e-16
+  ledger (static / E(2) / total against ROHF):
+    casci: -42.35 mEh / -1.1525 eV | -344.77 mEh / -9.3818 eV | -387.13 mEh / -10.5343 eV
+    sa-casscf: -53.62 mEh / -1.4590 eV | -311.63 mEh / -8.4798 eV | -365.25 mEh / -9.9388 eV
+    sa-casscf radial: -52.98 mEh / -1.4417 eV | -311.45 mEh / -8.4749 eV | -364.43 mEh / -9.9166 eV
+
+===== the ledger (12029 s) =====
+
+  --- the minimal family on radial@pur: static / E(2) / total against ROHF, then the increments against the size before ---
+    (4,12)m            -41.894  -342.718  -384.613 mEh    -1.1400  -9.3258 -10.4658 eV
+    (4,13)m+s          -41.894  -342.689  -384.583 mEh    -1.1400  -9.3250 -10.4650 eV   |   -0.000   +0.029   +0.029   | -0.0000 +0.0008 +0.0008
+    (4,14)m+2s         -41.894  -342.676  -384.570 mEh    -1.1400  -9.3247 -10.4647 eV   |   -0.000   +0.013   +0.013   | -0.0000 +0.0004 +0.0004
+    (4,15)m+p          -42.543  -343.854  -386.397 mEh    -1.1576  -9.3568 -10.5144 eV   |   -0.648   -1.178   -1.827   | -0.0176 -0.0321 -0.0497
+    (4,16)m+p+s        -42.543  -343.769  -386.311 mEh    -1.1576  -9.3544 -10.5121 eV   |   -0.000   +0.086   +0.086   | -0.0000 +0.0023 +0.0023
+    (4,17)m+d          -43.827  -317.499  -361.325 mEh    -1.1926  -8.6396  -9.8322 eV   |   -1.284  +26.270  +24.986   | -0.0349 +0.7148 +0.6799
+    (4,18)m+d+s        -43.827  -317.443  -361.269 mEh    -1.1926  -8.6381  -9.8306 eV   |   -0.000   +0.056   +0.056   | -0.0000 +0.0015 +0.0015
+    (4,19)m+f          -47.827  -330.359  -378.186 mEh    -1.3015  -8.9895 -10.2910 eV   |   -4.001  -12.916  -16.917   | -0.1089 -0.3515 -0.4603
+    (4,20)m+f+s        -47.829  -330.017  -377.846 mEh    -1.3015  -8.9802 -10.2817 eV   |   -0.001   +0.342   +0.340   | -0.0000 +0.0093 +0.0093
+    (4,21)m+f+2s       -47.829  -329.769  -377.598 mEh    -1.3015  -8.9735 -10.2750 eV   |   -0.000   +0.248   +0.247   | -0.0000 +0.0067 +0.0067
+    (4,22)m+f+p        -48.555  -328.198  -376.753 mEh    -1.3213  -8.9307 -10.2520 eV   |   -0.726   +1.571   +0.845   | -0.0198 +0.0428 +0.0230
+    (4,23)m+f+p+s      -48.556  -327.440  -375.996 mEh    -1.3213  -8.9101 -10.2314 eV   |   -0.001   +0.758   +0.757   | -0.0000 +0.0206 +0.0206
+    (4,24)m+f+d        -52.979  -312.082  -365.061 mEh    -1.4416  -8.4922  -9.9338 eV   |   -4.423  +15.358  +10.935   | -0.1204 +0.4179 +0.2975
+    (4,25)m+f+d+s      -52.981  -311.505  -364.486 mEh    -1.4417  -8.4765  -9.9182 eV   |   -0.001   +0.577   +0.575   | -0.0000 +0.0157 +0.0157
+    (4,26)m+f+d+2s     -52.981  -311.447  -364.428 mEh    -1.4417  -8.4749  -9.9166 eV   |   -0.000   +0.058   +0.058   | -0.0000 +0.0016 +0.0016
+
+  --- the minimal family on free@pur: static / E(2) / total against ROHF, then the increments against the size before ---
+    (4,12)m            -41.965  -341.658  -383.623 mEh    -1.1419  -9.2970 -10.4389 eV
+    (4,13)m+s          -42.540  -340.016  -382.556 mEh    -1.1576  -9.2523 -10.4099 eV   |   -0.575   +1.642   +1.067   | -0.0157 +0.0447 +0.0290
+    (4,14)m+2s         -43.322  -338.088  -381.411 mEh    -1.1789  -9.1998 -10.3787 eV   |   -0.782   +1.928   +1.146   | -0.0213 +0.0525 +0.0312
+    (4,15)m+p          -44.526  -336.029  -380.555 mEh    -1.2116  -9.1438 -10.3554 eV   |   -1.203   +2.059   +0.856   | -0.0327 +0.0560 +0.0233
+    (4,16)m+p+s        -45.223  -334.446  -379.668 mEh    -1.2306  -9.1007 -10.3313 eV   |   -0.697   +1.583   +0.886   | -0.0190 +0.0431 +0.0241
+    (4,17)m+d          -46.646  -332.129  -378.774 mEh    -1.2693  -9.0377 -10.3070 eV   |   -1.423   +2.317   +0.894   | -0.0387 +0.0631 +0.0243
+    (4,18)m+d+s        -47.694  -330.359  -378.054 mEh    -1.2978  -8.9895 -10.2874 eV   |   -1.049   +1.769   +0.721   | -0.0285 +0.0481 +0.0196
+    (4,19)m+f          -47.878  -329.514  -377.392 mEh    -1.3028  -8.9665 -10.2694 eV   |   -0.184   +0.845   +0.662   | -0.0050 +0.0230 +0.0180
+    (4,20)m+f+s        -50.131  -325.911  -376.041 mEh    -1.3641  -8.8685 -10.2326 eV   |   -2.253   +3.604   +1.351   | -0.0613 +0.0981 +0.0368
+    (4,21)m+f+2s       -52.551  -322.676  -375.227 mEh    -1.4300  -8.7805 -10.2105 eV   |   -2.420   +3.234   +0.814   | -0.0658 +0.0880 +0.0222
+    (4,22)m+f+p        -51.572  -319.055  -370.626 mEh    -1.4033  -8.6819 -10.0853 eV   |   +0.979   +3.622   +4.601   | +0.0266 +0.0986 +0.1252
+    (4,23)m+f+p+s      -53.268  -315.248  -368.516 mEh    -1.4495  -8.5783 -10.0278 eV   |   -1.697   +3.807   +2.110   | -0.0462 +0.1036 +0.0574
+    (4,24)m+f+d        -53.017  -311.274  -364.291 mEh    -1.4427  -8.4702  -9.9129 eV   |   +0.251   +3.974   +4.225   | +0.0068 +0.1081 +0.1150
+    (4,25)m+f+d+s      -53.323  -310.120  -363.443 mEh    -1.4510  -8.4388  -9.8898 eV   |   -0.306   +1.154   +0.848   | -0.0083 +0.0314 +0.0231
+    (4,26)m+f+d+2s     -53.618  -311.627  -365.246 mEh    -1.4590  -8.4798  -9.9388 eV   |   -0.295   -1.507   -1.803   | -0.0080 -0.0410 -0.0491
+
+  the free@pur SA rows against (4,12)m (static / E(2) / total increments):
+    (4,12)           +0.01 mEh / +0.0001 eV | -0.01 mEh / -0.0003 eV | -0.00 mEh / -0.0001 eV
+    (4,15)           -2.56 mEh / -0.0697 eV | +5.65 mEh / +0.1537 eV | +3.09 mEh / +0.0840 eV
+    (4,16)           -3.24 mEh / -0.0880 eV | +7.22 mEh / +0.1965 eV | +3.99 mEh / +0.1084 eV
+    (6,13)           -29.04 mEh / -0.7902 eV | +59.58 mEh / +1.6213 eV | +30.54 mEh / +0.8311 eV
+    (4,12)@r1        +0.01 mEh / +0.0002 eV | -0.01 mEh / -0.0003 eV | -0.01 mEh / -0.0002 eV
+    (4,15)@r1        -2.56 mEh / -0.0697 eV | +5.64 mEh / +0.1534 eV | +3.08 mEh / +0.0837 eV
+    (4,16)@r1        -3.23 mEh / -0.0878 eV | +7.22 mEh / +0.1965 eV | +3.99 mEh / +0.1086 eV
+    (6,13)@r1        -29.04 mEh / -0.7902 eV | +59.58 mEh / +1.6213 eV | +30.54 mEh / +0.8311 eV
+    (4,13)m+s        -0.58 mEh / -0.0157 eV | +1.64 mEh / +0.0447 eV | +1.07 mEh / +0.0290 eV
+    (4,14)m+2s       -1.36 mEh / -0.0369 eV | +3.57 mEh / +0.0972 eV | +2.21 mEh / +0.0602 eV
+    (4,15)m+p        -2.56 mEh / -0.0697 eV | +5.63 mEh / +0.1532 eV | +3.07 mEh / +0.0835 eV
+    (4,16)m+p+s      -3.26 mEh / -0.0886 eV | +7.21 mEh / +0.1963 eV | +3.95 mEh / +0.1076 eV
+    (4,17)m+d        -4.68 mEh / -0.1274 eV | +9.53 mEh / +0.2593 eV | +4.85 mEh / +0.1319 eV
+    (4,18)m+d+s      -5.73 mEh / -0.1559 eV | +11.30 mEh / +0.3075 eV | +5.57 mEh / +0.1516 eV
+    (4,19)m+f        -5.91 mEh / -0.1609 eV | +12.14 mEh / +0.3305 eV | +6.23 mEh / +0.1696 eV
+    (4,20)m+f+s      -8.17 mEh / -0.2222 eV | +15.75 mEh / +0.4285 eV | +7.58 mEh / +0.2063 eV
+    (4,21)m+f+2s     -10.59 mEh / -0.2881 eV | +18.98 mEh / +0.5165 eV | +8.40 mEh / +0.2285 eV
+    (4,22)m+f+p      -9.61 mEh / -0.2614 eV | +22.60 mEh / +0.6151 eV | +13.00 mEh / +0.3537 eV
+    (4,23)m+f+p+s    -11.30 mEh / -0.3076 eV | +26.41 mEh / +0.7187 eV | +15.11 mEh / +0.4111 eV
+    (4,24)m+f+d      -11.05 mEh / -0.3007 eV | +30.38 mEh / +0.8268 eV | +19.33 mEh / +0.5261 eV
+    (4,25)m+f+d+s    -11.36 mEh / -0.3091 eV | +31.54 mEh / +0.8582 eV | +20.18 mEh / +0.5491 eV
+    (4,26)m+f+d+2s   -11.65 mEh / -0.3171 eV | +30.03 mEh / +0.8172 eV | +18.38 mEh / +0.5001 eV
+  the radial@pur SA rows against (4,12)m (static / E(2) / total increments):
+    (4,13)m+s        -0.00 mEh / -0.0000 eV | +0.03 mEh / +0.0008 eV | +0.03 mEh / +0.0008 eV
+    (4,14)m+2s       -0.00 mEh / -0.0000 eV | +0.04 mEh / +0.0011 eV | +0.04 mEh / +0.0011 eV
+    (4,15)m+p        -0.65 mEh / -0.0176 eV | -1.14 mEh / -0.0309 eV | -1.78 mEh / -0.0486 eV
+    (4,16)m+p+s      -0.65 mEh / -0.0176 eV | -1.05 mEh / -0.0286 eV | -1.70 mEh / -0.0462 eV
+    (4,17)m+d        -1.93 mEh / -0.0526 eV | +25.22 mEh / +0.6863 eV | +23.29 mEh / +0.6337 eV
+    (4,18)m+d+s      -1.93 mEh / -0.0526 eV | +25.28 mEh / +0.6878 eV | +23.34 mEh / +0.6352 eV
+    (4,19)m+f        -5.93 mEh / -0.1615 eV | +12.36 mEh / +0.3363 eV | +6.43 mEh / +0.1749 eV
+    (4,20)m+f+s      -5.93 mEh / -0.1615 eV | +12.70 mEh / +0.3456 eV | +6.77 mEh / +0.1841 eV
+    (4,21)m+f+2s     -5.93 mEh / -0.1615 eV | +12.95 mEh / +0.3524 eV | +7.01 mEh / +0.1909 eV
+    (4,22)m+f+p      -6.66 mEh / -0.1813 eV | +14.52 mEh / +0.3951 eV | +7.86 mEh / +0.2139 eV
+    (4,23)m+f+p+s    -6.66 mEh / -0.1813 eV | +15.28 mEh / +0.4157 eV | +8.62 mEh / +0.2345 eV
+    (4,24)m+f+d      -11.09 mEh / -0.3016 eV | +30.64 mEh / +0.8337 eV | +19.55 mEh / +0.5320 eV
+    (4,25)m+f+d+s    -11.09 mEh / -0.3017 eV | +31.21 mEh / +0.8494 eV | +20.13 mEh / +0.5477 eV
+    (4,26)m+f+d+2s   -11.09 mEh / -0.3017 eV | +31.27 mEh / +0.8509 eV | +20.18 mEh / +0.5493 eV
+
+===== verdict =====
+  REPORT  (4,23)m+f+p+s: the start window's rotation closure
+  PASS  (4,23)m+f+p+s: the frozen ground carries a definite L
+  PASS  (4,23)m+f+p+s: the frozen ground is the record's term
+  PASS  (4,23)m+f+p+s: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,23)m+f+p+s: what the free state average made of the composition
+  PASS  (4,23)m+f+p+s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,23)m+f+p+s: every constrained-SA root carries the term
+  PASS  (4,23)m+f+p+s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,23)m+f+p+s: the constrained state average's converged window
+  REPORT  (4,24)m+f+d: the start window's rotation closure
+  PASS  (4,24)m+f+d: the frozen ground carries a definite L
+  PASS  (4,24)m+f+d: the frozen ground is the record's term
+  PASS  (4,24)m+f+d: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,24)m+f+d: what the free state average made of the composition
+  PASS  (4,24)m+f+d: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,24)m+f+d: every constrained-SA root carries the term
+  PASS  (4,24)m+f+d: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,24)m+f+d: the constrained state average's converged window
+  REPORT  (4,22)m+f+p: the start window's rotation closure
+  PASS  (4,22)m+f+p: the frozen ground carries a definite L
+  PASS  (4,22)m+f+p: the frozen ground is the record's term
+  PASS  (4,22)m+f+p: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,22)m+f+p: what the free state average made of the composition
+  PASS  (4,22)m+f+p: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,22)m+f+p: every constrained-SA root carries the term
+  PASS  (4,22)m+f+p: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,22)m+f+p: the constrained state average's converged window
+  REPORT  (4,25)m+f+d+s: the start window's rotation closure
+  PASS  (4,25)m+f+d+s: the frozen ground carries a definite L
+  PASS  (4,25)m+f+d+s: the frozen ground is the record's term
+  PASS  (4,25)m+f+d+s: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,25)m+f+d+s: what the free state average made of the composition
+  PASS  (4,25)m+f+d+s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,25)m+f+d+s: every constrained-SA root carries the term
+  PASS  (4,25)m+f+d+s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,25)m+f+d+s: the constrained state average's converged window
+  REPORT  (4,21)m+f+2s: the start window's rotation closure
+  PASS  (4,21)m+f+2s: the frozen ground carries a definite L
+  PASS  (4,21)m+f+2s: the frozen ground is the record's term
+  PASS  (4,21)m+f+2s: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,21)m+f+2s: what the free state average made of the composition
+  PASS  (4,21)m+f+2s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,21)m+f+2s: every constrained-SA root carries the term
+  PASS  (4,21)m+f+2s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,21)m+f+2s: the constrained state average's converged window
+  REPORT  (4,19)m+f: the start window's rotation closure
+  PASS  (4,19)m+f: the frozen ground carries a definite L
+  PASS  (4,19)m+f: the frozen ground is the record's term
+  PASS  (4,19)m+f: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,19)m+f: what the free state average made of the composition
+  PASS  (4,19)m+f: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,19)m+f: every constrained-SA root carries the term
+  PASS  (4,19)m+f: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,19)m+f: the constrained state average's converged window
+  REPORT  (4,20)m+f+s: the start window's rotation closure
+  PASS  (4,20)m+f+s: the frozen ground carries a definite L
+  PASS  (4,20)m+f+s: the frozen ground is the record's term
+  PASS  (4,20)m+f+s: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,20)m+f+s: what the free state average made of the composition
+  PASS  (4,20)m+f+s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,20)m+f+s: every constrained-SA root carries the term
+  PASS  (4,20)m+f+s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,20)m+f+s: the constrained state average's converged window
+  REPORT  (4,18)m+d+s: the start window's rotation closure
+  PASS  (4,18)m+d+s: the frozen ground carries a definite L
+  PASS  (4,18)m+d+s: the frozen ground is the record's term
+  PASS  (4,18)m+d+s: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,18)m+d+s: what the free state average made of the composition
+  PASS  (4,18)m+d+s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,18)m+d+s: every constrained-SA root carries the term
+  PASS  (4,18)m+d+s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,18)m+d+s: the constrained state average's converged window
+  REPORT  (4,15)m+p: the start window's rotation closure
+  PASS  (4,15)m+p: the frozen ground carries a definite L
+  PASS  (4,15)m+p: the frozen ground is the record's term
+  PASS  (4,15)m+p: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,15)m+p: what the free state average made of the composition
+  PASS  (4,15)m+p: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,15)m+p: every constrained-SA root carries the term
+  PASS  (4,15)m+p: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,15)m+p: the constrained state average's converged window
+  REPORT  (4,16)m+p+s: the start window's rotation closure
+  PASS  (4,16)m+p+s: the frozen ground carries a definite L
+  PASS  (4,16)m+p+s: the frozen ground is the record's term
+  PASS  (4,16)m+p+s: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,16)m+p+s: what the free state average made of the composition
+  PASS  (4,16)m+p+s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,16)m+p+s: every constrained-SA root carries the term
+  PASS  (4,16)m+p+s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,16)m+p+s: the constrained state average's converged window
+  REPORT  (4,17)m+d: the start window's rotation closure
+  PASS  (4,17)m+d: the frozen ground carries a definite L
+  PASS  (4,17)m+d: the frozen ground is the record's term
+  PASS  (4,17)m+d: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,17)m+d: what the free state average made of the composition
+  PASS  (4,17)m+d: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,17)m+d: every constrained-SA root carries the term
+  PASS  (4,17)m+d: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,17)m+d: the constrained state average's converged window
+  REPORT  (4,14)m+2s: the start window's rotation closure
+  PASS  (4,14)m+2s: the frozen ground carries a definite L
+  PASS  (4,14)m+2s: the frozen ground is the record's term
+  PASS  (4,14)m+2s: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,14)m+2s: what the free state average made of the composition
+  PASS  (4,14)m+2s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,14)m+2s: every constrained-SA root carries the term
+  PASS  (4,14)m+2s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,14)m+2s: the constrained state average's converged window
+  REPORT  (4,12)m: the start window's rotation closure
+  PASS  (4,12)m: the frozen ground carries a definite L
+  PASS  (4,12)m: the frozen ground is the record's term
+  PASS  (4,12)m: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,12)m: what the free state average made of the composition
+  PASS  (4,12)m: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,12)m: every constrained-SA root carries the term
+  PASS  (4,12)m: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,12)m: the constrained state average's converged window
+  REPORT  (4,13)m+s: the start window's rotation closure
+  PASS  (4,13)m+s: the frozen ground carries a definite L
+  PASS  (4,13)m+s: the frozen ground is the record's term
+  PASS  (4,13)m+s: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,13)m+s: what the free state average made of the composition
+  PASS  (4,13)m+s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,13)m+s: every constrained-SA root carries the term
+  PASS  (4,13)m+s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,13)m+s: the constrained state average's converged window
+  REPORT  (4,26)m+f+d+2s: the start window's rotation closure
+  PASS  (4,26)m+f+d+2s: the frozen ground carries a definite L
+  PASS  (4,26)m+f+d+2s: the frozen ground is the record's term
+  PASS  (4,26)m+f+d+2s: the frozen ground is the ground configuration (5f^3 6d^1)
+  REPORT  (4,26)m+f+d+2s: what the free state average made of the composition
+  PASS  (4,26)m+f+d+2s: PySCF's spin_square and the meters agree on the free SA's max-<S2> root (two independent spin constructions)
+  PASS  (4,26)m+f+d+2s: every constrained-SA root carries the term
+  PASS  (4,26)m+f+d+2s: the constrained state average's ensemble is the ground configuration (5f^3 6d^1)
+  REPORT  (4,26)m+f+d+2s: the constrained state average's converged window
+90/90 assertions hold
