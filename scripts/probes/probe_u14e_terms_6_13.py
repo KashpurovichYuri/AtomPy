@@ -3,40 +3,62 @@ against the L = 9 septet (7M) that the table's 17-root rows average --
 three sections, ``--sections`` choosing them.  Printed only (no store
 writes).
 
+``survey`` The start windows built and certified (composition, closure,
+           sector, the model chemistry) and the path section's machinery
+           smoked on the frozen base window -- the cheap pre-flight; the
+           ``terms`` section begins with it.
 ``terms``  Every declared term at its own constrained state average
-           (the radial mask, the core frozen), from three starts: the
-           (6,13)@r1 window, the (6,13)m window (the converged (4,12)m
-           base beside the reference's 7s pair) and the as-built window;
-           then the two 5L configurations of the base window itself.
-           A term is its (<L^2>, <S^2>); two configurations of one term
-           are two of its levels.  Per run: the ensemble energy, the
-           level the tracking ENDS on (a fresh solve of the converged
-           window pictures the term's roots at the tracked energy), the
-           configuration (electrons per l), root 0 priced.
+           (the radial mask, the core frozen) from three starts -- the
+           (6,13)m window (the converged (4,12)m base beside the
+           reference's 7s pair), (6,13)@r1 and the as-built window --
+           after the two 5L levels of the base window itself.  A term
+           is its (<L^2>, <S^2>); two configurations of one term are
+           two of its levels.  Per run: the ensemble energy, the
+           tracked roots' own meters, where the tracking ENDS (a fresh
+           solve of the converged window pictures the term's level
+           there), the electrons per l, the converged window's own
+           spectrum, root 0 priced.  Last, the radials: every converged
+           block against its start's, against the (6,13)@r1 window's
+           and against the base's ground block (the mean principal
+           cosine of each l block).
 ``path``   The free route on (6,13)@r1, PySCF-direct: the state average
-           of the lowest 17 roots and the single root, the tracked
-           roots metered at every macro cycle; each converged window's
+           of the lowest 17 roots and the single root, metered at the
+           end of every macro cycle; each converged window's
            composition and its own frozen spectrum.
-``r1``     The @r1 radials against the natural radials of the two 5L
-           configurations of the base window: the principal cosines of
-           their f and d blocks.
+
+A term seeded on a level the window does not keep may be tracked into
+a lower one -- the run reports where the tracking ENDS and the
+electrons it ended with; such an ensemble is the lower term's, not the
+seed's.
+
+Reading rules the probe holds itself to.  Electrons per l are
+gauge-invariant inside the active span (``Tr[rho_l S_l]`` of the 1-RDM
+in the AO basis), so they mean the same thing on an lm-pure window and
+on a free optimizer's mixed columns.  The macro cycle's end in the
+callback is flagged by the optimizer's own orbital rotation
+(``rotate_mo`` is called once per macro cycle, right before that
+callback; ``max_offdiag_u`` cannot flag it -- PySCF binds it only after
+the first cycle, so it is present at every later micro-iteration
+callback, where the orbitals are stale against the CI vectors).  No
+cold solve exceeds ``DEPTH_CAP`` roots (the meters are per root): the
+seed search refuses beyond it, the trap check stops there and its
+solution is kept.
 
 In sector (5,1) (Ms = 2) a term has its 2L+1 M_L components and only
 S >= 2 terms appear.
 
 Run from the repo root -- one section per process, each to its own log:
-    OMP_NUM_THREADS=32 python scripts/probes/probe_u14e_terms_6_13.py --sections terms \\
+    OMP_NUM_THREADS=32 python scripts/probes/probe_u14e_terms_6_13.py --sections terms \\\\
         | tee logs/probe_u14e_terms_6_13_terms.log
 """
 
 import argparse
-import re
 import sys
 import time
+import traceback
 import warnings
 from collections import Counter
 from contextlib import contextmanager
-from itertools import combinations
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
@@ -46,10 +68,12 @@ warnings.simplefilter("ignore")
 
 import numpy as np  # noqa: E402
 from pyscf import fci, mcscf  # noqa: E402
+from pyscf.fci import cistring  # noqa: E402
 
 from atomterm.core import purified_core_orbitals  # noqa: E402
 from atomterm.detbasis import sector_dimension  # noqa: E402
-from atomterm.windows import build_full_mo, occupied_core_idx, shell_weights  # noqa: E402
+from atomterm.windows import (build_full_mo, lm_sectors, occupied_core_idx,  # noqa: E402
+                              shell_weights)
 
 from vv import cases as ladder  # noqa: E402
 from vv.meters import Meters  # noqa: E402
@@ -57,12 +81,19 @@ from vv.pricing import partition_as_solved, price_pyscf, resorted  # noqa: E402
 from vv.reference import Substrate, rohf_energy  # noqa: E402
 import vv.routes as routes  # noqa: E402
 from vv.routes import radial_sa, term_levels  # noqa: E402
-from vv.windows import ActiveSpace, Built, lm_labels, orthogonalize, pair_mo  # noqa: E402
+from vv.windows import (ActiveSpace, Built, lm_labels, orthogonalize,  # noqa: E402
+                        orthonormalize, pair_mo)
 
 SECTOR_6 = (5, 1)
-SPECTRUM = 300         # the frozen spectrum's root count
-FIRST = 10             # the levels of it printed besides the declared terms'
-BUDGET = {"max_cycle_macro": 60}   # per state average (the conv cell shows the cap)
+SPECTRUM = 300         # the frozen spectrum's root count per start window
+OWN = 120              # roots of a converged window's own spectrum
+FREE_FIRST = 25        # levels of a free window's spectrum printed
+DEPTH_CAP = 1600       # roots: no cold solve goes deeper
+SEED_WIDTH = 19 + routes.SEED_MARGIN   # the library's widest first seed solve
+FIRST = 12             # the levels of a start window's spectrum printed
+                      # besides the declared terms'
+BUDGET = {"max_cycle_macro": 60}   # per constrained state average
+PATH_CYCLES = 200      # the free routes' macro-cycle cap (the library's)
 CLUSTER = 0.05         # mEh: roots closer than this share a displayed level
 CM = 219474.6313705    # cm^-1 per Eh
 # the declared terms of the (6,13) windows
@@ -71,30 +102,58 @@ TERMS = {"5L": ("5L (L = 8, S = 2)", (72.0, 6.0), 17),
          "7L": ("7L (L = 8, S = 3)", (72.0, 12.0), 17)}
 KEEP = {t[1] for t in TERMS.values()}
 L5 = (ladder.L2_TERM, ladder.S2_QUINTET)      # the base window's term
+NAME5 = "5L (L = 8, S = 2)"
 
 _SUB = None
 E_ROHF = None
+DEPTH = {"hit": None}   # the trap check's last stop at the depth cap
 
 
 # ------------------------------------------------------------ the display
 
-def electrons(states, labels) -> dict:
-    """The ensemble's electrons per l: the mean active 1-RDM's diagonal,
-    summed over the columns of each l."""
-    dm = sum(fci.direct_spin1.make_rdm1(st.ci, st.ncas, st.nelecas)
-             for st in states) / len(states)
-    d = np.real(np.diag(dm))
-    keys = [lab[0] if lab else -1 for lab in labels]
-    return {l: float(sum(d[k] for k, key in enumerate(keys) if key == l))
-            for l in sorted(set(keys))}
+def shell_rows(mol) -> dict:
+    """The AO rows of each l: the (l, member) sectors joined by l."""
+    rows = {}
+    for (l, _member), idx in lm_sectors(mol).items():
+        rows.setdefault(l, []).extend(idx)
+    return {l: sorted(idx) for l, idx in rows.items()}
+
+
+def populations(active, dms, s, rows) -> dict:
+    """The electrons per l of the mean 1-RDM given in the active column
+    basis -- gauge-invariant inside the active span: ``Tr[rho_l S_l]``
+    with ``rho = C D C^T`` (for lm-pure columns, the diagonal sum over
+    the l columns)."""
+    rho = active @ (sum(dms) / len(dms)) @ active.T
+    return {l: float(np.real(np.trace(rho[np.ix_(idx, idx)]
+                                         @ s[np.ix_(idx, idx)])))
+            for l, idx in rows.items()}
+
+
+def state_populations(states, s, rows) -> dict:
+    """:func:`populations` of the states' ensemble (one orbital set)."""
+    return populations(states[0].active, [
+        fci.direct_spin1.make_rdm1(st.ci, st.ncas, st.nelecas)
+        for st in states], s, rows)
 
 
 def config_text(config) -> str:
-    return " ".join(f"{'spdfghik'[l] if l >= 0 else '?'} {x:.2f}"
-                    for l, x in config.items())
+    return " ".join(f"{'spdfgh'[l]} {x:.2f}" for l, x in config.items())
 
 
-def head(states, meters, labels, keep, first) -> None:
+def meter(mol, active, sector, ci) -> list:
+    """``(<L^2>, <S^2>)`` per CI vector -- one Meters build for the set."""
+    m = Meters(mol, active, sector)
+    return [m.of(c) for c in ci]
+
+
+def hist_text(meters) -> str:
+    """A meter list as ``count x (<L^2>, <S^2>)``."""
+    return ", ".join(f"{n} x ({a:.4f}, {b:.4f})" for (a, b), n in sorted(
+        Counter((round(x[0], 4), round(x[1], 4)) for x in meters).items()))
+
+
+def head(states, meters, s, rows, keep, first) -> None:
     """The solved roots grouped into levels (neighbours within
     ``CLUSTER``): the first ``first`` and every one whose (<L^2>, <S^2>)
     is in ``keep``."""
@@ -111,100 +170,191 @@ def head(states, meters, labels, keep, first) -> None:
         e = np.array([states[k].e_ref for k in g])
         l2 = [meters[k][0] for k in g]
         s2 = [meters[k][1] for k in g]
-        print(f"    roots {g[0]:4d}..{g[-1]:4d} ({len(g):2d}): "
+        print(f"    level {j:4d}, roots {g[0]:4d}..{g[-1]:4d} ({len(g):2d}): "
               f"{(e.mean() - E_ROHF) * 1e3:+9.3f} mEh  spread "
               f"{(e.max() - e.min()) * 1e3:.4f} | <L2> {min(l2):8.4f}"
               f"..{max(l2):8.4f} <S2> {min(s2):.1f}..{max(s2):.1f} | "
-              f"{config_text(electrons([states[k] for k in g], labels))}",
+              f"{config_text(state_populations([states[k] for k in g], s, rows))}",
               flush=True)
+
+
+def cosines(sub, a, b) -> str:
+    """Two lm-pure active blocks against each other: the mean principal
+    cosine of the f and the d block, and of the s column (per l; the
+    blocks' widths must agree)."""
+    s = sub.mf.get_ovlp()
+    out = []
+    for l, letter in ((3, "f"), (2, "d"), (0, "s")):
+        cols = []
+        for block in (a, b):
+            lab = lm_labels(sub.mol, s, block)
+            cols.append(block[:, [k for k, x in enumerate(lab)
+                                  if x and x[0] == l]])
+        if cols[0].shape[1] != cols[1].shape[1] or not cols[0].shape[1]:
+            out.append(f"{letter} --")
+            continue
+        val = np.linalg.svd(cols[0].T @ s @ cols[1], compute_uv=False)
+        out.append(f"{letter} {val.mean():.4f}")
+    return " ".join(out)
+
+
+def spectrum(sub, space, mo, nroots, title, keep=KEEP, first=FIRST,
+             tracked=()) -> tuple:
+    """One fresh exact solve of the sector (the route's own cold readout)
+    in the window whose [core | active] is ``mo``'s: its lowest
+    ``nroots`` roots printed as levels.  Returns ``(states, meters, the
+    meters of ``tracked``)`` -- the tracked states were solved in the
+    same orbitals, so one meter build serves both."""
+    mol, mf = sub.mol, sub.mf
+    nroots = min(nroots, sector_dimension(space.ncas, *space.sector))
+    t0 = time.time()
+    mo = orthonormalize(mo, mf.get_ovlp(), space.ncore, space.ncas)
+    win = ActiveSpace(mo, space.ncore, space.ncas, space.sector)
+    cas = routes._readout(mf, win, mo, nroots, exact=True)
+    states = [routes.State(cas, k) for k in range(nroots)]
+    m = Meters(mol, win.active, win.sector)
+    meters = [m.of(st.ci) for st in states]
+    own = [m.of(st.ci) for st in tracked]
+    print(f"  {title} ({len(states)} roots, {time.time() - t0:.0f} s):",
+          flush=True)
+    head(states, meters, mf.get_ovlp(), shell_rows(mol), keep, first)
+    return states, meters, own
 
 
 def phases() -> None:
     """Print the duration of every step of a constrained state average
     (the route's own steps, timed here)."""
     for name in ("lm_basis", "term_seed", "constrained_casscf", "_readout",
-                 "_tracked_level", "_cold"):
+                 "_tracked_level"):
         real = getattr(routes, name)
 
         def timed(*a, _real=real, _name=name, **k):
             t0 = time.time()
             out = _real(*a, **k)
-            extra = f" ({len(out[0])} roots)" if _name == "_cold" else ""
-            print(f"      [{_name}] {time.time() - t0:.0f} s{extra}", flush=True)
+            print(f"      [{_name}] {time.time() - t0:.0f} s", flush=True)
             return out
 
         setattr(routes, name, timed)
 
 
+# ------------------------------------------------------------- the depth cap
+
+class DepthCap(ValueError):
+    """A cold solve would exceed the probe's depth cap."""
+
+
 @contextmanager
-def wide_seeds(space, width):
-    """Inside the block the seed's first cold solve of the START window
-    is already the spectrum's width -- one solve instead of the doubling
-    schedule; every other solve is untouched."""
-    real = routes._cold
+def capped(cap=DEPTH_CAP, wide=None):
+    """Inside the block no cold solve exceeds ``cap`` roots.  The seed
+    search of a start window refuses beyond it; the trap check of a
+    converged window stops there and its solution is kept (``DEPTH``
+    says so).  ``wide`` = (space, width): the schedule of the START
+    window's solves is rescaled to start at ``width`` roots -- its
+    spectrum was read there -- (``width``, ``2 width``, ...), the
+    library's doubling otherwise."""
+    real_cold, real_trap = routes._cold, routes._tracked_level
 
     def cold(sub, sp, mo, nroots):
-        return real(sub, sp, mo, max(nroots, width) if mo is space.mo else nroots)
+        if wide is not None and mo is wide[0].mo:
+            # the library's schedule n0, 2 n0, ... (n0 = the term's roots
+            # + its margin) becomes width, 2 width, ...
+            nroots = nroots * wide[1] // SEED_WIDTH
+        if nroots > cap:
+            raise DepthCap(f"a cold solve of {nroots} roots is beyond the "
+                           f"depth cap of {cap}")
+        return real_cold(sub, sp, mo, nroots)
 
-    routes._cold = cold
+    def trap(*a, **k):
+        try:
+            return real_trap(*a, **k)
+        except DepthCap as err:
+            DEPTH["hit"] = str(err)
+            return float("nan"), float("nan"), None, ()
+
+    routes._cold, routes._tracked_level = cold, trap
     try:
         yield
     finally:
-        routes._cold = real
+        routes._cold, routes._tracked_level = real_cold, real_trap
 
 
 # ------------------------------------------------------------ the terms
 
-def run_term(name, term, nroots, level, strict, space, labels, price) -> object:
+def run_term(name, term, nroots, level, space, budget=BUDGET,
+             own=OWN) -> object:
     """One constrained state average, seeded on the term's ``level``-th
-    level; None when the route refuses it."""
+    level of the frozen window; its record, or None when the route
+    refuses it.  The record: the term, the seed level, the conv cell,
+    the ensemble's dE (mEh) and electrons, where the tracking ended,
+    root 0's E(2) as solved (mEh), the converged active block."""
     t0 = time.time()
+    DEPTH["hit"] = None
     try:
-        sol = radial_sa(_SUB, space, term, nroots, budget=BUDGET, level=level,
-                        strict=strict)
+        sol = radial_sa(_SUB, space, term, nroots, budget=budget, level=level,
+                        strict=False)
     except ValueError as err:
         print(f"  [refused] {name}, level {level}: {err}", flush=True)
         return None
+    except Exception:                      # reported, never masked
+        print(f"  [failed] {name}, level {level}:\n{traceback.format_exc()}",
+              flush=True)
+        return None
     c = sol.certificate
+    s = _SUB.mf.get_ovlp()
+    rows = shell_rows(_SUB.mol)
     e = np.array([st.e_ref for st in sol.states])
-    dev = max(routes._dev(m, term) for m in sol.meters())
-    below = c["level_below"]
-    gaps = (f"below {'none (the lowest)' if np.isnan(below) else format(below, '.3f') + ' mEh'}"
-            f", above {'none in the fresh solve' if np.isnan(c['level_gap']) else format(c['level_gap'], '.3f') + ' mEh'}")
-    print(f"  [seeded on level {level}{', strict' if strict else ''}] {sol.conv} "
-          f"in {time.time() - t0:.0f} s | ensemble {sol.ensemble:.8f} Eh = "
-          f"{(sol.ensemble - E_ROHF) * 1e3:+.3f} mEh vs ROHF | {sol.nroots} "
-          f"roots, spread {(e.max() - e.min()) * 1e3:.2e} mEh, max term "
-          f"deviation {dev:.1e}", flush=True)
-    pic = c["level_picture"]
-    ended = (f"the term's level no. {c['level_tracked']}" if c["level_tracked"]
-             is not None else "NO complete level of the term")
-    detail = ("" if strict else
-              f" ({len(pic)} roots of the term within {routes.NEAR_TOL:g} mEh "
-              f"of the tracked energy: dE {min(x[0] for x in pic):+.4f}.."
-              f"{max(x[0] for x in pic):+.4f} mEh, <L2> "
-              f"{min(x[1] for x in pic):.4f}..{max(x[1] for x in pic):.4f}, "
-              f"<S2> {min(x[2] for x in pic):.4f}..{max(x[2] for x in pic):.4f})"
-              if pic else " (no root of the term there)")
-    print(f"      the tracking ended on {ended} of the converged window"
-          f"{detail}; its gaps: {gaps}; window closure {c['closure']:.1e}; "
-          f"core leak {c['core_leak']:.1e}; orbitals {c['ortho']:.1e}; "
-          f"eigenpairs {c['residual']:.1e}", flush=True)
-    cfg = electrons(list(sol.states), labels)
+    d_e = (sol.ensemble - E_ROHF) * 1e3
+    print(f"  [{name}, seeded on level {level}] {sol.conv} in "
+          f"{time.time() - t0:.0f} s | ensemble {sol.ensemble:.8f} Eh = "
+          f"{d_e:+.3f} mEh vs ROHF | {sol.nroots} roots, spread "
+          f"{(e.max() - e.min()) * 1e3:.2e} mEh", flush=True)
+    if DEPTH["hit"]:
+        ended, code = f"NOT PICTURED ({DEPTH['hit']})", "beyond the cap"
+    else:
+        which = c["level_tracked"]
+        code = (f"level {which}" if which is not None else "no complete level")
+        ended = (f"the term's level no. {which} of the converged window"
+                 if which is not None else
+                 "NO complete level of the term (a split or a mixed level: "
+                 "disclosed, not refused)")
+    below, above = c["level_below"], c["level_gap"]
+    gaps = ("below " + ("none (the lowest)" if np.isnan(below)
+                        else f"{below:.3f} mEh")
+            + ", above " + ("none in the fresh solve" if np.isnan(above)
+                            else f"{above:.3f} mEh"))
+    print(f"      the tracking ended on {ended}; its gaps: {gaps}; window "
+          f"closure {c['closure']:.1e}; core leak {c['core_leak']:.1e}; "
+          f"orbitals {c['ortho']:.1e}; eigenpairs {c['residual']:.1e}",
+          flush=True)
+    cfg = state_populations(list(sol.states), s, rows)
     print(f"      the ensemble's electrons: {config_text(cfg)}", flush=True)
-    if price:
-        st0 = sol.states[0]
+    _states, _meters, own_meters = spectrum(
+        _SUB, space, sol.states[0].mo_coeff, own,
+        "the converged window's own frozen spectrum", tracked=list(sol.states))
+    print(f"      the tracked roots' own meters in it: {hist_text(own_meters)}",
+          flush=True)
+    e2 = None
+    st0 = sol.states[0]
+    try:
         t1 = time.time()
         e2 = price_pyscf(st0)
-        with partition_as_solved():
-            e2s = price_pyscf(st0)
-        static = (st0.e_ref - E_ROHF) * 1e3
-        print(f"      root 0 priced ({time.time() - t1:.0f} s; "
-              f"{resorted(st0)} empty active orbital(s) by PySCF's count): "
-              f"static {static:+.3f} | E(2) {e2 * 1e3:+.3f} (as solved "
-              f"{e2s * 1e3:+.3f}) | total {static + e2 * 1e3:+.3f} (as "
-              f"solved {static + e2s * 1e3:+.3f}) mEh", flush=True)
-    return sol
+        empty = resorted(st0)
+        extra = ""
+        if empty:
+            with partition_as_solved():
+                e2_solved = price_pyscf(st0)
+            extra = (f"; PySCF's partition, which re-sorts {empty} empty "
+                     f"active orbital(s), reads {e2 * 1e3:+.3f}")
+            e2 = e2_solved
+        print(f"      root 0 priced ({time.time() - t1:.0f} s): static "
+              f"{(st0.e_ref - E_ROHF) * 1e3:+.3f} | E(2) {e2 * 1e3:+.3f} | "
+              f"total {(st0.e_ref - E_ROHF) * 1e3 + e2 * 1e3:+.3f} mEh, the "
+              f"window as solved{extra}", flush=True)
+    except Exception:                      # reported, never masked
+        print(f"      [pricing failed]\n{traceback.format_exc()}", flush=True)
+    return {"term": name, "level": level, "conv": sol.conv, "dE": d_e,
+            "config": cfg, "ended": code, "e2": e2,
+            "active": np.array(st0.active)}
 
 
 def start_m(sub) -> Built:
@@ -216,236 +366,321 @@ def start_m(sub) -> Built:
     ncore = ladder.core_pairs(sub, SECTOR_6)
     core = purified_core_orbitals(mol, mf, ncore)[0]
     s = mf.get_ovlp()
-    labels = [lab.split()[-1] for lab in mol.ao_labels()]
-    s_rows = [i for i, lab in enumerate(labels) if re.fullmatch(r"\d+s", lab)]
-    _j, v = pair_mo(mol, mf, ncore)
+    j, v = pair_mo(mol, mf, ncore)
     v = np.asarray(v, dtype=float)
+    rows = shell_rows(mol)
     pure = np.zeros_like(v)
-    pure[s_rows] = v[s_rows]
-    pure /= np.sqrt(float(pure @ s @ pure))
+    pure[rows[0]] = v[rows[0]]
+    kept = float(pure @ s @ pure)
+    if not 0.9 < kept < 1.1:
+        raise ValueError(f"the reference's s pair keeps {kept:.4f} of its "
+                         f"S-norm in the s sector -- not a closed s pair")
+    pure /= np.sqrt(kept)
     act = base.space.active
     pair = orthogonalize(pure[:, None], act, s)
     mo = build_full_mo(mf, occupied_core_idx(mf, ncore), np.hstack([act, pair]),
                       c_core=core)
     report = tuple(base.report) + (
-        f"s channel: the reference's closed s pair (occupied column {_j}, "
-        f"occ {mf.mo_occ[_j]:.1f}), its pure-s sector; the base's "
-        f"{act.shape[1]} columns beside it; {ncore} core pairs",)
+        f"s channel: the reference's closed s pair (occupied column {j}, "
+        f"occ {mf.mo_occ[j]:.1f}), its pure-s sector (the pair keeps "
+        f"{kept:.6f} of its S-norm there); the base's {act.shape[1]} "
+        f"columns beside it; {ncore} core pairs",)
     return Built(ActiveSpace(mo, ncore, act.shape[1] + 1, SECTOR_6), report)
 
 
-# per start: the (term, seed level) pairs tracked there
+# per start: (the name, how its window is built, the (term, seed level)
+# pairs tracked there) -- the ground configuration's own basin first
 STARTS = (
+    ("(6,13)m [base + the 7s pair]", start_m,
+     (("5L", 0), ("5L", 1), ("7M", 0))),
     ("(6,13)@r1", lambda sub: ladder.CASES["(6,13)@r1"].window(sub),
      (("5L", 0), ("5L", 1), ("7M", 0), ("7L", 0))),
-    ("(6,13)m [the converged (4,12)m base + the 7s pair]", start_m,
-     (("5L", 0), ("5L", 1), ("7M", 0))),
     ("(6,13) as built", lambda sub: ladder.CASES["(6,13)"].window(sub),
      (("5L", 0),)),
 )
 
 
-def terms_section(sub) -> None:
-    summary = []
-    for wname, build, plan in STARTS:
+def survey(sub) -> None:
+    """The start windows built and certified before the long solves, the
+    model chemistry, and the path section's machinery smoked on the
+    frozen base window (two macro cycles each)."""
+    mol = sub.mol
+    s = sub.mf.get_ovlp()
+    ecp = (mol.ecp if isinstance(mol.ecp, str)
+           else mol.ecp[next(iter(mol.ecp))])
+    channels = [ln.split()[1] for ln in ecp.splitlines()
+                if len(ln.split()) == 2 and ln.split()[1] in "SPDFGHI"]
+    print("===== the model chemistry =====", flush=True)
+    print(f"  ECP: {' / '.join(ecp.splitlines()[:2])} -- the semi-local "
+          f"channels {channels}; {mol.nelectron} electrons; AO rows per l: "
+          f"{ {l: len(idx) for l, idx in shell_rows(mol).items()} }",
+          flush=True)
+    for wname, build, _plan in STARTS:
         print(f"\n===== the start {wname} =====", flush=True)
+        t0 = time.time()
         built = build(sub)
+        space = built.space
         for line in built.report:
             print(f"  {line}", flush=True)
-        space = built.space
-        labels = lm_labels(sub.mol, sub.mf.get_ovlp(), space.active)
-        width = min(SPECTRUM, sector_dimension(space.ncas, *space.sector))
-        with wide_seeds(space, width):
-            t = time.time()
-            states, meters = routes._cold(sub, space, space.mo, width)
-            print(f"  the frozen window: {space.ncas} active columns on "
-                  f"{space.ncore} core pairs, sector {space.sector} "
-                  f"({sector_dimension(space.ncas, *space.sector)} determinants); "
-                  f"its lowest {width} roots ({time.time() - t:.0f} s):",
-                  flush=True)
-            head(states, meters, labels, KEEP, FIRST)
-            for key, level in plan:
-                name, term, nroots = TERMS[key]
-                found = [c for c in term_levels(states, meters, term, nroots)
-                         if len(c) == nroots]
-                where = (f"its level no. {level} at roots "
-                         f"{found[level][0]}..{found[level][-1]}" if len(found) > level
-                         else "above the solved roots -- the seed deepens to it")
-                print(f"\n  === {name}, {where} =====", flush=True)
-                sol = run_term(name, term, nroots, level, False, space, labels,
-                               True)
-                if sol is not None:
-                    summary.append((wname, name, level, sol.ensemble,
-                                    electrons(list(sol.states), labels)))
-    summary += base_terms(sub)
-    print("\n===== the ensembles side by side (mEh vs ROHF; each line's "
-          "spread against its lowest) =====", flush=True)
-    by = {}
-    for wname, name, level, e, cfg in summary:
-        by.setdefault((name, level), []).append((wname, e, cfg))
-    for (name, level), rows in by.items():
-        print(f"  {name}, seeded on level {level}:", flush=True)
-        best = min(r[1] for r in rows)
-        for wname, e, cfg in rows:
-            print(f"    {wname[:52]:52s} {(e - E_ROHF) * 1e3:+9.3f} mEh "
-                  f"(+{(e - best) * 1e3:.3f}) | {config_text(cfg)}", flush=True)
-    print("\n===== experiment (NIST Handbook, U I; cm^-1) =====\n"
-          "  5f^3 6d 7s^2 5L: J = 6..10 at 0, 3800.829, 7645.645, "
-          "11308.153, 14845.326 (barycenter 8395.1); the ground term\n"
-          "  5f^3 6d^2 7s 7M: J = 6 at 6249.029, J = 7 at 8118.632 (the "
-          "handbook lists no further 7M level)\n"
-          "  (1 mEh = %.1f cm^-1 = %.5f eV)" % (CM / 1e3, 27.211386 / 1e3),
-          flush=True)
+        dev = space.certify(sub.mf)
+        print(f"  built in {time.time() - t0:.0f} s: {space.ncore} core "
+              f"pairs, {space.ncas} active columns, sector {space.sector} "
+              f"({sector_dimension(space.ncas, *space.sector)} determinants); "
+              f"orthonormality {dev:.1e}; closure meters "
+              + ", ".join(f"{k} {v:.1e}"
+                          for k, v in space.closure(mol).items())
+              + "; the columns' (l, member): "
+              + str(lm_labels(mol, s, space.active)), flush=True)
+    print("\n===== the path section's machinery, smoked on the frozen "
+          "(4,12)@r1 window (two macro cycles each; nothing here is a "
+          "result) =====", flush=True)
+    frozen = ladder.CASES["(4,12)@r1"].window(sub).space
+    free_path(sub, frozen, 17, cycles=2)
+    free_path(sub, frozen, None, cycles=2)
 
 
 def base_terms(sub) -> list:
-    """The base window (4 electrons): the two 5L configurations, each at
-    its own constrained optimum."""
+    """The base window (4 electrons, the 7s^2 pair in the frozen core):
+    the two 5L configurations, each at its own constrained optimum."""
     print("\n===== the base window (4,12)m: the 5L term's levels =====",
           flush=True)
-    built = ladder.CASES["(4,12)m"].window(sub)
-    space = built.space
-    labels = lm_labels(sub.mol, sub.mf.get_ovlp(), space.active)
-    dim = sector_dimension(space.ncas, *space.sector)
-    states, meters = routes._cold(sub, space, space.mo, dim)
-    print(f"  the frozen window ({dim} determinants -- all solved):",
-          flush=True)
-    head(states, meters, labels, {L5}, 0)
+    space = ladder.CASES["(4,12)m"].window(sub).space
+    states, meters, _ = spectrum(
+        sub, space, space.mo, sector_dimension(space.ncas, *space.sector),
+        "the base window's whole sector", keep={L5}, first=0)
     complete = [c for c in term_levels(states, meters, L5, ladder.NROOTS)
                 if len(c) == ladder.NROOTS]
     print(f"  complete 5L levels: {len(complete)}", flush=True)
     out = []
-    for level in range(min(2, len(complete))):
-        sol = run_term("5L (L = 8, S = 2)", L5, ladder.NROOTS, level,
-                       level == 0, space, labels, True)
-        if sol is not None:
-            out.append(("(4,12)m base, 4 electrons", "5L (L = 8, S = 2)",
-                        level, sol.ensemble,
-                        electrons(list(sol.states), labels)))
+    with capped():
+        for level in range(min(2, len(complete))):
+            rec = run_term(NAME5, L5, ladder.NROOTS, level, space,
+                           budget=routes.BUDGET)
+            if rec is not None:
+                out.append(rec)
     return out
+
+
+def side_by_side(rows) -> None:
+    """``rows``: ``(start, record)`` per ensemble."""
+    by = {}
+    for wname, rec in rows:
+        by.setdefault((rec["term"], rec["level"]), []).append((wname, rec))
+    for (name, level), group in by.items():
+        print(f"  {name}, seeded on level {level}:", flush=True)
+        for wname, rec in group:
+            e2 = f"{rec['e2'] * 1e3:+.3f}" if rec["e2"] is not None else "n/a"
+            tot = (f"{rec['dE'] + rec['e2'] * 1e3:+.3f}"
+                   if rec["e2"] is not None else "n/a")
+            print(f"    {wname[:34]:34s} {rec['dE']:+9.3f} mEh | "
+                  f"{rec['conv']:>13s} | ended on {rec['ended']:16s} | "
+                  f"{config_text(rec['config'])} | E(2) root 0 {e2:>8s} | "
+                  f"total {tot}", flush=True)
+
+
+def terms_section(sub) -> None:
+    survey(sub)
+    base = base_terms(sub)
+    records, starts = [], {}
+    for wname, build, plan in STARTS:
+        print(f"\n===== the start {wname}: the terms =====", flush=True)
+        space = starts[wname] = build(sub).space
+        width = min(SPECTRUM, sector_dimension(space.ncas, *space.sector))
+        with capped(wide=(space, width)):
+            states, meters, _ = spectrum(
+                sub, space, space.mo, width,
+                f"the frozen window's lowest {width} roots")
+            for key, level in plan:
+                name, term, nroots = TERMS[key]
+                found = [c for c in term_levels(states, meters, term, nroots)
+                         if len(c) == nroots]
+                where = (f"the frozen window's level no. {level}, roots "
+                         f"{found[level][0]}..{found[level][-1]}"
+                         if len(found) > level else
+                         f"not among the frozen window's lowest "
+                         f"{len(states)} roots -- the seed deepens")
+                print(f"\n  === {name}, seeded on level {level} ({where}) =====",
+                      flush=True)
+                rec = run_term(name, term, nroots, level, space)
+                if rec is not None:
+                    records.append((wname, rec))
+    print("\n===== the six-electron ensembles side by side (mEh vs ROHF) =====",
+          flush=True)
+    side_by_side(records)
+    print("\n===== the base window's ensembles (4 electrons: a different "
+          "frozen core -- not comparable with the rows above) =====",
+          flush=True)
+    side_by_side([("(4,12)m", rec) for rec in base])
+    print("\n===== the best per term among the six-electron runs (the lowest "
+          "ensemble reached from any start) =====", flush=True)
+    best = {}
+    for _wname, rec in records:
+        if rec["term"] not in best or rec["dE"] < best[rec["term"]]["dE"]:
+            best[rec["term"]] = rec
+    for name, rec in sorted(best.items(), key=lambda kv: kv[1]["dE"]):
+        e2 = (f"{rec['e2'] * 1e3:+.3f}" if rec["e2"] is not None else "n/a")
+        tot = (f"{rec['dE'] + rec['e2'] * 1e3:+.3f}"
+               if rec["e2"] is not None else "n/a")
+        print(f"    {name:20s} {rec['dE']:+9.3f} mEh | "
+              f"{config_text(rec['config'])} | E(2) {e2:>8s} | total {tot}",
+              flush=True)
+    r1 = starts["(6,13)@r1"].active
+    ground = base[0]["active"] if base else None
+    print("\n===== the radials: each six-electron converged block against its "
+          "start's,\n  the (6,13)@r1 window's and the base's ground block "
+          "(mean principal cosine per l) =====", flush=True)
+    for wname, rec in records:
+        others = [("its start", starts[wname].active), ("@r1", r1)]
+        if ground is not None:
+            others.append(("the base ground", ground))
+        print(f"    {rec['term'][:18]:18s} from {wname[:26]:26s} | "
+              + " | ".join(f"vs {name}: {cosines(_SUB, rec['active'], cols)}"
+                           for name, cols in others), flush=True)
+    experiment()
+
+
+def experiment() -> None:
+    """NIST Handbook, U I (cm^-1): the levels and their (2J+1)-weighted
+    centroids -- the spin-free energies to first order, the quantity a
+    scalar-relativistic ECP computes."""
+    e5 = np.array([0.0, 3800.829, 7645.645, 11308.153, 14845.326])
+    w5 = 2 * np.arange(6, 11) + 1
+    a = (8118.632 - 6249.029) / 7
+    e7 = 6249.029 + np.cumsum([0.0] + [a * j for j in range(7, 13)])
+    w7 = 2 * np.arange(6, 13) + 1
+    c5, c7 = (e5 * w5).sum() / w5.sum(), (e7 * w7).sum() / w7.sum()
+    print("\n===== experiment (NIST Handbook, U I; cm^-1) =====\n"
+          f"  5f^3 6d 7s^2 5L: J = 6..10 at {e5.tolist()}; its (2J+1)-weighted\n"
+          f"     centroid {c5:.1f} -- the spin-free energy to first order\n"
+          "  5f^3 6d^2 7s 7M: J = 6 at 6249.029, J = 7 at 8118.632 (no further\n"
+          f"     7M level is on record in this repo); by the Lande rule (A = "
+          f"{a:.4f})\n"
+          f"     J = 8..12 would lie at {np.round(e7[2:], 0).tolist()} and the "
+          f"centroid at\n"
+          f"     {c7:.1f} -- an extrapolation, not a measurement\n"
+          f"  so 7M - 5L reads {(c7 - c5):.0f} cm^-1 = "
+          f"{(c7 - c5) / CM * 1e3:.1f} mEh\n"
+          f"  (1 mEh = {CM / 1e3:.1f} cm^-1 = {27.211386 / 1e3:.5f} eV)",
+          flush=True)
 
 
 # ------------------------------------------------------------- the free path
 
-def free_path(sub, nroots) -> None:
-    """PySCF-direct on the frozen (6,13)@r1 window: the state average of
-    the lowest ``nroots`` roots (None: the single root), the tracked
-    roots metered at the end of every macro cycle; then the converged
-    window's composition and its own frozen spectrum."""
-    space = ladder.CASES["(6,13)@r1"].window(sub).space
-    ncore, ncas = space.ncore, space.ncas
+def free_path(sub, space, nroots, cycles=PATH_CYCLES) -> None:
+    """PySCF-direct on a frozen window: the state average of the lowest
+    ``nroots`` roots (None: the single root), metered at the end of
+    every macro cycle (the single root: every fourth); then the
+    converged window's composition and its own frozen spectrum."""
+    mol, mf = sub.mol, sub.mf
+    ncore, ncas, sector = space.ncore, space.ncas, space.sector
+    s = mf.get_ovlp()
+    rows = shell_rows(mol)
+    every = 1 if nroots else 4
     label = (f"the state average of the lowest {nroots} roots" if nroots
              else "the single root")
-    print(f"\n===== the free route on (6,13)@r1: {label} =====", flush=True)
-    mc = mcscf.CASSCF(sub.mf, ncas, space.sector)
+    print(f"\n===== the free route on {space.ncas} active columns, sector "
+          f"{sector}: {label} =====", flush=True)
+    mc = mcscf.CASSCF(mf, ncas, sector)
     mc.conv_tol = 1e-7
-    for k, v in routes.BUDGET.items():
-        setattr(mc, k, v)
-    seen = {"imacro": 0}
+    mc.max_cycle_macro = cycles
+    end = {"flag": False, "imacro": 0}
+    real_rotate = mc.rotate_mo
+
+    def rotate(mo, u, log=None):
+        end["flag"] = True          # the next callback is the macro cycle's end
+        return real_rotate(mo, u, log)
+
+    mc.rotate_mo = rotate
 
     def cb(envs):
-        if "max_offdiag_u" not in envs:          # the macro cycle's end
-            return
-        m = int(envs.get("imacro", 0))
-        if m <= seen["imacro"]:
-            return
-        seen["imacro"] = m
-        mo = np.asarray(envs["mo"])
+        if not end["flag"]:
+            return          # a micro-iteration callback: mo is stale vs fcivec
+        end["flag"] = False
+        m = int(envs["imacro"])
+        end["imacro"] = m
+        mo = np.asarray(envs["mo"], dtype=float)
         ci = envs["fcivec"]
-        ci = list(ci) if isinstance(ci, (list, tuple)) else [np.asarray(ci)]
-        meter = Meters(sub.mol, mo[:, ncore:ncore + ncas], space.sector)
-        hist = Counter(tuple(round(x, 1) for x in meter.of(c)) for c in ci)
-        etot = np.atleast_1d(np.asarray(envs["e_tot"], dtype=float)).ravel()
-        print(f"    macro cycle {m:3d}: e_tot {(etot.mean() - E_ROHF) * 1e3:+9.3f} mEh"
-              f" (spread {(etot.max() - etot.min()) * 1e3:7.3f}) | the "
-              "tracked roots: "
-              + ", ".join(f"{n} x (<L2> {a:g}, <S2> {b:g})"
-                          for (a, b), n in sorted(hist.items())), flush=True)
+        ci = ([np.asarray(c) for c in ci] if isinstance(ci, (list, tuple))
+              else [np.asarray(ci)])
+        e_mean = float(np.mean(np.asarray(envs["e_tot"], dtype=float)))
+        dms = [fci.direct_spin1.make_rdm1(c, ncas, sector) for c in ci]
+        pop = populations(mo[:, ncore:ncore + ncas], dms, s, rows)
+        if (m - 1) % every:
+            text = "not metered this cycle"
+        else:
+            # PySCF's state average hands the loop one averaged e_cas: the
+            # roots' own CAS energies are evaluated in the cycle's orbitals
+            # (the free routes' raw core fold)
+            h1, eri = routes.cas_hamiltonian(mol, mf, mo[:, ncore:ncore + ncas],
+                                             mo[:, :ncore], "raw")
+            e_roots = np.array([
+                fci.direct_spin1.energy(h1, eri, np.asarray(c), ncas, sector)
+                for c in ci])
+            end["roots"] = e_roots + (e_mean - float(e_roots.mean()))
+            end["cycle"] = m
+            met = meter(mol, mo[:, ncore:ncore + ncas], sector, ci)
+            groups = {}
+            for (l2, s2), d in zip(met, (end["roots"] - E_ROHF) * 1e3):
+                groups.setdefault((round(l2, 1), round(s2, 1)), []).append(d)
+            text = (f"{len(ci)} tracked roots: " + "; ".join(
+                f"{len(v)} x (<L2> {a:g}, <S2> {b:g}) at {min(v):+.3f}..{max(v):+.3f}"
+                for (a, b), v in sorted(groups.items(), key=lambda kv: min(kv[1]))))
+        print(f"    macro cycle {m:3d} [{time.time() - t0:5.0f} s]: <e_tot> "
+              f"{(e_mean - E_ROHF) * 1e3:+9.3f} mEh | the ensemble's "
+              f"electrons {config_text(pop)} | {text}", flush=True)
 
     mc.callback = cb
     if nroots:
         mc.state_average_([1.0 / nroots] * nroots)
     t0 = time.time()
     mc.kernel(space.mo)
-    print(f"  converged: {bool(mc.converged)}; {seen['imacro']} macro cycles "
+    print(f"  converged: {bool(mc.converged)}; {end['imacro']} macro cycles "
           f"({time.time() - t0:.0f} s)", flush=True)
-    mo = np.asarray(mc.mo_coeff)
-    ci = list(mc.ci) if isinstance(mc.ci, (list, tuple)) else [np.asarray(mc.ci)]
-    cas = routes._readout(sub.mf, space, mo, len(ci), ci0=[np.asarray(c) for c in ci])
-    states = [routes.State(cas, k) for k in range(len(ci))]
-    meter = Meters(sub.mol, mo[:, ncore:ncore + ncas], space.sector)
-    meters = [meter.of(st.ci) for st in states]
-    labels = lm_labels(sub.mol, sub.mf.get_ovlp(), mo[:, ncore:ncore + ncas])
-    _l, w = shell_weights(sub.mol, mo[:, ncore:ncore + ncas], sub.mf.get_ovlp())
-    print(f"  the converged window's columns by dominant l (the weight): "
-          + " ".join(f"{'spdfg'[int(np.argmax(row))]}({np.max(row):.2f})"
+    mo = np.asarray(mc.mo_coeff, dtype=float)
+    if nroots:
+        nsa = cistring.num_strings(ncas, sector[0])
+        nsb = cistring.num_strings(ncas, sector[1])
+        ci0 = [np.asarray(c).ravel().reshape(nsa, nsb) for c in mc.ci]
+        cas = routes._readout(mf, space, mo, nroots, ci0)
+    else:
+        cas = routes._readout(mf, space, mo, 1)
+    states = [routes.State(cas, k) for k in range(nroots or 1)]
+    meters = meter(mol, mo[:, ncore:ncore + ncas], sector,
+                   [st.ci for st in states])
+    names, w = shell_weights(mol, mo[:, ncore:ncore + ncas], s)
+    print("  the converged window's columns by dominant l (the weight): "
+          + " ".join(f"{names[int(np.argmax(row))]}({np.max(row):.2f})"
                      for row in w), flush=True)
-    print(f"  the tracked set in that window ({len(states)} root(s)):",
-          flush=True)
-    head(states, meters, labels, set(), len(states))
-    print(f"  its electrons: {config_text(electrons(states, labels))}",
-          flush=True)
-    fresh, fmeters = routes._cold(sub, space, mo, 60)
-    print(f"  the converged window's own frozen spectrum (its lowest "
-          f"{len(fresh)} roots):", flush=True)
-    head(fresh, fmeters, labels, KEEP, FIRST)
+    readout = np.array([st.e_ref for st in states])
+    if "roots" in end and end["cycle"] == end["imacro"]:
+        print(f"  the last cycle's roots against the readout's (the same "
+              f"span): max |dE| "
+              f"{np.abs(np.sort(end['roots']) - readout).max() * 1e3:.2e} mEh",
+              flush=True)
+    print(f"  the readout's roots in that window ({len(states)}):", flush=True)
+    head(states, meters, s, rows, set(), len(states))
+    spectrum(sub, space, mo, OWN, "the converged window's own frozen spectrum",
+             keep=KEEP, first=FREE_FIRST)
 
 
 def path_section(sub) -> None:
-    free_path(sub, 17)
-    free_path(sub, None)
-
-
-# ------------------------------------------------------------------ the @r1
-
-def r1_section(sub) -> None:
-    """The @r1 window's f and d blocks against those of the two 5L
-    configurations' own optima in the base window."""
-    s = sub.mf.get_ovlp()
-    key = ladder.CASES["(4,12)@r1"].window(sub).space
-    base = ladder.CASES["(4,12)m"].window(sub).space
-    print("\n===== the @r1 radial against the natural radials =====", flush=True)
-    print(f"  the @r1 window's frozen ground and the base's:", flush=True)
-    for name, sp in (("@r1, the key window", key), ("(4,12)m, the converged base", base)):
-        states, meters = routes._cold(sub, sp, sp.mo, 17)
-        head(states, meters, lm_labels(sub.mol, s, sp.active), {L5}, 2)
-    blocks = [("@r1", key.active)]
-    for level, name in ((0, "5L of 5f^3 6d, its own optimum"),
-                        (1, "5L of 5f^2 6d^2, its own optimum")):
-        try:
-            sol = radial_sa(sub, base, L5, ladder.NROOTS, level=level,
-                            strict=level == 0)
-        except ValueError as err:
-            print(f"  [refused] {name}: {err}", flush=True)
-            continue
-        labels = lm_labels(sub.mol, s, sol.states[0].active)
-        print(f"  {name}: ensemble {(sol.ensemble - E_ROHF) * 1e3:+.3f} mEh | "
-              f"{config_text(electrons(list(sol.states), labels))}", flush=True)
-        blocks.append((name, sol.states[0].active))
-    cut = []
-    for name, cols in blocks:
-        lab = lm_labels(sub.mol, s, cols)
-        cut.append((name, {l: cols[:, [k for k, x in enumerate(lab)
-                                       if x and x[0] == l]] for l in (3, 2)}))
-    for (na, a), (nb, b) in combinations(cut, 2):
-        for l, letter in ((3, "f"), (2, "d")):
-            cos = np.linalg.svd(a[l].T @ s @ b[l], compute_uv=False)
-            print(f"  {letter} block, {na} vs {nb}: principal cosines "
-                  f"{np.round(cos, 4).tolist()} (mean {cos.mean():.4f})",
-                  flush=True)
+    space = ladder.CASES["(6,13)@r1"].window(sub).space
+    free_path(sub, space, 17)
+    free_path(sub, space, None)
 
 
 def main(argv=None) -> int:
     global _SUB, E_ROHF
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("--sections", nargs="+", default=["terms", "path", "r1"],
-                   choices=["terms", "path", "r1"])
+    p.add_argument("--sections", nargs="+", default=["terms", "path"],
+                   choices=["survey", "terms", "path"])
     args = p.parse_args(argv)
     _SUB = Substrate.load()
     E_ROHF = rohf_energy()
     phases()
     for section in args.sections:
-        {"terms": terms_section, "path": path_section, "r1": r1_section}[section](_SUB)
+        {"survey": survey, "terms": terms_section,
+         "path": path_section}[section](_SUB)
     return 0
 
 

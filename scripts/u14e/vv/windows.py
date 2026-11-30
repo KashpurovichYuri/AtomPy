@@ -342,7 +342,7 @@ def lm_basis(sub: Substrate, space: ActiveSpace,
             if got is not None:
                 taken.append(got)
                 core_cols[rows, k] = got
-        for j in np.flatnonzero(np.array(labels) == key) if False else                 [j for j, lab in enumerate(labels) if lab == key]:
+        for j in [j for j, lab in enumerate(labels) if lab == key]:
             got = _gs(np.array(active[rows, j]), taken, s_rr, HEAD)
             if got is None:
                 raise ValueError(f"active column {j} lies inside the core's "
