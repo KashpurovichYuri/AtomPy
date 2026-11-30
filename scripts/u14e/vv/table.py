@@ -82,7 +82,9 @@ BLOCKS = (
 def table_keys() -> tuple[str, ...]:
     """Every key the table may carry, in display order: the
     references, then each method class column by column -- for each,
-    the plain ladder, the @r1 rows, the minimal family."""
+    the plain ladder, the @r1 rows, the minimal family.  ``===`` is a
+    method-class divider, while ``---`` separates routes and window
+    construction families within a class."""
     keys = []
     for _cls, columns in BLOCKS:
         for method, route in columns:
@@ -97,6 +99,19 @@ def table_keys() -> tuple[str, ...]:
 def _class_of(row: "Row") -> str:
     return next(cls for cls, columns in BLOCKS
                 if (row.method, row.route) in columns)
+
+
+def _family_of(cas: str) -> str:
+    """Window construction family, not simply CAS size.
+
+    Used only for subtle visual dividers in the generated V&V table.
+    Reference entries have no active-space family.
+    """
+    if cas.endswith("m") or "m+" in cas:
+        return "minimal"
+    if "@r1" in cas:
+        return "r1"
+    return "plain"
 
 
 @dataclass(frozen=True)
@@ -266,15 +281,19 @@ def render_table() -> None:
         "| E_tot (Eh) | dE_tot (mEh/eV) |",
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
-    prev = None
+    prev_class = prev_route = prev_family = None
     for key in table_keys():
         if key not in rows:
             continue
         r = rows[key]
         cls = _class_of(r)
-        if prev is not None and cls != prev:
-            out.append("|" + " === |" * 10)
-        prev = cls
+        family = _family_of(r.cas)
+        if prev_class is not None:
+            if cls != prev_class:
+                out.append("|" + " === |" * 10)
+            elif (r.route != prev_route or family != prev_family):
+                out.append("|" + " --- |" * 10)
+        prev_class, prev_route, prev_family = cls, r.route, family
         method = r.method if r.reference else f"{r.method} ({r.route.value})"
         e_tot = r.e_total
         out.append(
@@ -284,4 +303,4 @@ def render_table() -> None:
             f"| {_cell(r.e2, lambda x: f'{x * 1e3:+.4f} / {x * EH_EV:+.4f}')} "
             f"| {_cell(e_tot, lambda x: f'{x:.4f}')} "
             f"| {_cell(None if e_tot is None else e_tot - e0, de_fmt)} |")
-    TABLE.write_text("\n".join(out))
+    TABLE.write_text("\n".join(out) + "\n")

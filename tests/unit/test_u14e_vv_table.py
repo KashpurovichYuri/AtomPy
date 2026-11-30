@@ -141,11 +141,13 @@ def test_one_block_per_method_class_with_a_rule_between(store):
     table.drop_row(_row("sa-casscf", Route.RADIAL, "(4,12)m"))
     table.drop_row(Row("rohf", Route.REFERENCE, "-", -50.0, None, "-", "-"))
     body = _body(store)
-    assert [_cells(r)[0] for r in body if "===" not in r] == [
+    assert [_cells(r)[0] for r in body
+            if "===" not in r and " --- " not in r] == [
         "rohf", "casci (free@pur)", "casscf (free@pur)",
         "sa-casscf (free@pur)", "sa-casscf (pinned@pur)",
         "sa-casscf (radial@pur)"]
-    assert [i for i, r in enumerate(body) if "===" in r] == [1, 3, 5, 8]
+    assert [i for i, r in enumerate(body) if "===" in r] == [1, 3, 5, 9]
+    assert [i for i, r in enumerate(body) if " --- " in r] == [7]
 
 
 def test_within_a_block_the_plain_ladder_precedes_the_r1_rows(store):
@@ -154,7 +156,9 @@ def test_within_a_block_the_plain_ladder_precedes_the_r1_rows(store):
         table.drop_row(_row("casci", Route.FREE, cas))
     order = ["(4,15)", "(4,16)", "(4,12)@r1", "(6,13)@r1", "(4,13)m+s",
              "(4,26)m+f+d+2s"]                        # plain, @r1, minimal
-    assert [_cells(r)[1] for r in _body(store)] == order
+    body = _body(store)
+    assert [_cells(r)[1] for r in body if " --- " not in r] == order
+    assert sum(" --- " in line for line in body) == 2
     # the store file keeps the table's order, whatever the drop order
     assert [r.key for r in table.load_rows().values()] == [
         f"casci|free@pur|{c}" for c in order]
@@ -218,3 +222,12 @@ def test_fmt_range_collapses_to_one_value_when_the_set_agrees():
 
 def test_de_fmt_shows_both_units():
     assert table.de_fmt(-0.0069) == "-6.9000 / -0.1878"
+
+
+def test_family_dividers_are_generator_owned_and_not_store_rows(store):
+    for cas in ("(4,12)", "(4,12)@r1", "(4,12)m"):
+        table.drop_row(_row("casci", Route.FREE, cas))
+    lines = _body(store)
+    assert sum(" --- " in line for line in lines) == 2
+    assert all(len(_cells(line)) == 10 for line in lines)
+    assert len(table.load_rows()) == 3
