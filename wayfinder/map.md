@@ -19,6 +19,13 @@ delivery chain.
 - [46 — the TABLE.md physics pass](tickets/46-table-physics-pass.md):
   DESIGN-FIRST, user-gated — the render-level significance policy
   (the stores keep everything; the table keeps the physics).
+- [47 — the ground term's parent held](tickets/47-term-held-route.md):
+  the spin-held constrained route + carbon pins + the probe's `held`
+  section; APPROVED in content 2026-11-30, awaits the go (after the
+  compaction).
+- [48 — the table's `**` marks](tickets/48-table-stars.md): the two
+  17-root rows marked as incomplete-term ensembles; a re-render from
+  the store, no calculation; approved 2026-11-30, not started.
 
 Resolved (git history the archive): 45 the PT2 wave, COMPLETE
 2026-11-20 (2026-11-19..20): the lane seam (`cells.readout_lane` --
@@ -372,8 +379,9 @@ configuration-inert).
       ground}.log) THE TERM-RESOLVED (6,13), radial@pur, mEh vs ROHF.
       OWN OPTIMA: 7M° (5f^3 6d^2 7s) -70.147 -- one basin (the
       (6,13)m start and a deep @r1 seed agree to 1e-08 Eh; 19 roots,
-      closure <= 1e-05); 5L° of 5f^2 6d^2 7s^2 -11.944 and 7L° of
-      5f^2 6d^3 7s -19.285 (each a metastable level, held).  THE
+      closure <= 1e-05); 5L of 5f^2 6d^2 7s^2 -11.944 and 7L of
+      5f^2 6d^3 7s -19.285 (EVEN parity -- f^2 is even; each a
+      metastable level, held).  THE
       GROUND TERM'S PARENT (5L° of 5f^3 6d 7s^2): no own optimum by
       the tracking route -- five six-electron seeds slid into 7M°
       (the last from the one window where the parent is the ground)
@@ -408,14 +416,19 @@ configuration-inert).
       refuses it -- restart through the active block on a built core
       (converged_base's idiom; base row reproduced to 4e-07 mEh); (v)
       the optimizer takes 15-39 s per term, the seed/trap/spectrum/
-      pricing ~4 min.  RADIALS: every held optimum keeps the base
+      pricing ~4 min; (vi) the route keys a term by (<L^2>, <S^2>)
+      alone -- 5L (5f^2 6d^2 7s^2, even) and 5L° (5f^3 6d 7s^2, odd)
+      share (L, S), never mix, and read as two levels of one term;
+      parity (or the electrons per l) tells them apart.  RADIALS: every held optimum keeps the base
       block's f/d (cos >= 0.997); the @r1 5f radial stands 0.955-0.976
       from them all (F10 quantified).
-      NEXT (the user's call): (a) the parent's own optimum -- a
-      spin-penalized route (PySCF's fix_spin; in sector (5,1) only
-      S = 2, 3 exist), a library route + carbon pins; (b) a (6,N)
-      family beside [5f, 6d, 7s]: does a second s/p/d radial carry the
-      7s^2 pair's correlation statically?
+      NEXT: (a) the parent's own optimum -- tickets/47 (the
+      spin-held route: PySCF's fix_spin; in sector (5,1) only S = 2, 3
+      exist) + the table's ** marks (tickets/48): APPROVED 2026-11-30,
+      not started; then 5K° held by an L^2 penalty (the calibration
+      against its complete centroid); (b) a (6,N) family beside
+      [5f, 6d, 7s] (does a second s/p/d radial carry the 7s^2 pair's
+      correlation statically?): PLAN ONLY, the user's decision.
   THE HF-VIRTUAL CHANNEL SCREEN -- MEASURED 2026-11-27
   (`u14e_vv_screen.py` + logs/u14e_vv_screen.log,
   logs/u14e_vv_screen_spectrum.log; the inventory `vv.channels`):
