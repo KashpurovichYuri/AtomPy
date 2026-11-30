@@ -8,7 +8,7 @@ against the base built the same way without channels:
 
   the extended window's orthonormality and rotation closure; the
   frozen ground's term (<L²>, <S²> -- the base's) and the channel's
-  natural occupations;
+  occupations in the as-solved active MO basis;
   dE_CAS   the frozen variational energy's change;
   dE(2)    the perturbative correction's change;
   dE_tot   their sum.
@@ -45,7 +45,8 @@ import numpy as np  # noqa: E402
 
 from vv import cases as ladder  # noqa: E402
 from vv.channels import CHANNELS, channel_block, virtual_spectrum  # noqa: E402
-from vv.pricing import occupations, partition_as_solved, price_pyscf  # noqa: E402
+from vv.pricing import (occupations, orbital_populations,  # noqa: E402
+                        partition_as_solved, price_pyscf)
 from vv.reference import Substrate  # noqa: E402
 from vv.routes import free_casci  # noqa: E402
 from vv.windows import window_with_channels  # noqa: E402
@@ -78,7 +79,8 @@ def print_spectrum(sub) -> None:
 
 def frozen(sub, space) -> dict:
     """The frozen reading of one window: the ground root's natural
-    occupations and its E(2) in both partitions."""
+    occupations and its E(2) in both partitions; also the as-solved
+    active MO populations, indexed in the order of the window."""
     t0 = time.time()
     solved_casci = free_casci(sub, space)
     state = solved_casci.states[0]
@@ -88,6 +90,7 @@ def frozen(sub, space) -> dict:
         solved = price_pyscf(state)
     return {"ecas": state.e_ref, "e2": solved, "e2_default": default,
             "l2": meters[0], "s2": meters[1], "occ": occupations(state),
+            "orbital_pops": orbital_populations(state),
             "seconds": time.time() - t0}
 
 
@@ -137,13 +140,15 @@ def main(argv=None) -> int:
         d["note"] = ""
         if d["ecas"] > -5e-7:
             d["note"] = "SPECTATOR: no coupling at the frozen level"
-        d["occ"] = r["occ"][-(space.ncas - n0):]
+        # Natural occupations are globally sorted eigenvalues; their
+        # tail is NOT the occupation of the newly appended columns.
+        d["occ"] = r["orbital_pops"][n0:]
         print(f"  frozen: E_CAS {r['ecas']:.8f}, <L2> {r['l2']:.4f}, "
               f"<S2> {r['s2']:.4f} ({r['seconds']:.0f} s) | dE_CAS "
               f"{d['ecas'] * 1e3:+.3f}, dE(2) {d['e2'] * 1e3:+.3f}, dE_tot "
               f"{d['tot'] * 1e3:+.3f} mEh (as solved) | E(2) shift under "
               f"PySCF's default partition {d['default'] * 1e3:+.3f} mEh | "
-              f"the channel's natural occupations "
+              f"the channel's as-solved MO occupations "
               f"{d['occ'].min():.1e}..{d['occ'].max():.1e}"
               + (f" | {d['note']}" if d["note"] else ""), flush=True)
         rows.append((name, d))

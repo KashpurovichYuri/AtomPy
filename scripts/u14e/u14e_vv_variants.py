@@ -272,8 +272,12 @@ def _pops(sol, edges) -> list[float]:
 
 
 def _added(occ, width) -> float:
-    """The largest of the ``width`` lowest natural occupations -- how
-    much the added span is used (NaN for the base)."""
+    """Largest of the ``width`` lowest *global* natural occupations.
+
+    This is only a spectrum-tail diagnostic, NOT the occupation of the
+    appended channel.  The latter is reported as ``nadd`` from the
+    block population of the as-solved 1-RDM.
+    """
     return float(occ[-width:].max()) if width else np.nan
 
 
@@ -465,7 +469,10 @@ def _from_row(r) -> dict:
 def _rankable(r) -> bool:
     """A variant ranks when its roots carry the term and its ensemble
     is the ground configuration's."""
-    return (r["dev"] <= TERM_DEV and abs(r["nf"] - 3.0) <= CFG_DEV
+    return (not str(r.get("conv", "")).endswith("*")
+            and np.isfinite(r.get("e_sa", np.nan))
+            and r["dev"] <= TERM_DEV
+            and abs(r["nf"] - 3.0) <= CFG_DEV
             and abs(r["nd"] - 1.0) <= CFG_DEV)
 
 

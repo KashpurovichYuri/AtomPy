@@ -89,6 +89,18 @@ def occupations(state) -> np.ndarray:
                                                state.nelecas))
 
 
+def orbital_populations(state) -> np.ndarray:
+    """Occupations in the AS-SOLVED active MO basis, in active-column order.
+
+    Unlike ``occupations``, these are NOT natural-orbital eigenvalues:
+    each diagonal element belongs to its corresponding active MO.
+    Use these for shell/channel populations and column-indexed gates.
+    """
+    dm1 = fci.direct_spin1.make_rdm1(state.ci, state.ncas,
+                                     state.nelecas)
+    return np.asarray(np.real(np.diag(dm1)))
+
+
 def ensemble_occupations(states) -> np.ndarray:
     """The natural occupations of the states' ENSEMBLE-AVERAGED 1-RDM
     -- the term's occupations: rotation-invariant, where a single

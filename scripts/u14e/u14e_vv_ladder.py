@@ -95,7 +95,7 @@ from atomterm.windows import shell_weights  # noqa: E402
 
 from vv import cases as ladder  # noqa: E402
 from vv.channels import CHANNELS  # noqa: E402
-from vv.pricing import partition_as_solved  # noqa: E402
+from vv.pricing import orbital_populations, partition_as_solved  # noqa: E402
 from vv.reference import Substrate, anchor, rohf_energy  # noqa: E402
 from vv.routes import (BUDGET, free_casci, free_casscf,  # noqa: E402
                        free_sa, pinned_casci, pinned_sa, radial_sa)
@@ -121,8 +121,11 @@ BAND = dict(
     cls=0.01,       # a certified component class's distance to L(L+1)
     closure=1e-10,  # a constructed window's rotation-closure meters
                     # (observed ~1e-13)
-    pair=1.5,       # the s channel's occupation in the frozen ground
-                    # (the pair forms at ~1.99; the as-built read 3e-03)
+    pair=1.5,       # the s channel's occupation in the frozen ground (the
+                    # active 1-RDM's diagonal at the s column, as solved;
+                    # observed 1.92 on the (6,13)@r1 frozen ground -- the
+                    # earlier 3e-03 / 0.53 were an AO-density diagonal read
+                    # at an active-MO index, logs/u14e_review_s_pair_reread.log)
     spin=1e-6,      # Eh-free: PySCF's spin_square against the meters
                     # (observed <= 1e-8)
     wrapper=1e-9,   # Eh: the window's ERIs on the D2h wrapper against
@@ -317,7 +320,9 @@ def _expectations(v, case, sub, space, sols) -> None:
                     de < case.frozen_below,
                     f"dE {de:+.1f} mEh (band < {case.frozen_below:g})")
         if case.s_pair:
-            occ = float(np.diag(s.state.mc.make_rdm1())[
+            # mc.make_rdm1() is AO-basis density: indexing it by an
+            # active MO column gives an unrelated AO population.
+            occ = float(orbital_populations(s.state)[
                 s_column(space.active, sub.mol)])
             v.check(f"{case.tag}: the frozen ground doubly occupies the s "
                     "channel (the fix's acceptance)",

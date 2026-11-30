@@ -1,0 +1,70 @@
+===== the ladder: 1 case(s); routes casci; 1 job(s) x 32 threads =====
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+/home/kashpur/pylibgrpp/test/AtomTerm/src/atomterm/core.py:114: UserWarning: core block is not the first 4 MOs (closed at [22, 61, 88, 120]); folding the occupied block
+  mf.mo_coeff[:, occupied_core_idx(mf, ncore)])
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/windows.py:577: UserWarning: core block is not the first 4 MOs (closed at [22, 61, 88, 120]); folding the occupied block
+  core = set(occupied_core_idx(mf, ncore))
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/windows.py:503: UserWarning: core block is not the first 4 MOs (closed at [22, 61, 88, 120]); folding the occupied block
+  mo = build_full_mo(sub.mf, occupied_core_idx(sub.mf, nc), act,
+===== (6,13)@r1 =====
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828; 7s: k=1 of 3 bands, discarded 0.0001, capture 0.2716-0.7094
+  window 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420
+  window 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828
+  window 7s: k=1 of 3 bands, discarded 0.0001, capture 0.2716-0.7094
+  s channel: the reference's closed s pair (occupied column 143, occ 2.0) replaces the distilled radial at 12; the pair's l-sector weights s 0.987327 / d 0.012673 (the m-mixed C1 tail, projected out); the s-pure column keeps cos^2 0.987327 of the pair, whose cos^2 against the distilled radial was 0.7094; the per-irrep orthonormalization's worst dominant-block weight loss 2.22e-16
+  [PASS] (6,13)@r1: the window is S-orthonormal and rotation-closed (the definite-L certificate): 13 active columns on 4 core pairs, sector (5, 1); max|C^T S C - I| 2.6e-11; ||[P,Lz]|| 1.64e-13, ||[P,Lperp]|| 3.30e-13 (band 1e-10)
+  [casci] 42.6 s | conv 1.0e-08/— | certificate: orbitals 2.6e-11, eigenpairs 1.8e-15, core leak 4.2e-16
+    root 0: e_ref -50.24132548, E(2) -437.1603 mEh, <L2> 71.999997, <S2> 6.000000
+  [PASS] (6,13)@r1: the frozen ground carries a definite L: <L2> 71.999997 -- nearest L(L+1) within 3.09e-06 (band 0.0001); <S2> 6.000000
+  [PASS] (6,13)@r1: the frozen ground is the record's term: <L2> 71.999997, <S2> 6.000000 vs (72.0, 6.0) (dev 3.09e-06)
+  [PASS] (6,13)@r1: the frozen total sits near the reference: dE +140.5 mEh (band < 400)
+  [PASS] (6,13)@r1: the frozen ground doubly occupies the s channel (the fix's acceptance): occupation 1.9207 (band >= 1.5)
+  ledger (static / E(2) / total against ROHF):
+    casci: +140.53 mEh / +3.8239 eV | -437.16 mEh / -11.8957 eV | -296.63 mEh / -8.0718 eV
+    casscf: -80.49 mEh / -2.1902 eV | -295.35 mEh / -8.0368 eV | -375.83 mEh / -10.2270 eV
+    sa-casscf: -71.00 mEh / -1.9321 eV | -282.08 mEh / -7.6757 eV | -353.08 mEh / -9.6078 eV
+    sa-casscf pinned: -69.65 mEh / -1.8954 eV | -285.52 mEh / -7.7694 eV | -355.17 mEh / -9.6648 eV
+
+===== the ledger (43 s) =====
+
+  --- the minimal family on radial@pur: static / E(2) / total against ROHF, then the increments against the size before ---
+    (4,12)m            -41.894  -342.718  -384.613 mEh    -1.1400  -9.3258 -10.4658 eV
+    (4,13)m+s          -41.894  -342.689  -384.583 mEh    -1.1400  -9.3250 -10.4650 eV   |   -0.000   +0.029   +0.029   | -0.0000 +0.0008 +0.0008
+    (4,14)m+2s         -41.894  -342.676  -384.570 mEh    -1.1400  -9.3247 -10.4647 eV   |   -0.000   +0.013   +0.013   | -0.0000 +0.0004 +0.0004
+    (4,15)m+p          -42.543  -343.854  -386.397 mEh    -1.1576  -9.3568 -10.5144 eV   |   -0.648   -1.178   -1.827   | -0.0176 -0.0321 -0.0497
+    (4,16)m+p+s        -42.543  -343.769  -386.311 mEh    -1.1576  -9.3544 -10.5121 eV   |   -0.000   +0.086   +0.086   | -0.0000 +0.0023 +0.0023
+    (4,17)m+d          -43.827  -317.499  -361.325 mEh    -1.1926  -8.6396  -9.8322 eV   |   -1.284  +26.270  +24.986   | -0.0349 +0.7148 +0.6799
+    (4,18)m+d+s        -43.827  -317.443  -361.269 mEh    -1.1926  -8.6381  -9.8306 eV   |   -0.000   +0.056   +0.056   | -0.0000 +0.0015 +0.0015
+    (4,19)m+f          -47.827  -330.359  -378.186 mEh    -1.3015  -8.9895 -10.2910 eV   |   -4.001  -12.916  -16.917   | -0.1089 -0.3515 -0.4603
+    (4,20)m+f+s        -47.829  -330.017  -377.846 mEh    -1.3015  -8.9802 -10.2817 eV   |   -0.001   +0.342   +0.340   | -0.0000 +0.0093 +0.0093
+    (4,21)m+f+2s       -47.829  -329.769  -377.598 mEh    -1.3015  -8.9735 -10.2750 eV   |   -0.000   +0.248   +0.247   | -0.0000 +0.0067 +0.0067
+    (4,22)m+f+p        -48.555  -328.198  -376.753 mEh    -1.3213  -8.9307 -10.2520 eV   |   -0.726   +1.571   +0.845   | -0.0198 +0.0428 +0.0230
+    (4,23)m+f+p+s      -48.556  -327.440  -375.996 mEh    -1.3213  -8.9101 -10.2314 eV   |   -0.001   +0.758   +0.757   | -0.0000 +0.0206 +0.0206
+    (4,24)m+f+d        -52.979  -312.082  -365.061 mEh    -1.4416  -8.4922  -9.9338 eV   |   -4.423  +15.358  +10.935   | -0.1204 +0.4179 +0.2975
+    (4,25)m+f+d+s      -52.981  -311.505  -364.486 mEh    -1.4417  -8.4765  -9.9182 eV   |   -0.001   +0.577   +0.575   | -0.0000 +0.0157 +0.0157
+    (4,26)m+f+d+2s     -52.981  -311.447  -364.428 mEh    -1.4417  -8.4749  -9.9166 eV   |   -0.000   +0.058   +0.058   | -0.0000 +0.0016 +0.0016
+
+  --- the minimal family on free@pur: static / E(2) / total against ROHF, then the increments against the size before ---
+    (4,12)m            -41.965  -341.658  -383.623 mEh    -1.1419  -9.2970 -10.4389 eV
+    (4,13)m+s          -42.540  -340.016  -382.556 mEh    -1.1576  -9.2523 -10.4099 eV   |   -0.575   +1.642   +1.067   | -0.0157 +0.0447 +0.0290
+    (4,14)m+2s         -43.322  -338.088  -381.411 mEh    -1.1789  -9.1998 -10.3787 eV   |   -0.782   +1.928   +1.146   | -0.0213 +0.0525 +0.0312
+    (4,15)m+p          -44.526  -336.029  -380.555 mEh    -1.2116  -9.1438 -10.3554 eV   |   -1.203   +2.059   +0.856   | -0.0327 +0.0560 +0.0233
+    (4,16)m+p+s        -45.223  -334.446  -379.668 mEh    -1.2306  -9.1007 -10.3313 eV   |   -0.697   +1.583   +0.886   | -0.0190 +0.0431 +0.0241
+    (4,17)m+d          -46.646  -332.129  -378.774 mEh    -1.2693  -9.0377 -10.3070 eV   |   -1.423   +2.317   +0.894   | -0.0387 +0.0631 +0.0243
+    (4,18)m+d+s        -47.694  -330.359  -378.054 mEh    -1.2978  -8.9895 -10.2874 eV   |   -1.049   +1.769   +0.721   | -0.0285 +0.0481 +0.0196
+    (4,19)m+f          -47.878  -329.514  -377.392 mEh    -1.3028  -8.9665 -10.2694 eV   |   -0.184   +0.845   +0.662   | -0.0050 +0.0230 +0.0180
+    (4,20)m+f+s        -50.131  -325.911  -376.041 mEh    -1.3641  -8.8685 -10.2326 eV   |   -2.253   +3.604   +1.351   | -0.0613 +0.0981 +0.0368
+    (4,21)m+f+2s       -52.551  -322.676  -375.227 mEh    -1.4300  -8.7805 -10.2105 eV   |   -2.420   +3.234   +0.814   | -0.0658 +0.0880 +0.0222
+    (4,22)m+f+p        -51.572  -319.055  -370.626 mEh    -1.4033  -8.6819 -10.0853 eV   |   +0.979   +3.622   +4.601   | +0.0266 +0.0986 +0.1252
+    (4,23)m+f+p+s      -53.268  -315.248  -368.516 mEh    -1.4495  -8.5783 -10.0278 eV   |   -1.697   +3.807   +2.110   | -0.0462 +0.1036 +0.0574
+    (4,24)m+f+d        -53.017  -311.274  -364.291 mEh    -1.4427  -8.4702  -9.9129 eV   |   +0.251   +3.974   +4.225   | +0.0068 +0.1081 +0.1150
+    (4,25)m+f+d+s      -53.323  -310.120  -363.443 mEh    -1.4510  -8.4388  -9.8898 eV   |   -0.306   +1.154   +0.848   | -0.0083 +0.0314 +0.0231
+    (4,26)m+f+d+2s     -53.618  -311.627  -365.246 mEh    -1.4590  -8.4798  -9.9388 eV   |   -0.295   -1.507   -1.803   | -0.0080 -0.0410 -0.0491
+
+===== verdict =====
+  PASS  (6,13)@r1: the window is S-orthonormal and rotation-closed (the definite-L certificate)
+  PASS  (6,13)@r1: the frozen ground carries a definite L
+  PASS  (6,13)@r1: the frozen ground is the record's term
+  PASS  (6,13)@r1: the frozen total sits near the reference
+  PASS  (6,13)@r1: the frozen ground doubly occupies the s channel (the fix's acceptance)
+5/5 assertions hold
