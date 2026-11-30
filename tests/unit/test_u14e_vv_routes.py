@@ -9,13 +9,17 @@ matches the determinant-basis construction, and the row conventions
 follow the route.  The RADIAL route -- the state average constrained
 to the window's composition -- lands the free ensemble on a closed
 window in an exactly closed window of its own, keeps a channel's
-composition, and its seed and its trap check refuse what they should
-(no SCF; tests/carbon_reference.py)."""
+composition, and its seed and its trap check refuse what they should;
+a term's levels are told apart by energy, the seed deepens until its
+level is complete, and the excited form tracks a term's higher level
+and discloses its neighbours (no SCF; tests/carbon_reference.py)."""
 
 import copy
 
 import numpy as np
 import pytest
+import scipy.linalg
+from pyscf import fci
 
 from atomterm.operators import build_operators
 from atomterm.operators import ci_in_detbasis_order
@@ -26,7 +30,7 @@ from vv.channels import Channel, channel_block, virtual_spectrum
 from vv.pricing import price_classes, price_pyscf
 from vv.routes import (State, assert_consistent, energy_expectation,
                        free_casci, free_casscf, free_sa, pinned_casci,
-                       pinned_sa, radial_sa, term_seed)
+                       pinned_sa, radial_sa, term_levels, term_seed)
 from vv.table import Route
 from vv.windows import window_from_shells, window_with_channels
 
@@ -353,9 +357,11 @@ def test_the_term_seed_reads_the_components_and_refuses_a_larger_count(
         vv_substrate, space):
     seed = term_seed(vv_substrate, space, EXPECT, nroots=3)
     assert len(seed) == 3 and all(c.shape == (3, 1) for c in seed)
-    with pytest.raises(ValueError, match="holds 3 of the term's 4 components"):
+    with pytest.raises(ValueError, match=r"holds 0 complete level\(s\) "
+                                         r"of the term \(3 of its roots"):
         term_seed(vv_substrate, space, EXPECT, nroots=4, margin=0)
-    with pytest.raises(ValueError, match="holds 0 of the term's 2 components"):
+    with pytest.raises(ValueError, match=r"holds 0 complete level\(s\) "
+                                         r"of the term \(0 of its roots"):
         term_seed(vv_substrate, space, (6.0, 0.0), nroots=2, margin=0)
 
 
@@ -369,11 +375,14 @@ def test_the_trap_check_refuses_a_tracked_set_that_is_not_the_lowest(
     e_high = float(np.mean([s.e_ref for s in high.states]))
     e_low = float(np.mean([s.e_ref for s in low.states]))
     with pytest.raises(ValueError, match="Eh from the tracked ensemble"):
-        routes._lowest_level(vv_substrate, d_window, mo, EXPECT, 3, e_high)
+        routes._tracked_level(vv_substrate, d_window, mo, EXPECT, 3, e_high)
     with pytest.raises(ValueError, match="max term deviation"):
-        routes._lowest_level(vv_substrate, d_window, mo, (6.0, 0.0), 3, e_low)
-    assert routes._lowest_level(vv_substrate, d_window, mo, EXPECT, 3,
-                                e_low) > 1.0
+        routes._tracked_level(vv_substrate, d_window, mo, (6.0, 0.0), 3,
+                              e_low)
+    below, above, which, picture = routes._tracked_level(
+        vv_substrate, d_window, mo, EXPECT, 3, e_low)
+    assert np.isnan(below) and above > 1.0        # the lowest: nothing below
+    assert which == 0 and picture == ()
 
 
 def test_the_cold_solve_is_an_outright_diagonalization_where_the_sector_allows(
@@ -400,6 +409,26 @@ def test_the_cold_solve_is_an_outright_diagonalization_where_the_sector_allows(
     assert [round(x[0], 6) for x in meters] == [2.0, 2.0, 2.0]
 
 
+def test_the_exact_readout_is_the_dense_diagonalization_of_the_sector(
+        vv_substrate, d_window):
+    # the swapped dense eigensolver lands PySCF's own: the exact
+    # readout's roots equal scipy.linalg.eigh's (the default driver it
+    # replaces -- measured unfinished after 40 min on 16731
+    # determinants where numpy's takes 32 s) of the P-space Hamiltonian
+    # over every determinant
+    states, _m = routes._cold(vv_substrate, d_window, d_window.mo, 5)
+    assert states[0].mc.fcisolver.eig is routes._dense_eigh
+    h1, eri = routes.cas_hamiltonian(vv_substrate.mol, vv_substrate.mf,
+                                     d_window.active, d_window.core, "raw")
+    hdiag = fci.direct_spin1.make_hdiag(h1, eri, d_window.ncas,
+                                        d_window.sector, compress=False).ravel()
+    _addr, h0 = fci.direct_spin1.pspace(h1, eri, d_window.ncas,
+                                        d_window.sector, hdiag, hdiag.size)
+    w, _v = scipy.linalg.eigh(h0)
+    assert len(states) == 5
+    assert np.allclose([st.e_cas for st in states], w[:5], atol=1e-10)
+
+
 def test_the_trap_check_refuses_a_split_level(vv_substrate, space,
                                               monkeypatch):
     # a lowest level that is not one degenerate term -- a forced
@@ -412,4 +441,118 @@ def test_the_trap_check_refuses_a_split_level(vv_substrate, space,
     monkeypatch.setattr(routes, "_cold", lambda *a, **k: (lifted, meters))
     tracked = float(np.mean([s.e_ref for s in states]))
     with pytest.raises(ValueError, match="spread 0.0100 mEh"):
-        routes._lowest_level(vv_substrate, space, space.mo, EXPECT, 3, tracked)
+        routes._tracked_level(vv_substrate, space, space.mo, EXPECT, 3,
+                              tracked)
+
+
+def test_the_levels_of_a_term_are_its_occurrences_told_apart_by_energy(
+        vv_substrate, d_window):
+    # the 2p + 3d window, two electrons of Ms = 1: the 3P (<L^2>,
+    # <S^2>) is carried by three configurations -- 2p^2, 2p 3d, 3d^2
+    # -- three levels of 3 roots; 3D is one level of 5; 3F two of 7
+    # (2p 3d and 3d^2); together the sector's every root
+    dim = len(routes._cold(vv_substrate, d_window, d_window.mo, 100)[0])
+    states, meters = routes._cold(vv_substrate, d_window, d_window.mo, dim)
+    p3 = routes.term_levels(states, meters, (2.0, 2.0), 3)
+    d3 = routes.term_levels(states, meters, (6.0, 2.0), 5)
+    f3 = routes.term_levels(states, meters, (12.0, 2.0), 7)
+    assert sorted(len(c) for c in p3) == [3, 3, 3]
+    assert [len(c) for c in d3] == [5]
+    assert sorted(len(c) for c in f3) == [7, 7]
+    every = sorted(k for c in p3 + d3 + f3 for k in c)
+    assert every == list(range(dim))
+    # the levels are ordered by energy, and the ground is 2p^2's 3P
+    e = [[states[k].e_ref for k in c] for c in p3]
+    assert all(max(x) < min(y) for x, y in zip(e, e[1:]))
+    assert p3[0] == [0, 1, 2]
+
+
+def test_the_seed_deepens_until_the_level_is_complete(vv_substrate,
+                                                      d_window, monkeypatch):
+    # a solve too shallow to hold the level doubles its root count up
+    # to the whole sector: at margin 0 the seed of the third 3P walks
+    # the schedule below to the sector's full width
+    dim = len(routes._cold(vv_substrate, d_window, d_window.mo, 100)[0])
+    calls = []
+    real = routes._cold
+
+    def spy(sub, space, mo, nroots):
+        calls.append(nroots)
+        return real(sub, space, mo, nroots)
+
+    monkeypatch.setattr(routes, "_cold", spy)
+    seed = term_seed(vv_substrate, d_window, EXPECT, nroots=3, level=2,
+                     margin=0)
+    assert len(seed) == 3
+    assert calls[-1] == dim
+    assert calls == [3, 6, 12, 24, dim]            # the last step is the cap
+
+
+def test_the_excited_form_tracks_the_terms_second_level_and_discloses_its_neighbours(
+        vv_substrate, d_window):
+    # an excited term: the second 3P of the window is tracked from its
+    # own seed and stays that level -- 3 degenerate roots at (2, 2)
+    # above the ground one -- and the states below it are disclosed,
+    # not refused, with the level the tracking ends on
+    ground = free_sa(vv_substrate, d_window, nroots=3)
+    excited = radial_sa(vv_substrate, d_window, EXPECT, nroots=3, level=1,
+                        strict=False)
+    assert all(abs(l2 - 2.0) < 1e-9 and abs(s2 - 2.0) < 1e-9
+               for l2, s2 in excited.meters())
+    assert excited.ensemble > ground.ensemble
+    assert excited.certificate["level_below"] > 0.0
+    assert excited.certificate["level_gap"] > 0.0
+    assert excited.certificate["level_tracked"] == 1
+    assert len(excited.certificate["level_picture"]) == 3
+    # the ground-term route itself: nothing below the tracked level
+    strict = radial_sa(vv_substrate, d_window, EXPECT, nroots=3)
+    assert np.isnan(strict.certificate["level_below"])
+    assert strict.certificate["level_tracked"] == 0
+    assert strict.certificate["level_picture"] == ()
+
+
+def test_a_split_tracked_level_is_pictured_not_refused(vv_substrate, space,
+                                                     monkeypatch):
+    # the forced split of the strict pin, read the excited way: the
+    # picture holds the term's three roots at the tracked energy with
+    # their splitting, no complete level carries it, nothing is refused
+    states, meters = routes._cold(vv_substrate, space, space.mo, 3)
+    split = copy.copy(states[0].mc)
+    split.e_cas = np.asarray(states[0].mc.e_cas) + np.array([0.0, 0.0, 1e-05])
+    lifted = [State(split, k) for k in range(3)]
+    monkeypatch.setattr(routes, "_cold", lambda *a, **k: (lifted, meters))
+    tracked = float(np.mean([s.e_ref for s in lifted]))
+    below, above, which, picture = routes._tracked_level(
+        vv_substrate, space, space.mo, EXPECT, 3, tracked, strict=False)
+    assert which is None
+    assert np.allclose([x[0] for x in picture], [-0.0033333] * 2 + [0.0066667])
+    assert np.isnan(below) and np.isnan(above)     # the sector's only roots
+
+
+def test_the_excited_form_refuses_what_it_should(vv_substrate, d_window):
+    # a level the window does not hold (the seed); a tracked ensemble
+    # that is not one complete level of the term in the converged
+    # window (an energy between two of its levels)
+    mo = d_window.mo
+    with pytest.raises(ValueError, match="holds 3 complete level"):
+        term_seed(vv_substrate, d_window, EXPECT, nroots=3, level=3)
+    states, meters = routes._cold(vv_substrate, d_window, mo, 28)
+    p3 = [c for c in routes.term_levels(states, meters, EXPECT, 3)
+          if len(c) == 3]
+    e = [float(np.mean([states[k].e_ref for k in c])) for c in p3]
+    # an energy no level of the term carries: an empty picture, no
+    # level, no gaps -- reported, not refused
+    below, above, which, picture = routes._tracked_level(
+        vv_substrate, d_window, mo, EXPECT, 3, (e[0] + e[1]) / 2,
+        strict=False)
+    assert (np.isnan(below) and np.isnan(above) and which is None
+            and picture == ())
+    # the tracking ends on the level that carries its energy, whichever
+    # its index: the seed's level is not demanded
+    below, above, which, picture = routes._tracked_level(
+        vv_substrate, d_window, mo, EXPECT, 3, e[1], strict=False)
+    assert which == 1 and below > 0.0 and above > 0.0
+    assert len(picture) == 3 and max(abs(x[0]) for x in picture) < 1e-3
+    below, above, which, picture = routes._tracked_level(
+        vv_substrate, d_window, mo, EXPECT, 3, e[2], strict=False)
+    assert which == 2 and below > 0.0

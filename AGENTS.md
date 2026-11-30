@@ -222,10 +222,14 @@ cold-start warning surface.
   comments) carry the RULE stated generally — no atom names, no
   measured campaign values; instances live in Examples/Notes, and the
   measured record lives in tests and committed artifacts.
+- **Essentials and keys, never transcripts.** A commit message is a
+  subject plus the few lines a reader needs to find the record (the
+  committed log, the map entry); measurements live in those. README and
+  map entries follow the same rule.
 
 ## Tests
 
-`pytest` runs 466 tests. The fast tier: `pytest -m fast` = 372
+`pytest` runs 472 tests. The fast tier: `pytest -m fast` = 378
 tests in seconds (machine-light selection). The heavy tail is
 HOURS-class — the per-commit gate is the fast tier plus the diff's
 targeted files (see Running things); the full-suite run is RETIRED. A

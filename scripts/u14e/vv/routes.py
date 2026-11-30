@@ -39,8 +39,21 @@ LOWEST roots can track the wrong set:
   - a warm-started solve keeps tracking a set it is given even when
     the window holds lower states (observed: a 5f^2 6d^2 term tracked
     30 mEh above lower states of its own window); at convergence a
-    fresh wider solve must show the tracked roots as the window's
-    lowest level, one degenerate term.
+    fresh wider solve must show the tracked roots as one degenerate
+    level of the term, at the tracked energy.
+That last check has two forms.  STRICT (the table's ground-term rows):
+the tracked level must be the window's LOWEST -- no state lies below
+it.  An EXCITED term (``strict=False``): the tracked level is the
+term's ``level``-th from below (``level=0``, its lowest; a second 5L
+of another configuration is ``level=1``), the states below it are
+disclosed, never refused, and so is what the tracking ENDS on: the
+seed's level is where the tracking starts; a fresh solve of the
+converged window reports the term's roots at the tracked energy and
+the index of the complete level among them, if the tracked roots are
+one (another configuration of the term may have overtaken them; a
+split or a mixed level is reported as such).  A term is identified by its
+(<L^2>, <S^2>) alone -- two configurations of one term are two levels
+of it, told apart by their energies (:func:`term_levels`).
 
 Layering
 --------
@@ -49,7 +62,9 @@ Layering
 birth certificate; ``free_*`` / ``pinned_*`` / :func:`radial_sa` --
 the routes; ``_optimize`` / ``_readout`` / ``_born`` /
 ``_pinned_states`` / ``_cold`` -- the births and the seeds'
-instrument; ``_lowest_level`` -- the trap check.
+instrument; :func:`term_levels` / ``_term_spectrum`` /
+:func:`term_seed` -- the levels of a term in a solved window;
+``_tracked_level`` -- the trap check.
 """
 
 from dataclasses import dataclass, replace
@@ -86,6 +101,8 @@ LEVEL_TOL = 1e-3     # mEh: the spread of the tracked term's roots in the
                      # fresh solve (a closed window's term: <= 2e-4)
 TRAP_TOL = 1e-6      # Eh: the tracked ensemble against the fresh solve's
                      # lowest level (observed <= 2e-9 when they agree)
+NEAR_TOL = 1.0       # mEh: the fresh solve's roots of the term this close to
+                     # a tracked ensemble are its picture
 FULL_DIM = 20000    # determinants: up to this sector size a cold solve is
                      # PySCF's outright diagonalization (every determinant
                      # in its P-space; ncas 27 in the (4, 0) sector) --
@@ -458,15 +475,27 @@ def _readout(mf, space, mo_coeff, nroots, ci0=None, exact=False):
     ``exact`` -- an outright diagonalization instead of the Davidson:
     PySCF diagonalizes its P-space Hamiltonian when the P-space holds
     every determinant of the sector, so the solver's ``pspace_size``
-    is set to the sector's dimension (no guess, no missed root)."""
+    is set to the sector's dimension (no guess, no missed root), and
+    its dense eigensolver is numpy's (:func:`_dense_eigh`)."""
     cas = mcscf.CASCI(mf, space.ncas, space.sector)
     cas.mo_coeff = mo_coeff
     cas.canonicalization = False
     cas.fcisolver.nroots = nroots
     if exact:
         cas.fcisolver.pspace_size = sector_dimension(space.ncas, *space.sector)
+        cas.fcisolver.eig = _dense_eigh
     cas.kernel(ci0=ci0)
     return cas
+
+
+def _dense_eigh(op, x0=None, precond=None, **kwargs):
+    """The dense eigensolver of an exact readout: numpy's ``eigh``
+    (LAPACK's divide-and-conquer driver).  PySCF's solver hands the
+    P-space Hamiltonian to ``scipy.linalg.eigh``, whose default driver
+    measured unfinished after 40 min on 16731 determinants where
+    numpy's takes 32 s (32 threads); a callable operator keeps
+    PySCF's Davidson."""
+    return np.linalg.eigh(op)
 
 
 def _certify_free(sub, space) -> None:
@@ -529,63 +558,167 @@ def _cold(sub, space, mo, nroots) -> tuple[list, list]:
     return states, [m.of(st.ci) for st in states]
 
 
-def term_seed(sub, space, term, nroots, margin=SEED_MARGIN) -> list:
-    """The term's components in the window as built: from a cold
-    solve of ``nroots + margin`` roots, the ``nroots`` lowest that
-    carry the term (within ``SEED_DEV``) -- the starting vectors of a
-    state average that must describe the term.
+def _dev(meter, term) -> float:
+    """One root's distance from the term's (<L^2>, <S^2>)."""
+    return max(abs(meter[0] - term[0]), abs(meter[1] - term[1]))
+
+
+def term_levels(states, meters, term, nroots) -> list:
+    """The solved roots that carry the term, clustered into LEVELS:
+    every root within ``SEED_DEV`` of the term's (<L^2>, <S^2>),
+    ordered by energy and cut wherever neighbours lie farther apart
+    than ``LEVEL_TOL``.  Each entry is one level's root indices; a
+    COMPLETE level counts ``nroots`` (a shorter one is cut by the
+    solve's depth, or not one degenerate term).
+
+    Two configurations of one term read the same (<L^2>, <S^2>) and
+    make two levels, told apart by their energies.
+    """
+    hit = sorted((k for k, meter in enumerate(meters)
+                  if _dev(meter, term) <= SEED_DEV),
+                 key=lambda k: states[k].e_ref)
+    levels, cluster = [], []
+    for k in hit:
+        if cluster and (states[k].e_ref
+                        - states[cluster[-1]].e_ref) * 1e3 > LEVEL_TOL:
+            levels.append(cluster)
+            cluster = []
+        cluster.append(k)
+    if cluster:
+        levels.append(cluster)
+    return levels
+
+
+def _term_spectrum(sub, space, mo, term, nroots, count, margin=SEED_MARGIN):
+    """A cold solve deep enough to hold ``count`` complete levels of
+    the term (:func:`term_levels`), from ``nroots + margin`` roots up
+    to the whole sector.  Returns (the states, their meters, the
+    term's levels as :func:`term_levels` clusters them)."""
+    dim = sector_dimension(space.ncas, *space.sector)
+    want = min(nroots + margin, dim)
+    while True:
+        states, meters = _cold(sub, space, mo, want)
+        levels = term_levels(states, meters, term, nroots)
+        if (sum(len(c) == nroots for c in levels) >= count
+                or len(states) >= dim):
+            return states, meters, levels
+        want = min(2 * want, dim)
+
+
+def term_seed(sub, space, term, nroots, margin=SEED_MARGIN, level=0) -> list:
+    """The term's components in the window as built, from a cold
+    solve: the ``level``-th complete level of the term from below (0:
+    its lowest) -- the starting vectors of a state average that must
+    describe that level.  The solve deepens (up to the whole sector)
+    until the level is complete.
+
+    Parameters
+    ----------
+    term : (L(L+1), S(S+1)) every component carries.
+    nroots : the term's components in this sector (its M_L set).
+    level : which level of the term, from below.
+    margin : the extra roots of the first solve beside the term.
 
     Raises
     ------
-    ValueError : fewer than ``nroots`` of the solved roots carry the
-        term.
+    ValueError : the window holds fewer than ``level + 1`` complete
+        levels of the term.
     """
-    states, meters = _cold(sub, space, space.mo, nroots + margin)
-    hit = [k for k, (l2, s2) in enumerate(meters)
-           if max(abs(l2 - term[0]), abs(s2 - term[1])) <= SEED_DEV]
-    if len(hit) < nroots:
+    states, meters, levels = _term_spectrum(
+        sub, space, space.mo, term, nroots, level + 1, margin)
+    complete = [c for c in levels if len(c) == nroots]
+    if len(complete) <= level:
         raise ValueError(
-            f"the frozen window holds {len(hit)} of the term's "
-            f"{nroots} components among its lowest {len(states)} "
-            f"roots (<L^2> {[round(x[0], 4) for x in meters]})")
-    return [states[k].ci for k in hit[:nroots]]
+            f"the frozen window holds {len(complete)} complete level(s) "
+            f"of the term ({sum(len(c) for c in levels)} of its roots carry "
+            f"it) among its lowest {len(states)} roots; the seed needs its "
+            f"level no. {level} (<L^2> {[round(x[0], 4) for x in meters]})")
+    return [states[k].ci for k in complete[level]]
 
 
-def _lowest_level(sub, space, mo, term, nroots, tracked) -> float:
+def _tracked_level(sub, space, mo, term, nroots, tracked, strict=True) -> tuple:
     """The TRAP CHECK of a state average: in a fresh, wider cold solve
-    of the window whose [core | active] is ``mo``'s, the lowest
-    ``nroots`` roots must be ONE degenerate term (``LEVEL_TOL``,
-    ``SEED_DEV``) lying at the tracked ensemble energy (``TRAP_TOL``).
+    of the window whose [core | active] is ``mo``'s, the tracked roots
+    must be ONE complete level of ``term`` -- ``nroots`` degenerate
+    roots -- lying at the tracked ensemble energy (``TRAP_TOL``).
+    ``strict``: that level must be the window's LOWEST (no state below
+    it -- the ground-term tracking of the table's rows); any clause
+    failing refuses.  Otherwise the solve deepens only until it
+    reaches the tracked energy, and what lies there is RETURNED: the
+    term's roots within ``NEAR_TOL`` of it (the picture), and the
+    index of the complete level among the term's that carries the
+    tracked energy -- None when the tracked roots are not one (a split
+    or a mixed level: disclosed, never refused).  The seed's level is
+    where the tracking starts; the converged window's is where it ends.
 
     Returns
     -------
-    The gap (mEh) between that level and the window's next one; NaN
-    when the sector holds no level above it.
+    ``(below, above, which, picture)`` -- under ``strict`` ``(NaN, the
+    gap above the level, 0, ())``; otherwise the picture as
+    ``((dE mEh, <L^2>, <S^2>) per root, lowest first)``, ``which`` as
+    above, and the gaps in mEh from the picture's roots to the nearest
+    other root below and above them (NaN where the solve holds none;
+    all NaN and an empty picture when no root of the term lies at the
+    tracked energy).
 
     Raises
     ------
-    ValueError : any clause fails.
+    ValueError : under ``strict`` any clause fails (the message names
+        the reading); the fresh solve of the whole sector does not
+        reach the tracked energy.
     """
     states, meters = _cold(sub, space, mo, nroots + SEED_MARGIN)
-    e = [st.e_ref for st in states[:nroots]]
-    spread = (max(e) - min(e)) * 1e3
-    dev = max(max(abs(l2 - term[0]), abs(s2 - term[1]))
-              for l2, s2 in meters[:nroots])
-    if (spread > LEVEL_TOL or dev > SEED_DEV
-            or abs(float(np.mean(e)) - tracked) > TRAP_TOL):
-        raise ValueError(
-            "the state average's tracked roots are not the converged "
-            f"window's lowest {nroots}: a fresh solve reads a lowest "
-            f"level of spread {spread:.4f} mEh (band {LEVEL_TOL:g}) at "
-            f"max term deviation {dev:.1e} (band {SEED_DEV:g}), "
-            f"{float(np.mean(e)) - tracked:+.2e} Eh from the tracked "
-            f"ensemble (band {TRAP_TOL:g})")
-    if len(states) <= nroots:
-        return float("nan")
-    return (states[nroots].e_ref - max(e)) * 1e3
+    if strict:
+        e = [st.e_ref for st in states[:nroots]]
+        spread = (max(e) - min(e)) * 1e3
+        dev = max(_dev(meter, term) for meter in meters[:nroots])
+        if (spread > LEVEL_TOL or dev > SEED_DEV
+                or abs(float(np.mean(e)) - tracked) > TRAP_TOL):
+            raise ValueError(
+                "the state average's tracked roots are not the converged "
+                f"window's lowest {nroots}: a fresh solve reads a lowest "
+                f"level of spread {spread:.4f} mEh (band {LEVEL_TOL:g}) at "
+                f"max term deviation {dev:.1e} (band {SEED_DEV:g}), "
+                f"{float(np.mean(e)) - tracked:+.2e} Eh from the tracked "
+                f"ensemble (band {TRAP_TOL:g})")
+        chosen = list(range(nroots))
+        which, picture = 0, ()
+    else:
+        dim = sector_dimension(space.ncas, *space.sector)
+        want = len(states)
+        while states[-1].e_ref < tracked and len(states) < dim:
+            want = min(2 * want, dim)
+            states, meters = _cold(sub, space, mo, want)
+        if states[-1].e_ref < tracked:
+            raise ValueError(
+                "the fresh solve of the whole sector ("
+                f"{len(states)} roots) does not reach the tracked ensemble "
+                f"energy {tracked:.8f} Eh")
+        chosen = [k for k, meter in enumerate(meters)
+                  if _dev(meter, term) <= SEED_DEV
+                  and abs(states[k].e_ref - tracked) * 1e3 <= NEAR_TOL]
+        picture = tuple(sorted(
+            ((states[k].e_ref - tracked) * 1e3, meters[k][0], meters[k][1])
+            for k in chosen))
+        complete = [c for c in term_levels(states, meters, term, nroots)
+                    if len(c) == nroots]
+        hit = [j for j, c in enumerate(complete)
+               if abs(float(np.mean([states[k].e_ref for k in c]))
+                      - tracked) <= TRAP_TOL]
+        which = hit[0] if hit else None
+    if not chosen:            # an energy no root of the term carries
+        return float("nan"), float("nan"), None, ()
+    e = [states[k].e_ref for k in chosen]
+    others = [st.e_ref for k, st in enumerate(states) if k not in chosen]
+    lower = [x for x in others if x < min(e)]
+    higher = [x for x in others if x > max(e)]
+    below = (min(e) - max(lower)) * 1e3 if lower else float("nan")
+    above = (min(higher) - max(e)) * 1e3 if higher else float("nan")
+    return below, above, which, picture
 
 
-def radial_sa(sub, space, term, nroots, budget=BUDGET) -> Solution:
+def radial_sa(sub, space, term, nroots, budget=BUDGET, level=0,
+              strict=True) -> Solution:
     """The state average CONSTRAINED to the window's composition (the
     module docstring's radial route): the production driver on the
     lm-pure sector basis under the radial mask, seeded with the term's
@@ -594,25 +727,41 @@ def radial_sa(sub, space, term, nroots, budget=BUDGET) -> Solution:
     Parameters
     ----------
     term : (L(L+1), S(S+1)) -- the expectations every root carries.
+    nroots : the term's components in this sector (its M_L set).
+    level : which level of the term seeds the tracking, from below (0:
+        its lowest) -- where the tracking starts, not where it ends.
+    strict : the tracked level must be the window's lowest -- the
+        ground-term tracking (False: an excited term; the states
+        below it are disclosed, and the level the tracking ends on is
+        reported).
 
     Returns
     -------
     The solution (``Route.RADIAL``); its certificate carries the
-    birth readings, ``level_gap`` (:func:`_lowest_level`) and
+    birth readings; ``level_gap`` (the gap above the tracked level)
+    and ``level_below`` (the gap below it; NaN where the fresh solve
+    holds no root there -- always so under ``strict``);
+    ``level_tracked`` (the tracked level's index among the term's
+    complete levels in the converged window, 0 under ``strict``; None
+    when the tracked roots are not one complete level there) and
+    ``level_picture`` (the term's roots of the fresh solve around the
+    tracked energy, as :func:`_tracked_level` returns them; empty
+    under ``strict``) -- all from :func:`_tracked_level` -- and
     ``closure`` (the converged window's largest closure meter).
 
     Raises
     ------
     ValueError : the window is not lm-pure; the seed is refused; or
-        the trap check (:func:`_lowest_level`) fails -- in a fresh
-        solve of the converged window the tracked roots are not its
-        lowest ``nroots``, one degenerate term.
+        the trap check (:func:`_tracked_level`) fails -- in a fresh
+        solve of the converged window the tracked roots are not one
+        degenerate level of the term at the tracked energy (under
+        ``strict``: not its lowest ``nroots``).
     """
     _certify_free(sub, space)
     mol, mf = sub.mol, sub.mf
     mo, labels = lm_basis(sub, space)
     mask = mask_radial_rotations(labels, space.ncore, space.ncas)
-    seed = term_seed(sub, space, term, nroots)
+    seed = term_seed(sub, space, term, nroots, level=level)
     out = constrained_casscf(mf, space.ncas, space.sector, None, mo_full=mo,
                              mask=mask, weights=[1.0 / nroots] * nroots,
                              mc_opts={**budget, "ci": seed})
@@ -622,9 +771,13 @@ def radial_sa(sub, space, term, nroots, budget=BUDGET) -> Solution:
     sol = replace(_born(Route.RADIAL, "sa-casscf", space,
                         [State(cas, k) for k in range(nroots)], conv),
                   ensemble=float(out.mc.e_tot))
-    sol.certificate["level_gap"] = _lowest_level(
+    below, above, which, picture = _tracked_level(
         sub, space, np.asarray(out.mo_coeff), term, nroots,
-        float(np.mean([st.e_ref for st in sol.states])))
+        float(np.mean([st.e_ref for st in sol.states])), strict=strict)
+    sol.certificate["level_gap"] = above
+    sol.certificate["level_below"] = below
+    sol.certificate["level_tracked"] = which
+    sol.certificate["level_picture"] = picture
     sol.certificate["closure"] = max(window_closure(
         mol, sol.states[0].active).values())
     return sol
@@ -756,4 +909,4 @@ def _pinned_states(sub, space, mo, term, roots, conv_tol) -> list:
 __all__ = ["BUDGET", "Priced", "PricedState", "Solution", "State",
            "assert_consistent", "cas_hamiltonian", "energy_expectation",
            "free_casci", "free_casscf", "free_sa", "pinned_casci",
-           "pinned_sa", "radial_sa", "term_seed"]
+           "pinned_sa", "radial_sa", "term_levels", "term_seed"]

@@ -434,7 +434,9 @@ configuration-inert).
   (c) STILL OPEN (the user's call): the frozen 7s^2 pair and the
   core-hole-dominated E(2) (a (6,N) family or an unfrozen-core
   treatment); F12's unlogged l-resolution; the term-resolved (6,13)
-  (5L vs 7L) -- approved, next.
+  (5L°, the ground term, vs the L = 9 septet 7M° of 5f^3 6d^2 7s --
+  the term the 17-root rows track; the handoff's "7L" was a wrong
+  letter: L = 8 is 7L°, <L2> 72; the rows read 90) -- approved, next.
 - **The u14e V&V wave continued — the (6,13) fix + the unification
   ladder — COMPLETE (2026-11-23)** (the lx4 plan: the optimizer
   budgets, the (6,13) @r1 fix, the pin-on-pur unification, the
