@@ -1,0 +1,40 @@
+===== versions =====
+  python 3.12.13 (x86_64)
+  pyscf 2.13.1
+  numpy 2.5.1
+  scipy 1.18.0
+  h5py 3.16.0
+  BLAS blas 3.9.0 (unknown)
+  commit c9c30f88dfce996a9474ee07ec448b60a32bf3d1 (tracked tree clean)
+  machine: 128 cpus, 3023 GiB; OMP 32 OPENBLAS 32 MKL 32 threads
+===== sha256 of the trusted inputs =====
+  03885cbdb7a808f2a2004fa971a7df14382bff6458954c4003f930026c7b0c8d  elements/U14e/rungs/rohf.chk (269368 bytes)
+  613586b6aa0bfa1aa39c5a966c324744283a62631bab8416ef4e9e3c095a3f71  elements/U14e/rungs/uhf.chk (530504 bytes)
+  ed0ba605df02b8a3b1a5e45c4457f0459cf0df84edfee92876a73b083ec3ca5e  data/u_dyall_cut_basis.txt (1764 bytes)
+  40a343979c7c8496f6863fd1689cfa953fec643e74084f6ea3a015ff33319f54  data/u_stuttgart_rlc_ecp78.txt (684 bytes)
+  576bc6c866937540ce8abab55d2bb246ed2d80dd7ee5d5e3ea82670859d58e8b  scripts/u14e/vv.json (21813 bytes)
+  6f4449242d792a329ce6f8e3a236f204e36af20d52b315989053a7845765fb40  scripts/u14e/VV.md (15157 bytes)
+===== the trusted ROHF rung, loaded =====
+  nao 177 (AO rows per l: {0: 15, 1: 42, 2: 50, 3: 70}); 14 electrons, spin 4 (2S); ECP: 78 core electrons, channels ['D', 'F', 'G', 'P', 'S'], spin-orbit block present: False
+  E = -50.38185233 Eh; converged flag True; conv_tol 1e-09; occupations: 5 closed pairs, 4 open, 168 virtual
+  the energy of its own density: -50.38185233 (dE -7.11e-15 Eh)
+  ROHF orbital gradient, max |g|: total 2.52e-07; open-closed (Fb) 1.01e-07, closed-virtual (Fa+Fb) 2.12e-07, open-virtual (Fa) 2.52e-07 Eh
+===== a second-order SCF from the rung's own density (the campaign's forced occupations) =====
+  E = -50.38185233 (dE +1.78e-13 Eh against the rung); converged True; gradient 2.09e-07; occupations: 5 closed pairs, 4 open, 168 virtual; 17 s
+  the open (occ 1) spans' principal cosines, rung against this run: min 0.065090, max 0.889950
+  the occupied spans' principal cosines, rung against this run: min 0.053550, max 0.999993
+  l = 0 (0.013 open electrons): tau_xx/yy/zz rung +0.0000/+0.0000/+0.0000, this run +0.0000/+0.0000/+0.0000; the rotation invariant sum(tau^2): rung 0.00000000, this run 0.00000000 (d +0.0e+00)
+  l = 1 (0.002 open electrons): tau_xx/yy/zz rung +0.0007/+0.0006/-0.0013, this run -0.0004/+0.0006/-0.0003; the rotation invariant sum(tau^2): rung 0.00000292, this run 0.00000292 (d +1.8e-11)
+  l = 2 (0.987 open electrons): tau_xx/yy/zz rung +0.9843/+0.9068/-1.8911, this run -0.4963/+0.8700/-0.3737; the rotation invariant sum(tau^2): rung 5.84903116, this run 5.84903086 (d -2.9e-07)
+  l = 3 (2.998 open electrons): tau_xx/yy/zz rung +0.3694/+0.4632/-0.8326, this run -0.2125/+0.3358/-0.1233; the rotation invariant sum(tau^2): rung 1.15391245, this run 1.15392091 (d +8.5e-06)
+===== the production recipe from scratch (a DISTINCT provenance: scratch, deleted at exit) =====
+  reference spec: ReferenceSpec(occ_closed=('l0', 'l1'), occ_open=('l2', 'l3'), occ_e_ref=-50.38185233, occ_e_ref_uhf=-50.38881343, seed_basis=None, source_closed=None, source_open=None, conv_accelerator='newton')
+  E = -50.38185233 (dE -6.39e-13 Eh against the rung; the basin gate's band 1e-04); converged True; gradient 2.45e-07; occupations: 5 closed pairs, 4 open, 168 virtual; the open-shell character post-check: True; 16 s
+  the open (occ 1) spans' principal cosines, rung against this run: min 0.153395, max 0.852577
+  the occupied spans' principal cosines, rung against this run: min 0.142542, max 0.999994
+  l = 0 (0.013 open electrons): tau_xx/yy/zz rung +0.0000/+0.0000/+0.0000, this run +0.0000/+0.0000/+0.0000; the rotation invariant sum(tau^2): rung 0.00000000, this run 0.00000000 (d +0.0e+00)
+  l = 1 (0.002 open electrons): tau_xx/yy/zz rung +0.0007/+0.0006/-0.0013, this run +0.0007/-0.0008/+0.0001; the rotation invariant sum(tau^2): rung 0.00000292, this run 0.00000292 (d +9.0e-12)
+  l = 2 (0.987 open electrons): tau_xx/yy/zz rung +0.9843/+0.9068/-1.8911, this run +0.9138/-1.1027/+0.1888; the rotation invariant sum(tau^2): rung 5.84903116, this run 5.84903099 (d -1.7e-07)
+  l = 3 (2.998 open electrons): tau_xx/yy/zz rung +0.3694/+0.4632/-0.8326, this run +0.3091/-0.4617/+0.1526; the rotation invariant sum(tau^2): rung 1.15391245, this run 1.15391091 (d -1.5e-06)
+
+  scratch removed: True
