@@ -25,6 +25,12 @@ writes).
            of the lowest 17 roots and the single root, metered at the
            end of every macro cycle; each converged window's
            composition and its own frozen spectrum.
+``ground`` The ground term's parent, 5L of 5f^3 6d 7s^2, from the one
+           window where it is the lowest level -- the converged window
+           of the 5f^2 6d^2 7s^2 5L: a start that needs no excited-level
+           tracking.  Every complete declared level of that window, of
+           the window the chained start converges to and of the 7M
+           window is priced inside its window (root 0, as solved).
 
 A term seeded on a level the window does not keep may be tracked into
 a lower one -- the run reports where the tracking ENDS and the
@@ -669,18 +675,89 @@ def path_section(sub) -> None:
     free_path(sub, space, None)
 
 
+# ------------------------------------------------- the ground term's parent
+
+PRICED = {**TERMS, "5K": ("5K (L = 7, S = 2)", (56.0, 6.0), 15)}
+
+
+def restart(sub, base, rec) -> ActiveSpace:
+    """A route restarted from a constrained solution: its ACTIVE block
+    assembled on the start window's own core (``converged_base``'s
+    idiom).  The optimizer returns its core block in another gauge --
+    the span unchanged (``core_leak`` ~1e-16), the columns no longer
+    sector-pure -- which the lm-pure basis refuses; the active block is
+    orthogonal to the core span and carries the relaxation."""
+    mo = build_full_mo(sub.mf, occupied_core_idx(sub.mf, base.ncore),
+                       rec["active"], c_core=base.core)
+    return ActiveSpace(mo, base.ncore, base.ncas, base.sector)
+
+
+def price_levels(sub, space, mo, title, nroots=70) -> None:
+    """Root 0 of every complete level of the declared terms in a
+    converged window, priced in the window as solved: the terms'
+    dynamic correlation compared inside ONE window."""
+    states, meters, _ = spectrum(sub, space, mo, nroots, title, keep=set(),
+                                 first=6)
+    s, rows = sub.mf.get_ovlp(), shell_rows(sub.mol)
+    print(f"  every complete declared level of {title}, priced (root 0, "
+          f"mEh):", flush=True)
+    for _key, (name, term, n) in PRICED.items():
+        for j, c in enumerate(lev for lev in term_levels(states, meters, term, n)
+                              if len(lev) == n):
+            st = states[c[0]]
+            e2 = price_pyscf(st)
+            d = (st.e_ref - E_ROHF) * 1e3
+            print(f"    {name:20s} level {j}: roots {c[0]:3d}..{c[-1]:3d} | "
+                  f"static {d:+9.3f} | E(2) {e2 * 1e3:+9.3f} | total "
+                  f"{d + e2 * 1e3:+9.3f} | "
+                  f"{config_text(state_populations([states[k] for k in c], s, rows))}",
+                  flush=True)
+
+
+def ground_section(sub) -> None:
+    """The ground term's parent, 5L of 5f^3 6d 7s^2, from the one window
+    where it is the lowest level: the converged window of the 5f^2 6d^2
+    7s^2 5L (:func:`run_term` from (6,13)@r1, level 0).  The chained
+    start is the same constrained route seeded on that window's lowest
+    5L level; it reports whether the parent keeps the window's ground
+    or 7M takes the roots."""
+    r1 = ladder.CASES["(6,13)@r1"].window(sub).space
+    with capped(wide=(r1, SPECTRUM)):
+        print("\n===== the 5f^2 6d^2 7s^2 5L's window, rebuilt =====", flush=True)
+        a = run_term(NAME5, L5, 17, 0, r1)
+    if a is None:
+        return
+    wa = restart(sub, r1, a)
+    with capped():
+        price_levels(sub, wa, wa.mo, "the 5f^2 6d^2 7s^2 5L's window")
+        print("\n===== the ground term's parent from that window: the "
+              "constrained route seeded on its lowest 5L level =====", flush=True)
+        b = run_term(NAME5, L5, 17, 0, wa)
+        if b is not None:
+            wb = restart(sub, r1, b)
+            price_levels(sub, wb, wb.mo, "the window the chained start "
+                         "converged to")
+    m = start_m(sub).space
+    with capped(wide=(m, SPECTRUM)):
+        c = run_term(TERMS["7M"][0], TERMS["7M"][1], 19, 0, m)
+    if c is not None:
+        with capped():
+            price_levels(sub, restart(sub, m, c), restart(sub, m, c).mo,
+                         "the 7M window")
+
+
 def main(argv=None) -> int:
     global _SUB, E_ROHF
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--sections", nargs="+", default=["terms", "path"],
-                   choices=["survey", "terms", "path"])
+                   choices=["survey", "terms", "path", "ground"])
     args = p.parse_args(argv)
     _SUB = Substrate.load()
     E_ROHF = rohf_energy()
     phases()
     for section in args.sections:
-        {"survey": survey, "terms": terms_section,
-         "path": path_section}[section](_SUB)
+        {"survey": survey, "terms": terms_section, "path": path_section,
+         "ground": ground_section}[section](_SUB)
     return 0
 
 

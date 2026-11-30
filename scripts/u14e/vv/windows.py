@@ -96,7 +96,15 @@ class ActiveSpace:
     def on(self, mo, mf) -> "ActiveSpace":
         """The same partition on another orbital set, made exactly
         S-orthonormal (:func:`orthonormalize`) -- a route restarted
-        from a converged solution's orbitals."""
+        from a converged solution's orbitals.
+
+        Notes
+        -----
+        The orbitals are taken as they come.  A CONSTRAINED solution's
+        arrive canonicalized: its core block in another gauge (the
+        span kept), which :func:`lm_basis` refuses -- such a solution
+        restarts through its active block assembled on a built core
+        (``vv.cases.converged_base``'s idiom)."""
         return ActiveSpace(orthonormalize(mo, mf.get_ovlp(), self.ncore,
                                           self.ncas),
                            self.ncore, self.ncas, self.sector)

@@ -1,0 +1,108 @@
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828; 7s: k=1 of 3 bands, discarded 0.0001, capture 0.2716-0.7094
+
+===== the 5f^2 6d^2 7s^2 5L's window, rebuilt =====
+      [lm_basis] 0 s
+      [_readout] 33 s
+      [term_seed] 73 s
+      [constrained_casscf] 15 s
+      [_readout] 1 s
+      [_readout] 39 s
+      [_readout] 39 s
+      [_readout] 39 s
+      [_tracked_level] 202 s
+  [5L (L = 8, S = 2), seeded on level 0] 2.0e-08/4 in 294 s | ensemble -50.39379635 Eh = -11.944 mEh vs ROHF | 17 roots, spread 3.23e-05 mEh
+      the tracking ended on the term's level no. 1 of the converged window; its gaps: below 14.194 mEh, above 1.663 mEh; window closure 1.0e-05; core leak 4.5e-16; orbitals 4.1e-12; eigenpairs 2.0e-14
+      the ensemble's electrons: s 1.93 p 0.00 d 2.07 f 2.00
+      [_readout] 39 s
+  the converged window's own frozen spectrum (120 roots, 71 s):
+    level    0, roots    0..  16 (17):   -36.649 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 <S2> 6.0..6.0 | s 1.92 p 0.00 d 1.08 f 3.00
+    level    1, roots   17..  35 (19):   -32.482 mEh  spread 0.0000 | <L2>  90.0000.. 90.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    2, roots   36..  50 (15):   -26.139 mEh  spread 0.0000 | <L2>  56.0000.. 56.0000 <S2> 6.0..6.0 | s 1.94 p 0.00 d 1.06 f 3.00
+    level    3, roots   51..  67 (17):   -11.944 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 <S2> 6.0..6.0 | s 1.93 p 0.00 d 2.07 f 2.00
+    level    4, roots   68..  84 (17):   -10.281 mEh  spread 0.0001 | <L2>  72.0000.. 72.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.88 f 2.12
+    level    5, roots   85..  95 (11):    -1.643 mEh  spread 0.0000 | <L2>  30.0000.. 30.0000 <S2> 6.0..6.0 | s 1.94 p 0.00 d 1.07 f 2.99
+    level    6, roots   96.. 108 (13):    +2.747 mEh  spread 0.0000 | <L2>  42.0000.. 42.0000 <S2> 6.0..6.0 | s 1.94 p 0.00 d 2.06 f 2.00
+    level    7, roots  109.. 113 ( 5):    +7.397 mEh  spread 0.0000 | <L2>   6.0000..  6.0000 <S2> 6.0..6.0 | s 1.95 p 0.00 d 1.05 f 2.99
+    level    8, roots  114.. 119 ( 6):   +12.249 mEh  spread 0.0000 | <L2>  90.0000.. 90.0000 <S2> 6.0..6.0 | s 0.99 p 0.00 d 2.01 f 3.00
+      the tracked roots' own meters in it: 17 x (72.0000, 6.0000)
+      root 0 priced (14 s): static -11.944 | E(2) -327.686 | total -339.630 mEh, the window as solved
+      [_readout] 39 s
+  the 5f^2 6d^2 7s^2 5L's window (70 roots, 68 s):
+    level    0, roots    0..  16 (17):   -36.649 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 <S2> 6.0..6.0 | s 1.92 p 0.00 d 1.08 f 3.00
+    level    1, roots   17..  35 (19):   -32.482 mEh  spread 0.0000 | <L2>  90.0000.. 90.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    2, roots   36..  50 (15):   -26.139 mEh  spread 0.0000 | <L2>  56.0000.. 56.0000 <S2> 6.0..6.0 | s 1.94 p 0.00 d 1.06 f 3.00
+    level    3, roots   51..  67 (17):   -11.944 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 <S2> 6.0..6.0 | s 1.93 p 0.00 d 2.07 f 2.00
+    level    4, roots   68..  69 ( 2):   -10.281 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.88 f 2.12
+  every complete declared level of the 5f^2 6d^2 7s^2 5L's window, priced (root 0, mEh):
+    5L (L = 8, S = 2)    level 0: roots   0.. 16 | static   -36.649 | E(2)  -359.797 | total  -396.445 | s 1.92 p 0.00 d 1.08 f 3.00
+    5L (L = 8, S = 2)    level 1: roots  51.. 67 | static   -11.944 | E(2)  -327.690 | total  -339.634 | s 1.93 p 0.00 d 2.07 f 2.00
+    7M (L = 9, S = 3)    level 0: roots  17.. 35 | static   -32.482 | E(2)  -325.473 | total  -357.955 | s 1.00 p 0.00 d 2.00 f 3.00
+    5K (L = 7, S = 2)    level 0: roots  36.. 50 | static   -26.139 | E(2)  -370.347 | total  -396.485 | s 1.94 p 0.00 d 1.06 f 3.00
+
+===== the ground term's parent from that window: the constrained route seeded on its lowest 5L level =====
+      [lm_basis] 0 s
+      [_readout] 35 s
+      [term_seed] 63 s
+      [constrained_casscf] 27 s
+      [_readout] 1 s
+      [_readout] 34 s
+      [_tracked_level] 62 s
+  [5L (L = 8, S = 2), seeded on level 0] 1.8e-10/6 in 156 s | ensemble -50.45199911 Eh = -70.147 mEh vs ROHF | 17 roots, spread 1.53e-02 mEh
+      the tracking ended on NO complete level of the term (a split or a mixed level: disclosed, not refused); its gaps: below none (the lowest), above none in the fresh solve; window closure 3.6e-03; core leak 3.3e-16; orbitals 4.0e-12; eigenpairs 8.0e-15
+      the ensemble's electrons: s 1.00 p 0.00 d 2.00 f 3.00
+      [_readout] 34 s
+  the converged window's own frozen spectrum (120 roots, 67 s):
+    level    0, roots    0..  18 (19):   -70.146 mEh  spread 0.0154 | <L2>  90.0000.. 90.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    1, roots   19..  35 (17):   -49.177 mEh  spread 0.0553 | <L2>  71.9999.. 72.0000 <S2> 6.0..6.0 | s 1.76 p 0.00 d 1.24 f 3.00
+    level    2, roots   36..  50 (15):   -37.086 mEh  spread 0.0153 | <L2>  56.0000.. 56.0001 <S2> 6.0..6.0 | s 1.85 p 0.00 d 1.15 f 3.00
+    level    3, roots   51..  63 (13):   -26.888 mEh  spread 0.0149 | <L2>  42.0000.. 42.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    4, roots   64..  82 (19):   -26.633 mEh  spread 0.0182 | <L2>  90.0000.. 90.0000 <S2> 6.0..6.0 | s 0.99 p 0.00 d 2.01 f 3.00
+    level    5, roots   83..  99 (17):   -14.944 mEh  spread 0.0163 | <L2>  71.9969.. 72.0000 <S2> 6.0..6.0 | s 1.14 p 0.00 d 1.86 f 3.00
+    level    6, roots  100.. 110 (11):   -14.496 mEh  spread 0.0360 | <L2>  30.0001.. 30.0033 <S2> 6.0..6.0 | s 1.87 p 0.00 d 1.14 f 2.99
+    level    7, roots  111.. 119 ( 9):   -11.453 mEh  spread 0.0311 | <L2>  71.9999.. 72.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.63 f 2.37
+      the tracked roots' own meters in it: 17 x (90.0000, 12.0000)
+      root 0 priced (14 s): static -70.154 | E(2) -283.211 | total -353.365 mEh, the window as solved
+      [_readout] 36 s
+  the window the chained start converged to (70 roots, 66 s):
+    level    0, roots    0..  18 (19):   -70.146 mEh  spread 0.0154 | <L2>  90.0000.. 90.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    1, roots   19..  35 (17):   -49.177 mEh  spread 0.0553 | <L2>  71.9999.. 72.0000 <S2> 6.0..6.0 | s 1.76 p 0.00 d 1.24 f 3.00
+    level    2, roots   36..  50 (15):   -37.086 mEh  spread 0.0153 | <L2>  56.0000.. 56.0001 <S2> 6.0..6.0 | s 1.85 p 0.00 d 1.15 f 3.00
+    level    3, roots   51..  63 (13):   -26.888 mEh  spread 0.0149 | <L2>  42.0000.. 42.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    4, roots   64..  69 ( 6):   -26.640 mEh  spread 0.0073 | <L2>  90.0000.. 90.0000 <S2> 6.0..6.0 | s 0.99 p 0.00 d 2.01 f 3.00
+  every complete declared level of the window the chained start converged to, priced (root 0, mEh):
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828
+      [_readout] 1 s
+      [lm_basis] 0 s
+      [_readout] 35 s
+      [term_seed] 116 s
+      [constrained_casscf] 17 s
+      [_readout] 1 s
+      [_readout] 35 s
+      [_tracked_level] 62 s
+  [7M (L = 9, S = 3), seeded on level 0] 1.2e-09/4 in 198 s | ensemble -50.45199893 Eh = -70.147 mEh vs ROHF | 19 roots, spread 1.15e-06 mEh
+      the tracking ended on the term's level no. 0 of the converged window; its gaps: below none (the lowest), above 20.971 mEh; window closure 2.3e-06; core leak 6.5e-16; orbitals 4.1e-12; eigenpairs 6.2e-15
+      the ensemble's electrons: s 1.00 p 0.00 d 2.00 f 3.00
+      [_readout] 35 s
+  the converged window's own frozen spectrum (120 roots, 67 s):
+    level    0, roots    0..  18 (19):   -70.147 mEh  spread 0.0000 | <L2>  90.0000.. 90.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    1, roots   19..  35 (17):   -49.176 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 <S2> 6.0..6.0 | s 1.76 p 0.00 d 1.24 f 3.00
+    level    2, roots   36..  50 (15):   -37.085 mEh  spread 0.0000 | <L2>  56.0000.. 56.0000 <S2> 6.0..6.0 | s 1.85 p 0.00 d 1.15 f 3.00
+    level    3, roots   51..  63 (13):   -26.887 mEh  spread 0.0000 | <L2>  42.0000.. 42.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    4, roots   64..  82 (19):   -26.634 mEh  spread 0.0000 | <L2>  90.0000.. 90.0000 <S2> 6.0..6.0 | s 0.99 p 0.00 d 2.01 f 3.00
+    level    5, roots   83..  99 (17):   -14.944 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 <S2> 6.0..6.0 | s 1.14 p 0.00 d 1.86 f 3.00
+    level    6, roots  100.. 110 (11):   -14.495 mEh  spread 0.0000 | <L2>  30.0000.. 30.0000 <S2> 6.0..6.0 | s 1.87 p 0.00 d 1.14 f 2.99
+    level    7, roots  111.. 119 ( 9):   -11.439 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.63 f 2.37
+      the tracked roots' own meters in it: 19 x (90.0000, 12.0000)
+      root 0 priced (15 s): static -70.147 | E(2) -283.227 | total -353.374 mEh, the window as solved
+      [_readout] 35 s
+  the 7M window (70 roots, 64 s):
+    level    0, roots    0..  18 (19):   -70.147 mEh  spread 0.0000 | <L2>  90.0000.. 90.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    1, roots   19..  35 (17):   -49.176 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 <S2> 6.0..6.0 | s 1.76 p 0.00 d 1.24 f 3.00
+    level    2, roots   36..  50 (15):   -37.085 mEh  spread 0.0000 | <L2>  56.0000.. 56.0000 <S2> 6.0..6.0 | s 1.85 p 0.00 d 1.15 f 3.00
+    level    3, roots   51..  63 (13):   -26.887 mEh  spread 0.0000 | <L2>  42.0000.. 42.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    4, roots   64..  69 ( 6):   -26.634 mEh  spread 0.0000 | <L2>  90.0000.. 90.0000 <S2> 6.0..6.0 | s 0.99 p 0.00 d 2.01 f 3.00
+  every complete declared level of the 7M window, priced (root 0, mEh):
+    5L (L = 8, S = 2)    level 0: roots  19.. 35 | static   -49.176 | E(2)  -333.317 | total  -382.493 | s 1.76 p 0.00 d 1.24 f 3.00
+    7M (L = 9, S = 3)    level 0: roots   0.. 18 | static   -70.147 | E(2)  -283.227 | total  -353.374 | s 1.00 p 0.00 d 2.00 f 3.00
+    5K (L = 7, S = 2)    level 0: roots  36.. 50 | static   -37.085 | E(2)  -347.066 | total  -384.151 | s 1.85 p 0.00 d 1.15 f 3.00

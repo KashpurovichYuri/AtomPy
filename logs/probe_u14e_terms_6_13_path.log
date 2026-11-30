@@ -1,0 +1,280 @@
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828; 7s: k=1 of 3 bands, discarded 0.0001, capture 0.2716-0.7094
+
+===== the free route on 13 active columns, sector (5, 1): the state average of the lowest 17 roots =====
+    macro cycle   1 [   41 s]: <e_tot>   -14.914 mEh | the ensemble's electrons s 1.91 p 0.00 d 1.56 f 2.53 | 17 tracked roots: 14 x (<L2> 71.7, <S2> 6) at -16.917..-13.433; 3 x (<L2> 71.8, <S2> 6) at -14.148..-13.683
+    macro cycle   2 [   77 s]: <e_tot>   -50.616 mEh | the ensemble's electrons s 1.88 p 0.00 d 1.12 f 3.00 | 17 tracked roots: 17 x (<L2> 71.9, <S2> 6) at -51.034..-50.201
+    macro cycle   3 [  112 s]: <e_tot>   -53.168 mEh | the ensemble's electrons s 1.86 p 0.00 d 1.14 f 3.00 | 17 tracked roots: 17 x (<L2> 72, <S2> 6) at -53.367..-52.958
+    macro cycle   4 [  149 s]: <e_tot>   -55.172 mEh | the ensemble's electrons s 1.61 p 0.00 d 1.39 f 3.00 | 17 tracked roots: 4 x (<L2> 90, <S2> 12) at -59.425..-59.401; 1 x (<L2> 81.2, <S2> 9.1) at -56.299..-56.299; 1 x (<L2> 74.4, <S2> 6.8) at -54.261..-54.261; 9 x (<L2> 72, <S2> 6) at -53.665..-53.554; 2 x (<L2> 72.1, <S2> 6) at -53.648..-53.628
+    macro cycle   5 [  187 s]: <e_tot>   -68.540 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 17 tracked roots: 17 x (<L2> 90, <S2> 12) at -68.995..-67.916
+    macro cycle   6 [  222 s]: <e_tot>   -70.724 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 17 tracked roots: 17 x (<L2> 90, <S2> 12) at -70.804..-70.612
+    macro cycle   7 [  256 s]: <e_tot>   -70.860 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 17 tracked roots: 17 x (<L2> 90, <S2> 12) at -70.939..-70.731
+    macro cycle   8 [  291 s]: <e_tot>   -70.875 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 17 tracked roots: 17 x (<L2> 90, <S2> 12) at -70.964..-70.730
+    macro cycle   9 [  327 s]: <e_tot>   -70.883 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 17 tracked roots: 17 x (<L2> 90, <S2> 12) at -70.973..-70.769
+    macro cycle  10 [  361 s]: <e_tot>   -70.889 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 17 tracked roots: 17 x (<L2> 90, <S2> 12) at -70.999..-70.726
+    macro cycle  11 [  395 s]: <e_tot>   -70.889 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 17 tracked roots: 17 x (<L2> 90, <S2> 12) at -71.003..-70.713
+    macro cycle  12 [  430 s]: <e_tot>   -70.889 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 17 tracked roots: 17 x (<L2> 90, <S2> 12) at -71.003..-70.712
+    macro cycle  13 [  462 s]: <e_tot>   -70.889 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 17 tracked roots: 17 x (<L2> 90, <S2> 12) at -71.003..-70.712
+  converged: True; 13 macro cycles (462 s)
+      [_readout] 1 s
+  the converged window's columns by dominant l (the weight): f(1.00) f(1.00) f(1.00) f(1.00) f(1.00) f(1.00) f(1.00) d(1.00) d(1.00) d(1.00) d(1.00) d(1.00) s(1.00)
+  the last cycle's roots against the readout's (the same span): max |dE| 6.80e-06 mEh
+  the readout's roots in that window (17):
+    level    0, roots    0..  14 (15):   -70.913 mEh  spread 0.2110 | <L2>  89.9987.. 89.9997 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    1, roots   15..  16 ( 2):   -70.712 mEh  spread 0.0001 | <L2>  89.9999.. 89.9999 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+      [_readout] 39 s
+  the converged window's own frozen spectrum (120 roots, 85 s):
+    level    0, roots    0..  14 (15):   -70.913 mEh  spread 0.2077 | <L2>  89.9987.. 89.9996 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    1, roots   15..  16 ( 2):   -70.713 mEh  spread 0.0000 | <L2>  89.9999.. 89.9999 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    2, roots   17..  18 ( 2):   -70.557 mEh  spread 0.0000 | <L2>  90.0000.. 90.0000 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    3, roots   19..  21 ( 3):   -49.004 mEh  spread 0.0546 | <L2>  71.9984.. 71.9986 <S2> 6.0..6.0 | s 1.76 p 0.00 d 1.24 f 3.00
+    level    4, roots   22..  23 ( 2):   -48.914 mEh  spread 0.0072 | <L2>  71.9989.. 71.9989 <S2> 6.0..6.0 | s 1.76 p 0.00 d 1.24 f 3.00
+    level    5, roots   24..  25 ( 2):   -48.818 mEh  spread 0.0009 | <L2>  71.9989.. 71.9989 <S2> 6.0..6.0 | s 1.76 p 0.00 d 1.24 f 3.00
+    level    6, roots   26..  27 ( 2):   -48.728 mEh  spread 0.0001 | <L2>  71.9975.. 71.9975 <S2> 6.0..6.0 | s 1.76 p 0.00 d 1.24 f 3.00
+    level    7, roots   28..  31 ( 4):   -48.650 mEh  spread 0.0360 | <L2>  71.9953.. 71.9961 <S2> 6.0..6.0 | s 1.76 p 0.00 d 1.24 f 3.00
+    level    8, roots   32..  33 ( 2):   -48.557 mEh  spread 0.0000 | <L2>  71.9999.. 71.9999 <S2> 6.0..6.0 | s 1.76 p 0.00 d 1.24 f 3.00
+    level    9, roots   34..  35 ( 2):   -48.305 mEh  spread 0.0000 | <L2>  72.0003.. 72.0003 <S2> 6.0..6.0 | s 1.75 p 0.00 d 1.25 f 3.00
+    level   10, roots   36..  50 (15):   -36.583 mEh  spread 0.0355 | <L2>  56.0021.. 56.0061 <S2> 6.0..6.0 | s 1.84 p 0.00 d 1.16 f 3.00
+    level   11, roots   51..  78 (28):   -27.396 mEh  spread 0.2439 | <L2>  41.9995.. 89.9980 <S2> 6.0..12.0 | s 0.99 p 0.00 d 2.01 f 3.00
+    level   12, roots   79..  80 ( 2):   -27.165 mEh  spread 0.0000 | <L2>  89.9990.. 89.9990 <S2> 6.0..6.0 | s 0.99 p 0.00 d 2.01 f 3.00
+    level   13, roots   81..  82 ( 2):   -27.004 mEh  spread 0.0000 | <L2>  90.0000.. 90.0000 <S2> 6.0..6.0 | s 0.99 p 0.00 d 2.01 f 3.00
+    level   14, roots   83..  97 (15):   -15.412 mEh  spread 0.1546 | <L2>  71.9862.. 71.9985 <S2> 6.0..6.0 | s 1.14 p 0.00 d 1.86 f 3.00
+    level   15, roots   98..  99 ( 2):   -15.267 mEh  spread 0.0000 | <L2>  72.0003.. 72.0003 <S2> 6.0..6.0 | s 1.15 p 0.00 d 1.85 f 3.00
+    level   16, roots  100.. 108 ( 9):   -13.839 mEh  spread 0.0874 | <L2>  29.9999.. 30.0085 <S2> 6.0..6.0 | s 1.87 p 0.00 d 1.14 f 2.99
+    level   17, roots  109.. 110 ( 2):   -13.726 mEh  spread 0.0000 | <L2>  30.0141.. 30.0141 <S2> 6.0..6.0 | s 1.87 p 0.00 d 1.14 f 2.99
+    level   18, roots  111.. 117 ( 7):    -9.640 mEh  spread 0.0812 | <L2>  71.9982.. 71.9985 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.59 f 2.41
+    level   19, roots  118.. 119 ( 2):    -9.537 mEh  spread 0.0000 | <L2>  71.9984.. 71.9984 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.59 f 2.41
+
+===== the free route on 13 active columns, sector (5, 1): the single root =====
+    macro cycle   1 [   31 s]: <e_tot>   -15.307 mEh | the ensemble's electrons s 1.91 p 0.00 d 1.12 f 2.97 | 1 tracked roots: 1 x (<L2> 71.7, <S2> 6) at -15.307..-15.307
+    macro cycle   2 [   33 s]: <e_tot>   -58.768 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle   3 [   36 s]: <e_tot>   -69.919 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle   4 [   38 s]: <e_tot>   -71.617 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle   5 [   68 s]: <e_tot>   -71.947 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 90, <S2> 12) at -71.947..-71.947
+    macro cycle   6 [   70 s]: <e_tot>   -72.036 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle   7 [   72 s]: <e_tot>   -72.070 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle   8 [   75 s]: <e_tot>   -72.101 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle   9 [  105 s]: <e_tot>   -72.136 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 89.9, <S2> 12) at -72.136..-72.136
+    macro cycle  10 [  107 s]: <e_tot>   -72.166 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  11 [  109 s]: <e_tot>   -72.183 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  12 [  112 s]: <e_tot>   -72.193 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  13 [  142 s]: <e_tot>   -72.200 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 89.7, <S2> 12) at -72.200..-72.200
+    macro cycle  14 [  144 s]: <e_tot>   -72.207 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  15 [  147 s]: <e_tot>   -72.211 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  16 [  149 s]: <e_tot>   -72.215 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  17 [  179 s]: <e_tot>   -72.218 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 89.5, <S2> 12) at -72.218..-72.218
+    macro cycle  18 [  182 s]: <e_tot>   -72.221 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  19 [  184 s]: <e_tot>   -72.223 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  20 [  187 s]: <e_tot>   -72.225 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  21 [  217 s]: <e_tot>   -72.226 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 89.4, <S2> 12) at -72.226..-72.226
+    macro cycle  22 [  219 s]: <e_tot>   -72.228 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  23 [  222 s]: <e_tot>   -72.229 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  24 [  224 s]: <e_tot>   -72.231 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  25 [  255 s]: <e_tot>   -72.232 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 89.3, <S2> 12) at -72.232..-72.232
+    macro cycle  26 [  257 s]: <e_tot>   -72.233 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  27 [  259 s]: <e_tot>   -72.235 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  28 [  262 s]: <e_tot>   -72.236 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  29 [  292 s]: <e_tot>   -72.238 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 89, <S2> 12) at -72.238..-72.238
+    macro cycle  30 [  295 s]: <e_tot>   -72.240 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  31 [  297 s]: <e_tot>   -72.242 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  32 [  299 s]: <e_tot>   -72.244 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  33 [  330 s]: <e_tot>   -72.246 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 88.6, <S2> 12) at -72.246..-72.246
+    macro cycle  34 [  332 s]: <e_tot>   -72.249 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  35 [  335 s]: <e_tot>   -72.252 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  36 [  337 s]: <e_tot>   -72.256 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  37 [  367 s]: <e_tot>   -72.261 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 87.7, <S2> 12) at -72.261..-72.261
+    macro cycle  38 [  369 s]: <e_tot>   -72.265 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  39 [  372 s]: <e_tot>   -72.272 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  40 [  374 s]: <e_tot>   -72.278 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  41 [  404 s]: <e_tot>   -72.284 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 86.1, <S2> 12) at -72.284..-72.284
+    macro cycle  42 [  406 s]: <e_tot>   -72.291 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  43 [  409 s]: <e_tot>   -72.298 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  44 [  411 s]: <e_tot>   -72.304 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  45 [  441 s]: <e_tot>   -72.309 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 84, <S2> 12) at -72.309..-72.309
+    macro cycle  46 [  443 s]: <e_tot>   -72.314 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  47 [  445 s]: <e_tot>   -72.317 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  48 [  447 s]: <e_tot>   -72.320 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  49 [  478 s]: <e_tot>   -72.323 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 82.8, <S2> 12) at -72.323..-72.323
+    macro cycle  50 [  480 s]: <e_tot>   -72.326 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  51 [  482 s]: <e_tot>   -72.329 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  52 [  485 s]: <e_tot>   -72.332 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  53 [  516 s]: <e_tot>   -72.335 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 82, <S2> 12) at -72.335..-72.335
+    macro cycle  54 [  518 s]: <e_tot>   -72.338 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  55 [  520 s]: <e_tot>   -72.341 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  56 [  523 s]: <e_tot>   -72.344 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  57 [  554 s]: <e_tot>   -72.347 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.5, <S2> 12) at -72.347..-72.347
+    macro cycle  58 [  556 s]: <e_tot>   -72.350 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  59 [  559 s]: <e_tot>   -72.353 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  60 [  561 s]: <e_tot>   -72.356 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  61 [  591 s]: <e_tot>   -72.360 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.4, <S2> 12) at -72.360..-72.360
+    macro cycle  62 [  593 s]: <e_tot>   -72.363 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  63 [  596 s]: <e_tot>   -72.367 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  64 [  598 s]: <e_tot>   -72.370 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  65 [  628 s]: <e_tot>   -72.374 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.7, <S2> 12) at -72.374..-72.374
+    macro cycle  66 [  630 s]: <e_tot>   -72.377 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  67 [  632 s]: <e_tot>   -72.381 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  68 [  635 s]: <e_tot>   -72.384 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  69 [  665 s]: <e_tot>   -72.388 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 82.1, <S2> 12) at -72.388..-72.388
+    macro cycle  70 [  667 s]: <e_tot>   -72.391 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  71 [  669 s]: <e_tot>   -72.394 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  72 [  672 s]: <e_tot>   -72.397 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  73 [  702 s]: <e_tot>   -72.400 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 82.6, <S2> 12) at -72.400..-72.400
+    macro cycle  74 [  704 s]: <e_tot>   -72.404 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  75 [  706 s]: <e_tot>   -72.407 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  76 [  708 s]: <e_tot>   -72.410 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  77 [  738 s]: <e_tot>   -72.412 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 82.8, <S2> 12) at -72.412..-72.412
+    macro cycle  78 [  741 s]: <e_tot>   -72.416 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  79 [  743 s]: <e_tot>   -72.419 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  80 [  745 s]: <e_tot>   -72.422 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  81 [  777 s]: <e_tot>   -72.424 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 82.9, <S2> 12) at -72.424..-72.424
+    macro cycle  82 [  779 s]: <e_tot>   -72.428 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  83 [  781 s]: <e_tot>   -72.431 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  84 [  784 s]: <e_tot>   -72.434 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  85 [  815 s]: <e_tot>   -72.437 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 82.8, <S2> 12) at -72.437..-72.437
+    macro cycle  86 [  817 s]: <e_tot>   -72.441 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  87 [  820 s]: <e_tot>   -72.444 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  88 [  822 s]: <e_tot>   -72.447 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  89 [  853 s]: <e_tot>   -72.451 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 82.4, <S2> 12) at -72.451..-72.451
+    macro cycle  90 [  856 s]: <e_tot>   -72.454 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  91 [  858 s]: <e_tot>   -72.457 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  92 [  860 s]: <e_tot>   -72.461 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  93 [  892 s]: <e_tot>   -72.464 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 82, <S2> 12) at -72.464..-72.464
+    macro cycle  94 [  894 s]: <e_tot>   -72.467 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  95 [  896 s]: <e_tot>   -72.470 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  96 [  899 s]: <e_tot>   -72.473 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  97 [  930 s]: <e_tot>   -72.476 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.6, <S2> 12) at -72.476..-72.476
+    macro cycle  98 [  932 s]: <e_tot>   -72.479 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle  99 [  935 s]: <e_tot>   -72.481 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 100 [  937 s]: <e_tot>   -72.484 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 101 [  967 s]: <e_tot>   -72.486 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.3, <S2> 12) at -72.486..-72.486
+    macro cycle 102 [  969 s]: <e_tot>   -72.488 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 103 [  972 s]: <e_tot>   -72.491 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 104 [  974 s]: <e_tot>   -72.493 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 105 [ 1004 s]: <e_tot>   -72.495 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.495..-72.495
+    macro cycle 106 [ 1006 s]: <e_tot>   -72.497 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 107 [ 1009 s]: <e_tot>   -72.499 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 108 [ 1011 s]: <e_tot>   -72.501 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 109 [ 1041 s]: <e_tot>   -72.503 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.3, <S2> 12) at -72.503..-72.503
+    macro cycle 110 [ 1043 s]: <e_tot>   -72.505 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 111 [ 1046 s]: <e_tot>   -72.507 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 112 [ 1048 s]: <e_tot>   -72.509 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 113 [ 1078 s]: <e_tot>   -72.511 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.4, <S2> 12) at -72.511..-72.511
+    macro cycle 114 [ 1080 s]: <e_tot>   -72.513 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 115 [ 1083 s]: <e_tot>   -72.515 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 116 [ 1085 s]: <e_tot>   -72.517 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 117 [ 1115 s]: <e_tot>   -72.519 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.6, <S2> 12) at -72.519..-72.519
+    macro cycle 118 [ 1118 s]: <e_tot>   -72.521 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 119 [ 1120 s]: <e_tot>   -72.524 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 120 [ 1122 s]: <e_tot>   -72.526 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 121 [ 1152 s]: <e_tot>   -72.528 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.7, <S2> 12) at -72.528..-72.528
+    macro cycle 122 [ 1155 s]: <e_tot>   -72.530 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 123 [ 1157 s]: <e_tot>   -72.533 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 124 [ 1159 s]: <e_tot>   -72.535 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 125 [ 1189 s]: <e_tot>   -72.537 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.7, <S2> 12) at -72.537..-72.537
+    macro cycle 126 [ 1192 s]: <e_tot>   -72.540 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 127 [ 1194 s]: <e_tot>   -72.542 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 128 [ 1196 s]: <e_tot>   -72.545 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 129 [ 1226 s]: <e_tot>   -72.547 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.7, <S2> 12) at -72.547..-72.547
+    macro cycle 130 [ 1228 s]: <e_tot>   -72.549 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 131 [ 1231 s]: <e_tot>   -72.552 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 132 [ 1233 s]: <e_tot>   -72.554 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 133 [ 1263 s]: <e_tot>   -72.557 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.6, <S2> 12) at -72.557..-72.557
+    macro cycle 134 [ 1265 s]: <e_tot>   -72.559 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 135 [ 1268 s]: <e_tot>   -72.562 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 136 [ 1270 s]: <e_tot>   -72.564 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 137 [ 1300 s]: <e_tot>   -72.566 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.4, <S2> 12) at -72.566..-72.566
+    macro cycle 138 [ 1302 s]: <e_tot>   -72.568 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 139 [ 1304 s]: <e_tot>   -72.570 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 140 [ 1307 s]: <e_tot>   -72.572 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 141 [ 1337 s]: <e_tot>   -72.574 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.3, <S2> 12) at -72.574..-72.574
+    macro cycle 142 [ 1339 s]: <e_tot>   -72.576 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 143 [ 1341 s]: <e_tot>   -72.578 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 144 [ 1344 s]: <e_tot>   -72.580 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 145 [ 1375 s]: <e_tot>   -72.581 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.581..-72.581
+    macro cycle 146 [ 1377 s]: <e_tot>   -72.583 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 147 [ 1380 s]: <e_tot>   -72.584 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 148 [ 1382 s]: <e_tot>   -72.586 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 149 [ 1412 s]: <e_tot>   -72.587 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.587..-72.587
+    macro cycle 150 [ 1414 s]: <e_tot>   -72.589 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 151 [ 1417 s]: <e_tot>   -72.590 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 152 [ 1419 s]: <e_tot>   -72.592 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 153 [ 1449 s]: <e_tot>   -72.593 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.593..-72.593
+    macro cycle 154 [ 1452 s]: <e_tot>   -72.595 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 155 [ 1454 s]: <e_tot>   -72.596 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 156 [ 1456 s]: <e_tot>   -72.597 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 157 [ 1487 s]: <e_tot>   -72.599 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.599..-72.599
+    macro cycle 158 [ 1489 s]: <e_tot>   -72.600 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 159 [ 1491 s]: <e_tot>   -72.602 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 160 [ 1493 s]: <e_tot>   -72.603 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 161 [ 1524 s]: <e_tot>   -72.605 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.605..-72.605
+    macro cycle 162 [ 1526 s]: <e_tot>   -72.606 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 163 [ 1528 s]: <e_tot>   -72.607 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 164 [ 1531 s]: <e_tot>   -72.609 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 165 [ 1562 s]: <e_tot>   -72.610 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.610..-72.610
+    macro cycle 166 [ 1564 s]: <e_tot>   -72.611 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 167 [ 1566 s]: <e_tot>   -72.612 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 168 [ 1569 s]: <e_tot>   -72.614 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 169 [ 1599 s]: <e_tot>   -72.615 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.615..-72.615
+    macro cycle 170 [ 1601 s]: <e_tot>   -72.616 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 171 [ 1604 s]: <e_tot>   -72.617 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 172 [ 1606 s]: <e_tot>   -72.619 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 173 [ 1636 s]: <e_tot>   -72.620 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.620..-72.620
+    macro cycle 174 [ 1638 s]: <e_tot>   -72.621 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 175 [ 1641 s]: <e_tot>   -72.622 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 176 [ 1643 s]: <e_tot>   -72.623 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 177 [ 1673 s]: <e_tot>   -72.624 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.624..-72.624
+    macro cycle 178 [ 1676 s]: <e_tot>   -72.626 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 179 [ 1678 s]: <e_tot>   -72.627 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 180 [ 1680 s]: <e_tot>   -72.628 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 181 [ 1710 s]: <e_tot>   -72.629 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.629..-72.629
+    macro cycle 182 [ 1713 s]: <e_tot>   -72.630 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 183 [ 1715 s]: <e_tot>   -72.631 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 184 [ 1718 s]: <e_tot>   -72.632 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 185 [ 1748 s]: <e_tot>   -72.633 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.633..-72.633
+    macro cycle 186 [ 1750 s]: <e_tot>   -72.633 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 187 [ 1752 s]: <e_tot>   -72.634 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 188 [ 1755 s]: <e_tot>   -72.635 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 189 [ 1785 s]: <e_tot>   -72.636 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.636..-72.636
+    macro cycle 190 [ 1787 s]: <e_tot>   -72.636 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 191 [ 1790 s]: <e_tot>   -72.637 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 192 [ 1792 s]: <e_tot>   -72.638 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 193 [ 1824 s]: <e_tot>   -72.639 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.639..-72.639
+    macro cycle 194 [ 1826 s]: <e_tot>   -72.639 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 195 [ 1829 s]: <e_tot>   -72.640 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 196 [ 1831 s]: <e_tot>   -72.641 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 197 [ 1862 s]: <e_tot>   -72.641 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | 1 tracked roots: 1 x (<L2> 81.2, <S2> 12) at -72.641..-72.641
+    macro cycle 198 [ 1865 s]: <e_tot>   -72.642 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 199 [ 1867 s]: <e_tot>   -72.643 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+    macro cycle 200 [ 1870 s]: <e_tot>   -72.644 mEh | the ensemble's electrons s 1.00 p 0.00 d 2.00 f 3.00 | not metered this cycle
+  converged: False; 200 macro cycles (1870 s)
+      [_readout] 1 s
+  the converged window's columns by dominant l (the weight): f(1.00) f(0.81) f(0.97) f(0.92) f(0.99) f(0.92) f(0.90) d(0.86) d(0.67) d(1.00) d(0.91) d(0.93) s(1.00)
+  the readout's roots in that window (1):
+    level    0, roots    0..   0 ( 1):   -72.643 mEh  spread 0.0000 | <L2>  81.2423.. 81.2423 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+      [_readout] 40 s
+  the converged window's own frozen spectrum (120 roots, 85 s):
+    level    0, roots    0..   1 ( 2):   -72.644 mEh  spread 0.0000 | <L2>  81.2423.. 81.2423 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    1, roots    2..   3 ( 2):   -47.022 mEh  spread 0.0002 | <L2>  66.0892.. 66.0896 <S2> 6.0..6.0 | s 1.92 p 0.00 d 1.08 f 3.00
+    level    2, roots    4..   5 ( 2):   -37.906 mEh  spread 0.0003 | <L2>  51.5720.. 51.5722 <S2> 6.0..6.0 | s 1.87 p 0.00 d 1.13 f 3.00
+    level    3, roots    6..   7 ( 2):   -34.094 mEh  spread 0.0030 | <L2>  49.1978.. 49.1980 <S2> 6.0..6.0 | s 1.94 p 0.00 d 1.06 f 3.00
+    level    4, roots    8..   8 ( 1):   -30.742 mEh  spread 0.0000 | <L2>  49.3101.. 49.3101 <S2> 6.0..6.0 | s 1.92 p 0.00 d 1.08 f 3.00
+    level    5, roots    9..   9 ( 1):   -30.648 mEh  spread 0.0000 | <L2>  49.3204.. 49.3204 <S2> 6.0..6.0 | s 1.92 p 0.00 d 1.08 f 3.00
+    level    6, roots   10..  11 ( 2):   -28.294 mEh  spread 0.0000 | <L2>  81.2765.. 81.2765 <S2> 6.0..6.0 | s 0.99 p 0.00 d 2.01 f 3.00
+    level    7, roots   12..  12 ( 1):   -25.787 mEh  spread 0.0000 | <L2>  51.7610.. 51.7610 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    8, roots   13..  13 ( 1):   -25.668 mEh  spread 0.0000 | <L2>  52.5745.. 52.5745 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level    9, roots   14..  14 ( 1):   -25.282 mEh  spread 0.0000 | <L2>  51.9535.. 51.9535 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level   10, roots   15..  15 ( 1):   -25.091 mEh  spread 0.0000 | <L2>  51.4051.. 51.4051 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level   11, roots   16..  17 ( 2):   -24.962 mEh  spread 0.0144 | <L2>  53.7632.. 54.0178 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level   12, roots   18..  18 ( 1):   -20.435 mEh  spread 0.0000 | <L2>  40.3272.. 40.3272 <S2> 6.0..6.0 | s 1.90 p 0.00 d 1.10 f 3.00
+    level   13, roots   19..  19 ( 1):   -20.312 mEh  spread 0.0000 | <L2>  40.3263.. 40.3263 <S2> 6.0..6.0 | s 1.90 p 0.00 d 1.11 f 3.00
+    level   14, roots   20..  20 ( 1):   -19.761 mEh  spread 0.0000 | <L2>  40.5416.. 40.5416 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level   15, roots   21..  21 ( 1):   -18.849 mEh  spread 0.0000 | <L2>  40.5484.. 40.5484 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level   16, roots   22..  23 ( 2):   -17.691 mEh  spread 0.0011 | <L2>  57.6049.. 57.6260 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level   17, roots   24..  25 ( 2):   -14.488 mEh  spread 0.0015 | <L2>  50.3882.. 50.3956 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level   18, roots   26..  27 ( 2):   -10.694 mEh  spread 0.0047 | <L2>  47.9948.. 48.0319 <S2> 6.0..6.0 | s 1.89 p 0.00 d 1.11 f 3.00
+    level   19, roots   28..  28 ( 1):   -10.263 mEh  spread 0.0000 | <L2>  26.6176.. 26.6176 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level   20, roots   29..  30 ( 2):    -9.211 mEh  spread 0.0035 | <L2>  45.1754.. 45.1793 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level   21, roots   31..  31 ( 1):    -8.560 mEh  spread 0.0000 | <L2>  27.3399.. 27.3399 <S2> 12.0..12.0 | s 1.00 p 0.00 d 2.00 f 3.00
+    level   22, roots   32..  32 ( 1):    -7.774 mEh  spread 0.0000 | <L2>  31.2693.. 31.2693 <S2> 6.0..6.0 | s 1.91 p 0.00 d 1.09 f 2.99
+    level   23, roots   33..  33 ( 1):    -7.215 mEh  spread 0.0000 | <L2>  31.3506.. 31.3506 <S2> 6.0..6.0 | s 1.91 p 0.00 d 1.10 f 3.00
+    level   24, roots   34..  34 ( 1):    -6.892 mEh  spread 0.0000 | <L2>  31.4867.. 31.4867 <S2> 6.0..6.0 | s 1.90 p 0.00 d 1.10 f 3.00

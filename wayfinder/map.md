@@ -368,6 +368,54 @@ configuration-inert).
      of the frozen core's correlation; an E(2) column that is 97.5%
      core-hole classes says little about the valence shell's dynamical
      correlation.
+  F13 (MEASURED 2026-11-30; logs/probe_u14e_terms_6_13_{terms,path,
+      ground}.log) THE TERM-RESOLVED (6,13), radial@pur, mEh vs ROHF.
+      OWN OPTIMA: 7M° (5f^3 6d^2 7s) -70.147 -- one basin (the
+      (6,13)m start and a deep @r1 seed agree to 1e-08 Eh; 19 roots,
+      closure <= 1e-05); 5L° of 5f^2 6d^2 7s^2 -11.944 and 7L° of
+      5f^2 6d^3 7s -19.285 (each a metastable level, held).  THE
+      GROUND TERM'S PARENT (5L° of 5f^3 6d 7s^2): no own optimum by
+      the tracking route -- five six-electron seeds slid into 7M°
+      (the last from the one window where the parent is the ground)
+      and the base window's 5f^2 6d^2 seed into its ground 5L°;
+      frozen -51.32 in (6,13)m, where 7M° is the frozen ground
+      (-59.96).  So statically 7M° is the ground term at this level.
+      E(2) INSIDE ONE WINDOW: in the 5f^2 6d^2 7s^2 5L's -- parent
+      -359.80, 7M° -325.47, 5K° -370.35 (totals -396.45, -357.96,
+      -396.49); in 7M°'s own -- parent -333.32, 7M° -283.23, 5K°
+      -347.07 (totals -382.49, -353.37, -384.15).  NEVPT2 puts the
+      parent 38.5 and 29.1 below 7M° in those two windows, 5K° within
+      2 of the parent; the same term's E(2) moves 23-42 between
+      windows (totals 5-14).  EXPERIMENT (NIST Handbook U I; (2J+1)-weighted centroids,
+      the spin-free energies): 5L° ground, 5K° 1.1 below it, 7M°
+      +26.7 mEh by the Lande rule (J = 6, 7 only are listed) -- the
+      sign and scale of the NEVPT2 reading; statically 5K° sits
+      9.8 above 5L° (base window), 10.5-12.1 in the six-electron
+      windows.
+      THE FREE ROUTE: the 17-root SA passes through the parent (macro
+      cycles 2-3) and flips at cycle 4 to 17 of 7M°'s 19 components
+      (-70.889; composition kept; 0.7 below the complete term) -- the
+      table's sa-casscf (6,13) rows; the single root is draw-dependent
+      (the table's draw: 5L-like, -80.49; this one: 7M-like, -72.64 at
+      the 200-cycle cap) -- no term energy.
+      INSTRUMENT: (i) excited-level tracking holds by the warm start
+      alone -- a lower level within reach takes the roots; (ii) an
+      incomplete-term ensemble breaks closure (1e-3..1e-2) for 0.0006
+      mEh of static energy; (iii) the as-built (6,13) window is no
+      start (its levels sit ~1 eV up); (iv) the kernel returns the
+      CANONICAL orbitals: a constrained solution's core block comes
+      back in another gauge (span kept), so ActiveSpace.on() + lm_basis
+      refuses it -- restart through the active block on a built core
+      (converged_base's idiom; base row reproduced to 4e-07 mEh); (v)
+      the optimizer takes 15-39 s per term, the seed/trap/spectrum/
+      pricing ~4 min.  RADIALS: every held optimum keeps the base
+      block's f/d (cos >= 0.997); the @r1 5f radial stands 0.955-0.976
+      from them all (F10 quantified).
+      NEXT (the user's call): (a) the parent's own optimum -- a
+      spin-penalized route (PySCF's fix_spin; in sector (5,1) only
+      S = 2, 3 exist), a library route + carbon pins; (b) a (6,N)
+      family beside [5f, 6d, 7s]: does a second s/p/d radial carry the
+      7s^2 pair's correlation statically?
   THE HF-VIRTUAL CHANNEL SCREEN -- MEASURED 2026-11-27
   (`u14e_vv_screen.py` + logs/u14e_vv_screen.log,
   logs/u14e_vv_screen_spectrum.log; the inventory `vv.channels`):
@@ -433,10 +481,8 @@ configuration-inert).
   4.7 mEh where it converts a channel (size 21: -52.55 vs -47.83).
   (c) STILL OPEN (the user's call): the frozen 7s^2 pair and the
   core-hole-dominated E(2) (a (6,N) family or an unfrozen-core
-  treatment); F12's unlogged l-resolution; the term-resolved (6,13)
-  (5L°, the ground term, vs the L = 9 septet 7M° of 5f^3 6d^2 7s --
-  the term the 17-root rows track; the handoff's "7L" was a wrong
-  letter: L = 8 is 7L°, <L2> 72; the rows read 90) -- approved, next.
+  treatment); F12's unlogged l-resolution; the term-resolved (6,13) --
+   MEASURED 2026-11-30 (F13).
 - **The u14e V&V wave continued — the (6,13) fix + the unification
   ladder — COMPLETE (2026-11-23)** (the lx4 plan: the optimizer
   budgets, the (6,13) @r1 fix, the pin-on-pur unification, the

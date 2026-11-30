@@ -146,6 +146,13 @@ the pipeline **certifies** the atomic ground term, not just labels it.
 - ⟨L̂²⟩ and ⟨Ŝ²⟩ cannot tell two configurations of one term apart: a
   frozen window's ground can be a different configuration than the
   atom's ground state. Gate the electrons per shell block.
+- **A state average tracks the window's lowest roots.** Seeded on an
+  excited term it holds that level only while no lower level of a
+  neighbouring configuration lies within reach of the orbital step;
+  then the lower term takes the roots (the run must report where the
+  tracking ended and the electrons it ended with). An ensemble of an
+  incomplete term is not rotation-invariant: its window loses closure
+  and splits the term.
 - A near-empty active orbital moves E(2), not the state: promoting a
   virtual into the window shifts its share of the core's correlation
   between Koopmans classes (Analysis). Rank windows by the
@@ -218,9 +225,15 @@ What several rows measure, read from the sweep and the probes
   minimal family they are capped at 50 macro cycles (`*`) and sit
   below both state averages in static energy — the broken root buys
   energy. They are the escape disclosure, not an optimization result.
-- **The `(6,13)` rows average an L = 9 partition** (⟨L̂²⟩ 90, S = 3),
-  not the ⁵L ground term: 17 roots were declared, and an L = 9 term
-  has 19 components. The term-resolved ordering is not yet measured.
+- **The `(6,13)` rows track ⁷M° (5f³6d²7s), not the ⁵L° ground term.**
+  The free 17-root state average passes through the ground term's
+  manifold and flips to ⁷M° in its fourth macro cycle; it settles on
+  17 of that term's 19 components in an anisotropic window, 0.7 mEh
+  below the complete term's constrained optimum (−70.15 mEh), and the
+  single-root row is a draw-dependent broken root. The term-resolved
+  record (each term's own optimum, E(2) inside one window, what the
+  tracking holds) is `wayfinder/map.md` F13; logs
+  `logs/probe_u14e_terms_6_13_{terms,path,ground}.log`.
 
 ## Analysis (PT2)
 
@@ -299,6 +312,14 @@ both +19.6 — against static gains of 0.6, 1.9, 5.9 and 11.1 mEh. The
 static column is the family's ranking; the total column is the
 partition's.
 
+**E(2) follows the orbitals, not only the state.** The same term
+priced in two closed windows of one composition moved by 40 mEh while
+its static energy moved the other way, and the corrected totals still
+differed by 5–14 mEh between the windows (map F13). Compare E(2)
+between terms inside one window; read corrected-total differences of
+that size as orbital noise, and a sign that every window agrees on as
+the result.
+
 ## Files and regeneration
 
 | Module | Owns |
@@ -345,8 +366,11 @@ family re-deriving every number standalone. For its frozen-core (4,N)
 family the minimal window of every size 12–26 is located and in the
 V&V table: only a channel's l matters (7p = 8p, 7d = 8d, 5f = 6f in
 the state-averaged energy to 1e-8 Eh) and an s virtual never moves
-the energy. Open physics: a NIST
-comparison round; inner core-pair valence. Forward: spin–orbit
+the energy. Its (6,13) term balance (map F13): the static picture ranks
+the s→d-promoted septet below the ground term's parent and NEVPT2
+reverses it — the 7s² pair's correlation, which one s orbital in the
+window cannot hold. Open physics: that pair (a (6,N) window family);
+a NIST comparison round; inner core-pair valence. Forward: spin–orbit
 (extends in place — Ĵ², Ĵz as determinant-basis matrices), transition
 moments, g-factors, scalar relativity. Further atoms = element files +
 data rows.
