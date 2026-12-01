@@ -51,6 +51,9 @@ python scripts/u14e/u14e_vv_ladder.py [--cases TAG ...] \
     [--routes casci,casscf,sa,pinned,radial] [--ground-only] [--base TAG] [--jobs J --threads T]
                                                   # the U14e V&V table's one writer (scripts/u14e/VV.md):
                                                   # with --jobs the workers compute, this process alone writes
+python scripts/probes/probe_u14e_terms_6_13.py --sections spectrum|held|tied
+                                                  # the term-resolved (6,13): the cold spectra, the spin-held parent, its m-tied twin
+python scripts/u14e/u14e_correlation.py --tie    # the term-resolved correlation read -> elements/U14e/TERM_CORRELATION.{md,csv}
 ```
 
 - **The per-commit gate** (user-directed): the fast tier plus the diff's
@@ -229,7 +232,7 @@ cold-start warning surface.
 
 ## Tests
 
-`pytest` runs 472 tests. The fast tier: `pytest -m fast` = 378
+`pytest` runs 494 tests. The fast tier: `pytest -m fast` = 400
 tests in seconds (machine-light selection). The heavy tail is
 HOURS-class — the per-commit gate is the fast tier plus the diff's
 targeted files (see Running things); the full-suite run is RETIRED. A
@@ -416,7 +419,12 @@ free trio beside it), the E(2) analysis is in the README, and the
 records the map carries are F9–F12 (map Issues).  Next: the wave
 review + the Stage-3 adoption
 decision (map Disposition candidates) is the user's call; beyond it
-the candidates: spin–orbit, transition moments, g-factors.
+the candidates: spin–orbit, transition moments, g-factors.  State,
+the review wave (2026-12-01): the external review's diagnostic
+defects are fixed (map F14); the ground term's parent is held by its
+spin at CAS(6,13) (F15: the parity, purity and anisotropy meters,
+the m-tied radials) and the term-resolved correlation read runs
+under one NEVPT2 policy at a time (`elements/U14e/TERM_CORRELATION.md`).
 
 Review protocol after each ticket wave, then a design survey:
 

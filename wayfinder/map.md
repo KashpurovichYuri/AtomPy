@@ -19,19 +19,11 @@ delivery chain.
 - [46 — the TABLE.md physics pass](tickets/46-table-physics-pass.md):
   DESIGN-FIRST, user-gated — the render-level significance policy
   (the stores keep everything; the table keeps the physics).
-- [47 — the ground term's parent held](tickets/47-term-held-route.md):
-  the spin-held constrained route + carbon pins + the probe's `held`
-  section; APPROVED in content 2026-11-30; its go came with the
-  review wave's order (2026-11-30) and it is EXECUTED as the core of
-  ticket 49.
-- [49 — the review wave: a pure ⁵L° at CAS(6,13), then the matched
-  correlation read](tickets/49-review-wave-pure-5L.md): the parity
-  and purity meters, the spin-held route keyed by parity, the
-  independent cold spectra, the held parent from three starts;
-  IN PROGRESS 2026-12-01 (stages 1-2 of the order done: F14).
-
-Resolved (git history the archive): 48 the table's `**` marks, DONE
-2026-12-01 (5495706: vv.json differs by the two note fields only);
+Resolved (git history the archive): 47 the spin-held route and 49
+the review wave (the pure ⁵L° at CAS(6,13), the meters, the m-tied
+radials, the term-resolved correlation read), DONE 2026-12-01 (map
+F14-F16); 48 the table's `**` marks, DONE 2026-12-01 (5495706: vv.json
+differs by the two note fields only);
 45 the PT2 wave, COMPLETE
 2026-11-20 (2026-11-19..20): the lane seam (`cells.readout_lane` --
 the store's readout twin, kernel-ready per-block `mc` out;
@@ -433,18 +425,17 @@ configuration-inert).
       parity (or the electrons per l) tells them apart.  RADIALS: every held optimum keeps the base
       block's f/d (cos >= 0.997); the @r1 5f radial stands 0.955-0.976
       from them all (F10 quantified).
-      NEXT: (a) the parent's own optimum -- tickets/47's route
-      (PySCF's fix_spin; in sector (5,1) only S = 2, 3 exist),
-      executed as tickets/49's core (IN PROGRESS 2026-12-01); the
-      table's ** marks (tickets/48) DONE 2026-12-01; then 5K° held
-      by an L^2 penalty (the calibration
+      NEXT: (a) DONE 2026-12-01 -- the parent's own optimum (the
+      spin-held route, tickets 47 + 49: F15, F16) and the table's **
+      marks (ticket 48); then 5K° held by an L^2 penalty (the calibration
       against its complete centroid); (b) a (6,N) family beside
       [5f, 6d, 7s] (does a second s/p/d radial carry the 7s^2 pair's
       correlation statically?): PLAN ONLY, the user's decision.
   F14 (VERIFIED 2026-12-01; the external review -- the reviewed copy
        `AtomPy_reviewed.zip`, its documents under scripts/u14e/
        (REVIEW_AND_PLAN, CORRELATION_ANALYSIS, AGENT_TASK) with a
-       status banner each; the wave's plan: tickets/49; records
+       status banner each; the wave's tickets 47 + 49 (done,
+       retired; F15, F16); records
        logs/probe_u14e_manifest.log, logs/u14e_review_s_pair_reread.log,
        logs/u14e_vv_screen_as_solved.log).  THE ENVIRONMENT: python
        3.12.13, pyscf 2.13.1, numpy 2.5.1, scipy 1.18.0, BLAS 3.9.0;
@@ -481,6 +472,79 @@ configuration-inert).
        (+140.5 mEh; the parent 45 mEh above it there) -- (L², S²)
        alone do not name a configuration: parity or the electrons
        per l must travel with the term label.
+  F15 (MEASURED 2026-12-01; logs/probe_u14e_terms_6_13_{spectrum,held,
+       tied}.log; tickets 47 + 49) THE GROUND TERM'S PARENT HELD BY
+       ITS SPIN (`radial_sa(spin=2)`, keyed (72, 6, -1)) AT CAS(6,13),
+       mEh vs ROHF: -52.936 at its own optimum -- ONE BASIN from four
+       runs ((6,13)m, 7M°'s own window, the even 5L's; one repeat):
+       the ensembles agree to 1.4e-08 Eh, the repeat to every printed
+       digit.  EVERY RUN: 17 roots at (72, 6), parity -1 to 7e-13,
+       var(L²) <= 2e-05 and var(S²) <= 7e-11 (the PURITY meters: an
+       expectation can be hit by a mixture, a variance cannot), the
+       other-spin roots under the level = 7M°'s 19, 13.58 mEh below.
+       THE STRUCTURE ANSWER: the parent is 5f³6d7s² with weight 0.846
+       (the leading configuration; electrons s 1.82 / d 1.18 / f
+       3.00) -- 15% of the term is 7s -> 6d promoted -- and that
+       promotion is worth 11.04 mEh of E_CAS inside the SAME term
+       (-41.894 at (4,12)m, where the weight is 1.000 by
+       construction); the slide into 7M° (s¹d²f³, S = 3) is a
+       DIFFERENT state, 17.21 mEh lower statically at its own optimum.
+       E(2) (root 0, as solved, own windows): parent -334.5, 7M°
+       -283.2 -- the parent 34.0 mEh below; inside the parent's own
+       window -334.49 / -288.90 / -345.78 for 5L° / 7M° / 5K°.
+       SPHERICAL SYMMETRY OF THE OPTIMUM (the review's P1,
+       quantified): the per-(l, m) radial mask converges with a
+       closure defect of 1e-05..4e-04 and the term split by
+       1e-03..3e-03 mEh; the m-TIED parameterization (`radial_sa
+       (tie=True)`, one rotation per l) lands the same energy to
+       2e-08 Eh with closure 3.8e-13, the components spread 6.7e-07
+       mEh, anisotropy 2.2e-16 -- the defect buys no energy.  E(2)
+       NOISE: root 0 moves 0.1 mEh between two near-identical windows
+       (-334.39 tied against -334.42..-334.50 per (l, m)) -- the
+       instrument's floor at this state; the readout's eigenvector
+       residual 5.8e-06 (the certificate's new `eigvec` reading).
+       THE INDEPENDENT COLD SPECTRA reproduce the committed `terms`
+       log level for level, now with parity, variances and the
+       leading configuration; the base window's START block carries
+       var(L²) up to 6e-04 (a free optimizer's residual) against
+       1e-12 on constructed windows.  INSTRUMENT: (i) a term keyed by
+       (L², S²) alone conflates 5L° with the even 5L -- the parity
+       key; (ii) `lm_basis` refuses a converged window's canonical
+       CORE (m-mixed gauge) -- restart through the active block (F13
+       iv); the anisotropy meter reads the active block directly.
+  F16 (MEASURED 2026-12-01; logs/u14e_correlation.log;
+       elements/U14e/TERM_CORRELATION.{md,csv,svg} +
+       term_correlation.json; `u14e_correlation.py --tie`) THE
+       TERM-RESOLVED CORRELATION READ on m-tied windows (closure
+       4e-13), SC-NEVPT2, mEh vs ROHF -- E_CAS / E2 (the term mean
+       over the components, spread <= 0.14) / total, root 0's classes:
+       5L° at (4,12)m -41.894 / -342.740 / -384.646; 5L° at (6,13),
+       held: -52.936 / -334.398 / -387.345; 7M° at (6,13) -70.147 /
+       -283.257 / -353.402; the even 5L at (6,13)@r1 -11.944 /
+       -327.671 / -339.617.  THE POLICIES AGREE EXACTLY (resorted 0
+       on every record: no empty active orbital, so PySCF's prelude
+       and the window as solved are ONE partition here); every class
+       sum reproduces the kernel to 4e-08 mEh.  THE SAME TERM ALONG
+       THE PAIR'S RELEASE: dE_CAS -11.042, dE2 +8.342, d_total -2.700
+       mEh.  TERM GAPS AT OWN OPTIMA: 5L° minus 7M° = +17.211 static,
+       -51.141 in E2, -33.930 total (experiment: 7M° 26.7 above 5L°,
+       the Landé extrapolation); the even 5L +40.992 / +6.728 /
+       +47.719 above the parent.  FROZEN IN ONE WINDOW: the parent's
+       own reads 5L° -334.39, 7M° -288.90, 5K° -345.77 (7M°'s window
+       -333.32 / -283.24 / -347.05; the even 5L's -359.80 / -325.49 /
+       -370.34).  THE PERTURBER GROUPS of root 0, with an inactive
+       hole / without: (4,12)m -334.33 / -8.43 (97.5%); (6,13)
+       -296.54 / -37.87 (88.7%); 7M° -265.57 / -17.69 -- the pair's
+       release moves ~29 mEh out of the inactive-hole classes (Sijrs
+       -75.9 -> -53.1, Sijr -84.2 -> -58.3) into Sr (-2.2 -> -15.9)
+       and Srs (-6.2 -> -21.9), and 11.0 mEh of it into E_CAS; what
+       remains is the 6s²6p⁶ core's -- a partition of the perturber
+       space, never a static/dynamic split.  E(2)'s floor is 0.1 mEh
+       between near-identical windows (F15); every delta above stands
+       over it except the parent-5K° one.  INSTRUMENT:
+       `comparison_compatible` refuses a delta across reference,
+       basis, ECP, route, policy or tie; `--render` redraws the
+       tables and the figure from the store, no calculation.
   THE HF-VIRTUAL CHANNEL SCREEN -- MEASURED 2026-11-27
   (`u14e_vv_screen.py` + logs/u14e_vv_screen.log,
   logs/u14e_vv_screen_spectrum.log; the inventory `vv.channels`):

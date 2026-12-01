@@ -1,4 +1,4 @@
-> **Status in this repository (2026-12-01).** The external review's implementation brief, received verbatim; its phases are executed in the user's order of 2026-11-30 through the wave's tickets (map > Tickets), stage 2 being done (map F14). What it could not run in the reviewer's environment was run here.
+> **Status in this repository (2026-12-01).** The external review's implementation brief, received verbatim; its phases are executed in the user's order of 2026-11-30 through the wave's tickets 47 + 49 (done and retired 2026-12-01: map F14-F16). What it could not run in the reviewer's environment was run here.
 
 # AtomPy coding-agent brief: U14e review and follow-up implementation
 

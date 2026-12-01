@@ -1,0 +1,74 @@
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828
+===== 5Lo@4-12m: 5L of 5f^3 6d 7s^2 (odd; the ground term) | 17 components | 4.4e-11/2 in 40 s | E_CAS (term mean) -41.894 mEh, spread 2.30e-07 | closure 3.8e-13, anisotropy 4.396948295330109e-16, purity (5.925981895416044e-06, 3.552713678800501e-14), parity (-0.999999999994885, -0.9999999999681197), eigvec residual 2.5e-06, foreign below (0, nan)
+===== 5Lo@6-13: 5L of 5f^3 6d 7s^2 (odd; the ground term) | 17 components | 1.5e-09/5 in 408 s | E_CAS (term mean) -52.936 mEh, spread 6.71e-07 | closure 3.8e-13, anisotropy 2.9961828287501786e-16, purity (1.5418845578096807e-06, 6.400568963726982e-11), parity (-0.9999999999999938, -0.9999999999994796), eigvec residual 5.8e-06, foreign below (19, 13.588250489831921)
+===== 7Mo@6-13: 7M of 5f^3 6d^2 7s (odd) | 19 components | 5.9e-08/3 in 159 s | E_CAS (term mean) -70.147 mEh, spread 6.96e-08 | closure 3.7e-13, anisotropy 2.508497513396589e-16, purity None, parity (-0.9999999999976937, -0.9999999999892072), eigvec residual 3.7e-06, foreign below None
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828; 7s: k=1 of 3 bands, discarded 0.0001, capture 0.2716-0.7094
+===== 5Le@6-13: 5L of 5f^2 6d^2 7s^2 (even) | 17 components | 8.0e-09/4 in 311 s | E_CAS (term mean) -11.944 mEh, spread 3.40e-06 | closure 3.7e-13, anisotropy 2.447213188696632e-16, purity None, parity (0.9999999999999994, 1.0000000000000013), eigvec residual 1.9e-05, foreign below None
+
+===== every complete declared level of each optimized window, priced where it lies =====
+  frozen in 5Lo@4-12m: 5Lo level 0, roots 0..16 at -41.894 mEh
+  frozen in 5Lo@4-12m: 5Le level 0, roots 48..64 at +8.195 mEh
+  frozen in 5Lo@4-12m: 5Ko level 0, roots 17..31 at -32.094 mEh
+  frozen in 5Lo@6-13: 5Lo level 0, roots 19..35 at -52.936 mEh
+  frozen in 5Lo@6-13: 5Lo level 1, roots 111..127 at -11.760 mEh
+  frozen in 5Lo@6-13: 7Mo level 0, roots 0..18 at -66.524 mEh
+  frozen in 5Lo@6-13: 5Ko level 0, roots 36..50 at -41.999 mEh
+  frozen in 7Mo@6-13: 5Lo level 0, roots 19..35 at -49.176 mEh
+  frozen in 7Mo@6-13: 5Lo level 1, roots 83..99 at -14.944 mEh
+  frozen in 7Mo@6-13: 7Mo level 0, roots 0..18 at -70.147 mEh
+  frozen in 7Mo@6-13: 5Ko level 0, roots 36..50 at -37.084 mEh
+  frozen in 5Le@6-13: 5Lo level 0, roots 0..16 at -36.647 mEh
+  frozen in 5Le@6-13: 5Le level 0, roots 51..67 at -11.944 mEh
+  frozen in 5Le@6-13: 7Mo level 0, roots 17..35 at -32.477 mEh
+  frozen in 5Le@6-13: 5Ko level 0, roots 36..50 at -26.137 mEh
+
+===== the records =====
+  [5Lo@4-12m | default] E_CAS   -41.894 | E2 root 0  -342.752 | term mean  -342.740 (spread 0.051) | total  -384.646 mEh | resorted 0 | class sum - kernel -8.8e-12 mEh | inactive hole -334.325 / none -8.427 (148 s)
+  [5Lo@6-13 | default] E_CAS   -52.936 | E2 root 0  -334.409 | term mean  -334.398 (spread 0.039) | total  -387.345 mEh | resorted 0 | class sum - kernel -3.1e-12 mEh | inactive hole -296.540 / none -37.869 (256 s)
+  [7Mo@6-13 | default] E_CAS   -70.147 | E2 root 0  -283.256 | term mean  -283.257 (spread 0.018) | total  -353.402 mEh | resorted 0 | class sum - kernel +4.5e-13 mEh | inactive hole -265.569 / none -17.687 (280 s)
+  [5Le@6-13 | default] E_CAS   -11.944 | E2 root 0  -327.673 | term mean  -327.671 (spread 0.140) | total  -339.617 mEh | resorted 0 | class sum - kernel -1.3e-08 mEh | inactive hole -286.034 / none -41.639 (251 s)
+  [5Lo@4-12m/5Lo | default] E_CAS   -41.894 | E2 root 0  -342.748 | total  -384.643 mEh | resorted 0 | class sum - kernel -1.4e-11 mEh | inactive hole -334.322 / none -8.426 (16 s)
+  [5Lo@4-12m/5Le | default] E_CAS    +8.195 | E2 root 0  -345.258 | total  -337.063 mEh | resorted 0 | class sum - kernel -9.0e-12 mEh | inactive hole -330.304 / none -14.954 (16 s)
+  [5Lo@4-12m/5Ko | default] E_CAS   -32.094 | E2 root 0  -352.672 | total  -384.766 mEh | resorted 0 | class sum - kernel +2.3e-12 mEh | inactive hole -344.545 / none -8.127 (16 s)
+  [5Lo@6-13/5Lo | default] E_CAS   -52.936 | E2 root 0  -334.390 | total  -387.326 mEh | resorted 0 | class sum - kernel -3.3e-12 mEh | inactive hole -296.542 / none -37.848 (28 s)
+  [5Lo@6-13/5Lo | default] E_CAS   -11.760 | E2 root 0  -316.055 | total  -327.815 mEh | resorted 0 | class sum - kernel -2.1e-12 mEh | inactive hole -284.719 / none -31.336 (29 s)
+  [5Lo@6-13/7Mo | default] E_CAS   -66.524 | E2 root 0  -288.904 | total  -355.428 mEh | resorted 0 | class sum - kernel -1.8e-12 mEh | inactive hole -268.407 / none -20.497 (29 s)
+  [5Lo@6-13/5Ko | default] E_CAS   -41.999 | E2 root 0  -345.766 | total  -387.765 mEh | resorted 0 | class sum - kernel -3.2e-12 mEh | inactive hole -305.793 / none -39.973 (28 s)
+  [7Mo@6-13/5Lo | default] E_CAS   -49.176 | E2 root 0  -333.318 | total  -382.494 mEh | resorted 0 | class sum - kernel +1.8e-12 mEh | inactive hole -293.054 / none -40.264 (28 s)
+  [7Mo@6-13/5Lo | default] E_CAS   -14.944 | E2 root 0  -312.619 | total  -327.563 mEh | resorted 0 | class sum - kernel +3.2e-12 mEh | inactive hole -283.059 / none -29.560 (28 s)
+  [7Mo@6-13/7Mo | default] E_CAS   -70.147 | E2 root 0  -283.240 | total  -353.387 mEh | resorted 0 | class sum - kernel +3.8e-12 mEh | inactive hole -265.558 / none -17.682 (28 s)
+  [7Mo@6-13/5Ko | default] E_CAS   -37.084 | E2 root 0  -347.051 | total  -384.135 mEh | resorted 0 | class sum - kernel +3.9e-12 mEh | inactive hole -303.097 / none -43.954 (27 s)
+  [5Le@6-13/5Lo | default] E_CAS   -36.647 | E2 root 0  -359.795 | total  -396.442 mEh | resorted 0 | class sum - kernel +1.2e-12 mEh | inactive hole -305.558 / none -54.237 (28 s)
+  [5Le@6-13/5Le | default] E_CAS   -11.944 | E2 root 0  -327.652 | total  -339.596 mEh | resorted 0 | class sum - kernel +5.7e-12 mEh | inactive hole -286.037 / none -41.614 (28 s)
+  [5Le@6-13/7Mo | default] E_CAS   -32.477 | E2 root 0  -325.490 | total  -357.968 mEh | resorted 0 | class sum - kernel -7.4e-13 mEh | inactive hole -274.286 / none -51.204 (27 s)
+  [5Le@6-13/5Ko | default] E_CAS   -26.137 | E2 root 0  -370.339 | total  -396.476 mEh | resorted 0 | class sum - kernel +2.0e-12 mEh | inactive hole -315.027 / none -55.313 (28 s)
+  [5Lo@4-12m | as_solved] E_CAS   -41.894 | E2 root 0  -342.752 | term mean  -342.740 (spread 0.051) | total  -384.646 mEh | resorted 0 | class sum - kernel -1.2e-12 mEh | inactive hole -334.325 / none -8.427 (147 s)
+  [5Lo@6-13 | as_solved] E_CAS   -52.936 | E2 root 0  -334.409 | term mean  -334.398 (spread 0.039) | total  -387.345 mEh | resorted 0 | class sum - kernel -6.8e-13 mEh | inactive hole -296.540 / none -37.869 (254 s)
+  [7Mo@6-13 | as_solved] E_CAS   -70.147 | E2 root 0  -283.256 | term mean  -283.257 (spread 0.018) | total  -353.402 mEh | resorted 0 | class sum - kernel -2.3e-12 mEh | inactive hole -265.569 / none -17.687 (277 s)
+  [5Le@6-13 | as_solved] E_CAS   -11.944 | E2 root 0  -327.673 | term mean  -327.671 (spread 0.140) | total  -339.617 mEh | resorted 0 | class sum - kernel +4.0e-08 mEh | inactive hole -286.034 / none -41.639 (248 s)
+  [5Lo@4-12m/5Lo | as_solved] E_CAS   -41.894 | E2 root 0  -342.748 | total  -384.643 mEh | resorted 0 | class sum - kernel +7.8e-12 mEh | inactive hole -334.322 / none -8.426 (16 s)
+  [5Lo@4-12m/5Le | as_solved] E_CAS    +8.195 | E2 root 0  -345.258 | total  -337.063 mEh | resorted 0 | class sum - kernel -1.3e-11 mEh | inactive hole -330.304 / none -14.954 (16 s)
+  [5Lo@4-12m/5Ko | as_solved] E_CAS   -32.094 | E2 root 0  -352.672 | total  -384.766 mEh | resorted 0 | class sum - kernel -9.3e-12 mEh | inactive hole -344.545 / none -8.127 (16 s)
+  [5Lo@6-13/5Lo | as_solved] E_CAS   -52.936 | E2 root 0  -334.390 | total  -387.326 mEh | resorted 0 | class sum - kernel +2.0e-12 mEh | inactive hole -296.542 / none -37.848 (28 s)
+  [5Lo@6-13/5Lo | as_solved] E_CAS   -11.760 | E2 root 0  -316.055 | total  -327.815 mEh | resorted 0 | class sum - kernel +2.3e-12 mEh | inactive hole -284.719 / none -31.336 (28 s)
+  [5Lo@6-13/7Mo | as_solved] E_CAS   -66.524 | E2 root 0  -288.904 | total  -355.428 mEh | resorted 0 | class sum - kernel -1.0e-12 mEh | inactive hole -268.407 / none -20.497 (28 s)
+  [5Lo@6-13/5Ko | as_solved] E_CAS   -41.999 | E2 root 0  -345.766 | total  -387.765 mEh | resorted 0 | class sum - kernel +7.0e-12 mEh | inactive hole -305.793 / none -39.973 (29 s)
+  [7Mo@6-13/5Lo | as_solved] E_CAS   -49.176 | E2 root 0  -333.318 | total  -382.494 mEh | resorted 0 | class sum - kernel +1.6e-12 mEh | inactive hole -293.054 / none -40.264 (28 s)
+  [7Mo@6-13/5Lo | as_solved] E_CAS   -14.944 | E2 root 0  -312.619 | total  -327.563 mEh | resorted 0 | class sum - kernel -1.9e-12 mEh | inactive hole -283.059 / none -29.560 (29 s)
+  [7Mo@6-13/7Mo | as_solved] E_CAS   -70.147 | E2 root 0  -283.240 | total  -353.387 mEh | resorted 0 | class sum - kernel +3.8e-12 mEh | inactive hole -265.558 / none -17.682 (29 s)
+  [7Mo@6-13/5Ko | as_solved] E_CAS   -37.084 | E2 root 0  -347.051 | total  -384.135 mEh | resorted 0 | class sum - kernel +1.7e-12 mEh | inactive hole -303.097 / none -43.954 (29 s)
+  [5Le@6-13/5Lo | as_solved] E_CAS   -36.647 | E2 root 0  -359.795 | total  -396.442 mEh | resorted 0 | class sum - kernel +1.0e-11 mEh | inactive hole -305.558 / none -54.237 (28 s)
+  [5Le@6-13/5Le | as_solved] E_CAS   -11.944 | E2 root 0  -327.652 | total  -339.596 mEh | resorted 0 | class sum - kernel +1.1e-13 mEh | inactive hole -286.037 / none -41.614 (29 s)
+  [5Le@6-13/7Mo | as_solved] E_CAS   -32.477 | E2 root 0  -325.490 | total  -357.968 mEh | resorted 0 | class sum - kernel +7.3e-12 mEh | inactive hole -274.286 / none -51.204 (28 s)
+  [5Le@6-13/5Ko | as_solved] E_CAS   -26.137 | E2 root 0  -370.339 | total  -396.476 mEh | resorted 0 | class sum - kernel +5.4e-12 mEh | inactive hole -315.027 / none -55.313 (28 s)
+
+===== the matched comparisons (mEh; to minus from) =====
+  5Lo@4-12m    -> 5Lo@6-13     [default  ] dE_CAS   -11.042 | dE2    +8.342 | d_total    -2.700
+  5Lo@4-12m    -> 5Lo@6-13     [as_solved] dE_CAS   -11.042 | dE2    +8.342 | d_total    -2.700
+  7Mo@6-13     -> 5Lo@6-13     [default  ] dE_CAS   +17.211 | dE2   -51.141 | d_total   -33.930
+  7Mo@6-13     -> 5Lo@6-13     [as_solved] dE_CAS   +17.211 | dE2   -51.141 | d_total   -33.930
+  5Lo@6-13     -> 5Le@6-13     [default  ] dE_CAS   +40.992 | dE2    +6.728 | d_total   +47.719
+  5Lo@6-13     -> 5Le@6-13     [as_solved] dE_CAS   +40.992 | dE2    +6.728 | d_total   +47.719
+
+  store elements/U14e/term_correlation.json, table elements/U14e/TERM_CORRELATION.md, csv elements/U14e/TERM_CORRELATION.csv; 3815 s in all

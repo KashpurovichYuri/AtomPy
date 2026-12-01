@@ -42,14 +42,16 @@ A record carries ``resorted`` (how many orbitals the default prelude
 re-partitions): the two policies agree exactly where it is 0.
 
 Store: ``elements/U14e/term_correlation.json``; renders:
-``TERM_CORRELATION.md`` and ``.csv`` beside it; the log is the
-record's companion.  Each solved state is dumped under
+``TERM_CORRELATION.md``, ``.csv`` and ``.svg`` beside it (the figure
+is drawn from the records by hand -- no plotting library); the log is
+the record's companion.  Each solved state is dumped under
 ``elements/U14e/rungs/review_<tag>.chk`` (gitignored; a distinct
 provenance name, never the trusted rung's) for later readings.
 
 Run from the repo root -- one detached process:
     OMP_NUM_THREADS=32 python scripts/u14e/u14e_correlation.py \\
         [--tie] [--states 5Lo@4-12m 5Lo@6-13] | tee logs/u14e_correlation.log
+    python scripts/u14e/u14e_correlation.py --render   # the renders from the store, no calculation
 """
 
 import argparse
@@ -85,7 +87,14 @@ HOME = Path(__file__).resolve().parents[2]
 OUT = HOME / "elements" / "U14e"
 STORE = OUT / "term_correlation.json"
 TABLE = OUT / "TERM_CORRELATION.md"
+FIGURE = OUT / "TERM_CORRELATION.svg"
 CSVT = OUT / "TERM_CORRELATION.csv"
+# the classes' colors: the inactive-hole perturbers in blues, the others in oranges
+PALETTE = {"Sr": "#e07b39", "Srs": "#b85c1e", "Si": "#9dc3e6", "Sijrs": "#2e75b6",
+           "Sijr": "#1f4e79", "Srsi": "#6fa8dc", "Sij": "#16425b", "Sir": "#41719c"}
+# the level diagram's terms: (label, the state tag at its own optimum or frozen)
+LEVELS = (("7M° of 5f³6d²7s", "7Mo@6-13"), ("5K° of 5f³6d7s²", "5Lo@6-13/5Ko"),
+          ("5L of 5f²6d²7s² (even)", "5Le@6-13"))
 HASHED = ("elements/U14e/rungs/rohf.chk", "data/u_dyall_cut_basis.txt",
           "data/u_stuttgart_rlc_ecp78.txt")
 POLICIES = ("default", "as_solved")
@@ -105,8 +114,10 @@ TERMS = {
 STATES = {
     "5Lo@4-12m": ("(4,12)m", lambda sub: ladder.CASES["(4,12)m"].window(sub).space,
                   "5Lo", 2),
-    "5Lo@6-13": ("(6,13)m", ladder.window_6_13_m, "5Lo", 2),
-    "7Mo@6-13": ("(6,13)m", ladder.window_6_13_m, "7Mo", None),
+    "5Lo@6-13": ("(6,13)m", lambda sub: ladder.window_6_13_m(sub).space,
+                  "5Lo", 2),
+    "7Mo@6-13": ("(6,13)m", lambda sub: ladder.window_6_13_m(sub).space,
+                  "7Mo", None),
     "5Le@6-13": ("(6,13)@r1",
                  lambda sub: ladder.CASES["(6,13)@r1"].window(sub).space,
                  "5Le", None),
@@ -392,7 +403,8 @@ def render(meta, records, comps) -> None:
             f"{d['d_e2_meh']:+9.3f} | {d['d_total_meh']:+9.3f} |")
     lines += ["", "Every comparison passed `comparison_compatible` (one "
               "reference, basis, ECP, route, policy and tie; both "
-              "converged).", ""]
+              "converged).", "",
+              "The figure: `TERM_CORRELATION.svg` (the same records).", ""]
     TABLE.write_text("\n".join(lines))
     with CSVT.open("w", newline="") as fh:
         w = csv.writer(fh)
@@ -410,6 +422,145 @@ def render(meta, records, comps) -> None:
 
 
 # --------------------------------------------------------------------- main
+
+def _svg_tag(x, y, text, size=12, anchor="start", color="#222", weight="normal"):
+    return (f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" '
+            f'text-anchor="{anchor}" fill="{color}" font-weight="{weight}" '
+            f'font-family="DejaVu Sans, Arial, sans-serif">{text}</text>')
+
+
+def render_svg(meta, records, comps) -> None:
+    """The figure, drawn from the records: (A) the same term along the
+    pair's release -- E_CAS, E2_external and the total; (B) the eight
+    Koopmans classes of root 0 per state (the as-solved policy);
+    (C) the terms about the parent: E_CAS against E_CAS + E2, and the
+    experimental spin-free centroids (the NIST Handbook U I; the 7M°
+    centroid by the Landé rule -- an extrapolation, map F13)."""
+    by = {(r["state"], r["partition_policy"]): r for r in records}
+    own = [t for t in dict.fromkeys(r["state"] for r in records)
+           if "/" not in t and (t, "as_solved") in by]
+    w = 980
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="880" '
+           f'viewBox="0 0 {w} 880" font-family="DejaVu Sans, Arial, sans-serif">',
+           _svg_tag(20, 26, "U14e -- the term-resolved correlation read "
+                    f"({meta['when'][:10]}, pyscf {meta['pyscf']}, tie = "
+                    f"{meta['tie']})", 16, weight="bold"),
+           _svg_tag(20, 44, "mEh against the ROHF rung.  E_CAS: a certified "
+                    "state's energy; E2_external: the SC-NEVPT2 correction for "
+                    "a state and a partition.  Neither is a static or a dynamic "
+                    "correlation energy.", 11, color="#555")]
+    # ---- panel A: the same term along the pair's release
+    y0 = 110
+    out += [_svg_tag(20, y0 - 30, "A.  The same term, 5L° of 5f³6d7s², along "
+                    "the 7s² pair's release (term means, as solved)", 13,
+                    weight="bold"),
+            f'<line x1="60" y1="{y0}" x2="{w - 20}" y2="{y0}" stroke="#222"/>']
+    k = 0.38                          # px per mEh
+    for i, tag in enumerate(t for t in own if t.startswith("5Lo")):
+        r = by[(tag, "as_solved")]
+        x = 110 + i * 330
+        for j, (name, val, col) in enumerate((
+                ("E_CAS", r["e_cas_meh"], "#1f4e79"),
+                ("E2_external", r["e2_term_mean_meh"], "#e07b39"),
+                ("total", r["e_cas_meh"] + r["e2_term_mean_meh"], "#555555"))):
+            h = -val * k
+            bx = x + j * 90
+            out.append(f'<rect x="{bx}" y="{y0}" width="60" height="{h:.1f}" '
+                       f'fill="{col}"/>')
+            out.append(_svg_tag(bx + 30, y0 + h + 14, f"{val:+.3f}", 11,
+                                anchor="middle"))
+            out.append(_svg_tag(bx + 30, y0 + h + 28, name, 10, anchor="middle",
+                                color="#555"))
+        out.append(_svg_tag(x + 120, y0 - 8, tag, 12, anchor="middle",
+                            weight="bold"))
+        out.append(_svg_tag(x + 120, y0 + 190, f"window {r['window']}", 10,
+                            anchor="middle", color="#555"))
+    d = next(c for c in comps if c["same_term"] and c["partition_policy"] == "as_solved")
+    out.append(_svg_tag(20, y0 + 212, f"to minus from:  ΔE_CAS "
+                      f"{d['d_e_cas_meh']:+.3f} | ΔE2_external {d['d_e2_meh']:+.3f}"
+                      f" | Δtotal {d['d_total_meh']:+.3f} mEh  -- a variational / "
+                      "model-space shift and its external correction, not a "
+                      "static/dynamic split", 11, color="#333"))
+    # ---- panel B: the classes of root 0
+    y0 = 370
+    out += [_svg_tag(20, y0 - 30, "B.  The eight Koopmans classes of root 0, "
+                    "as solved (mEh; a partition of the PERTURBER SPACE)", 13,
+                    weight="bold")]
+    for i, cls in enumerate(CLASSES):
+        out.append(f'<rect x="{20 + (i % 4) * 150}" y="{y0 - 16 + (i // 4) * 16}" '
+                   f'width="10" height="10" fill="{PALETTE[cls]}"/>')
+        out.append(_svg_tag(34 + (i % 4) * 150, y0 - 6 + (i // 4) * 16,
+                            cls + (" (no inactive hole)" if cls in NO_INACTIVE_HOLE
+                                   else ""), 10, color="#333"))
+    y = y0 + 36
+    k = 1.6
+    for tag in own:
+        r = by[(tag, "as_solved")]
+        out.append(_svg_tag(20, y + 14, tag, 11, weight="bold"))
+        x = 170.0
+        for cls in CLASSES:
+            v = r["classes_meh"][cls]
+            out.append(f'<rect x="{x:.1f}" y="{y}" width="{-v * k:.1f}" '
+                       f'height="20" fill="{PALETTE[cls]}"/>')
+            x += -v * k
+        g = r["perturber_groups_meh"]
+        out.append(_svg_tag(x + 6, y + 14, f"sum {r['e2_root0_meh']:+.2f}  "
+                            f"(hole {g['with_inactive_hole']:+.2f} / none "
+                            f"{g['no_inactive_hole']:+.2f})", 10, color="#333"))
+        y += 28
+    # ---- panel C: the terms about the parent
+    y0 = 610
+    out += [_svg_tag(20, y0 - 30, "C.  The terms about the parent 5L° (mEh; "
+                    "own optima except where marked frozen; experiment = the "
+                    "(2J+1)-weighted spin-free centroids, NIST U I)", 13,
+                    weight="bold")]
+    parent = by[("5Lo@6-13", "as_solved")]
+    pc, pt = parent["e_cas_meh"], parent["e_cas_meh"] + parent["e2_term_mean_meh"]
+    k = 1.6                       # px per mEh
+    xc = 520                      # x of the parent's zero
+    rows = [(label, by[(tag, "as_solved")], "frozen in the parent's window"
+             if "/" in tag else "own optimum") for label, tag in LEVELS]
+    rows += [("5L° of 5f³6d7s² (the parent)", parent, "own optimum")]
+    exp = {"7M°": 26.7, "5K°": -1.1}      # map F13; 7M° by the Landé rule
+    yy = y0 + 10
+    for label, r, how in rows:
+        e_cas = r["e_cas_meh"] - pc
+        e_tot = (r["e_cas_meh"] + (r["e2_term_mean_meh"] or r["e2_root0_meh"])) - pt
+        out.append(_svg_tag(20, yy + 16, f"{label}  ({how})", 11))
+        out.append(f'<line x1="{xc + min(e_cas, e_tot) * k:.1f}" y1="{yy + 12}" '
+                   f'x2="{xc + max(e_cas, e_tot) * k:.1f}" y2="{yy + 12}" '
+                   f'stroke="#999"/>')
+        out.append(f'<circle cx="{xc + e_cas * k:.1f}" cy="{yy + 12}" r="6" '
+                   f'fill="none" stroke="#1f4e79" stroke-width="2"/>')
+        out.append(f'<circle cx="{xc + e_tot * k:.1f}" cy="{yy + 12}" r="6" '
+                   f'fill="#e07b39"/>')
+        out.append(_svg_tag(xc + e_cas * k, yy + 34, f"{e_cas:+.2f}", 10,
+                            anchor="middle", color="#1f4e79"))
+        out.append(_svg_tag(xc + e_tot * k, yy + 34, f"{e_tot:+.2f}", 10,
+                            anchor="middle", color="#b85c1e"))
+        key = label[:3]
+        if key in exp:
+            x = xc + exp[key] * k
+            out.append(f'<path d="M {x:.1f} {yy + 5} L {x + 6:.1f} {yy + 12} '
+                       f'L {x:.1f} {yy + 19} L {x - 6:.1f} {yy + 12} Z" '
+                       f'fill="#2e7d32"/>')
+            out.append(_svg_tag(x, yy + 47, f"exp {exp[key]:+.1f}", 10,
+                                anchor="middle", color="#2e7d32"))
+        yy += 48
+    out.append(f'<line x1="{xc}" y1="{y0}" x2="{xc}" y2="{yy}" '
+               f'stroke="#222" stroke-dasharray="4 3"/>')
+    out.append(_svg_tag(xc, y0 - 4, "the parent", 10, anchor="middle",
+                        color="#222"))
+    out.append(_svg_tag(700, y0 + 24, "○ E_CAS   ● + E2_external   "
+                    "◆ experiment", 11, color="#333"))
+    out.append(_svg_tag(20, 860, "Open circle: E_CAS (the filled circle: with "
+                    "E2_external); the green diamond is experiment.  5K° and "
+                    "the parent are compared where both are frozen in one "
+                    "window only for 5K° (no own optimum yet, map F15).", 10,
+                    color="#555"))
+    out.append("</svg>")
+    FIGURE.write_text("\n".join(out) + "\n")
+
 
 def _commit() -> str:
     try:
@@ -429,8 +580,19 @@ def main(argv=None) -> int:
     p.add_argument("--states", nargs="+", default=list(STATES),
                    choices=list(STATES),
                    help="the states to solve (default: all)")
+    p.add_argument("--render", action="store_true",
+                   help="re-render the tables and the figure from the store; "
+                        "no calculation")
     a = p.parse_args(argv)
     TIE = bool(a.tie)
+    if a.render:
+        store = json.loads(STORE.read_text())
+        TIE = store["meta"]["tie"]
+        render(store["meta"], store["records"], store["comparisons"])
+        render_svg(store["meta"], store["records"], store["comparisons"])
+        print(f"  rendered {TABLE.name}, {CSVT.name}, {FIGURE.name} from "
+              f"{STORE.name}", flush=True)
+        return 0
     sub = Substrate.load()
     E_ROHF = rohf_energy()
     HASHES = {rel: _sha(rel) for rel in HASHED}
@@ -465,6 +627,7 @@ def main(argv=None) -> int:
     STORE.write_text(json.dumps({"meta": meta, "records": records,
                                  "comparisons": comps}, indent=1) + "\n")
     render(meta, records, comps)
+    render_svg(meta, records, comps)
     print(f"\n  store {STORE.relative_to(HOME)}, table "
           f"{TABLE.relative_to(HOME)}, csv {CSVT.relative_to(HOME)}; "
           f"{time.time() - t_all:.0f} s in all", flush=True)

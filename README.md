@@ -243,6 +243,18 @@ What several rows measure, read from the sweep and the probes
   record (each term's own optimum, E(2) inside one window, what the
   tracking holds) is `wayfinder/map.md` F13; logs
   `logs/probe_u14e_terms_6_13_{terms,path,ground}.log`.
+- **The ground term's parent has its own optimum** (map F15): ⁵L°
+  held by its spin at CAS(6,13) (`vv.routes.radial_sa(spin=2)`, the
+  term keyed with its parity) sits at −52.94 mEh from four agreeing
+  runs — 15 % of the term is 7s→6d promoted (configuration weight
+  0.846 on 5f³6d7s²) — while the ⁷M° the free optimizer slides into
+  is a different state, 17.2 mEh lower statically; at the own optima
+  NEVPT2 puts the parent 34 mEh below it.  A term is certified by
+  ⟨L̂²⟩, ⟨Ŝ²⟩, their variances (the purity) and the parity; the
+  m-tied radial parameterization (`tie=True`) closes the window
+  exactly where the per-(l, m) mask leaves 1e-4.  The term-resolved
+  correlation read under one NEVPT2 policy at a time:
+  `elements/U14e/TERM_CORRELATION.md`.
 
 ## Analysis (PT2)
 

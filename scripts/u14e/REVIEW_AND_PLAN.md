@@ -1,4 +1,4 @@
-> **Status in this repository (2026-12-01).** An external review, written without PySCF or the rungs; received verbatim below. Verified here: map F14 (`wayfinder/map.md`) -- the three diagnostic defects confirmed against git history and fixed (284b0e4), the environment manifest (`logs/probe_u14e_manifest.log`), the (6,13)@r1 s-pair gate re-read 1.9207. Its phases are followed by the wave's tickets (map > Tickets).
+> **Status in this repository (2026-12-01).** An external review, written without PySCF or the rungs; received verbatim below. Verified here: map F14 (`wayfinder/map.md`) -- the three diagnostic defects confirmed against git history and fixed (284b0e4), the environment manifest (`logs/probe_u14e_manifest.log`), the (6,13)@r1 s-pair gate re-read 1.9207. Its phases were executed through the wave's tickets 47 + 49 (done and retired 2026-12-01: map F14-F16).
 
 # U14e code review and step-by-step remediation plan
 
