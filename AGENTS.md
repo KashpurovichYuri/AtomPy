@@ -39,7 +39,7 @@ restrictions lift). Mechanical enforcement: the global
 ## Running things
 
 ```bash
-pytest -m fast                                  # the gate's base: 258 tests, seconds
+pytest -m fast                                  # the gate's base: 443 tests, seconds
 pytest tests/unit/test_X.py tests/integration/Y.py   # + the diff's targeted files
 python scripts/run.py <atoms>                   # term tables -> elements/<Atom>/
 python scripts/regen_cells.py <atom> \
@@ -54,6 +54,11 @@ python scripts/u14e/u14e_vv_ladder.py [--cases TAG ...] \
 python scripts/probes/probe_u14e_terms_6_13.py --sections spectrum|held|tied
                                                   # the term-resolved (6,13): the cold spectra, the spin-held parent, its m-tied twin
 python scripts/u14e/u14e_correlation.py --tie    # the term-resolved correlation read -> scripts/u14e/TERM_CORRELATION.{md,csv}
+                                                  # every state CERTIFIED by the term gate before it is dumped or recorded;
+                                                  # a subset of the states must name --output-prefix (never the canonical store);
+                                                  # --certify re-meters the dumped wavefunctions, no calculation
+python scripts/u14e/correlation_audit.py --write # the offline NEVPT2-class audit of the store
+                                                  # -> CORRELATION_AUDIT.md + NEVPT_CLASS_DELTAS.csv (no PySCF)
 ```
 
 - **The per-commit gate** (user-directed): the fast tier plus the diff's
@@ -232,7 +237,7 @@ cold-start warning surface.
 
 ## Tests
 
-`pytest` runs 494 tests. The fast tier: `pytest -m fast` = 400
+`pytest` runs 537 tests. The fast tier: `pytest -m fast` = 443
 tests in seconds (machine-light selection). The heavy tail is
 HOURS-class — the per-commit gate is the fast tier plus the diff's
 targeted files (see Running things); the full-suite run is RETIRED. A
@@ -258,6 +263,11 @@ Layout and tiers:
   pricing adapters, the table, the case table, the verdict ledger) on
   that frozen carbon reference — the library's contract is its modules'
   docstrings, and the pins are the only tests outside `src/`.
+  `tests/unit/test_u14e_correlation.py` pins the term-resolved read's
+  instrument the same way (the term gate, the store's protection and
+  validation, the readout conventions, the provenance).
+- `tests/offline/` = the PySCF-free tier: the committed store's audit,
+  runnable by plain `unittest` without the repo's environment.
 - `tests/integration/` = the campaign chemistry (TM references,
   CASSCF/SA, term tables).
 - The fast/slow MARKS are the machine axis; the directories the human
@@ -425,6 +435,11 @@ defects are fixed (map F14); the ground term's parent is held by its
 spin at CAS(6,13) (F15: the parity, purity and anisotropy meters,
 the m-tied radials) and the term-resolved correlation read runs
 under one NEVPT2 policy at a time (`scripts/u14e/TERM_CORRELATION.md`).
+State, the focused review (2026-12-01): the second external review's
+Stage A is done (map F17 -- the checkpoints hashed against the store,
+the term gate, the store's protection, the readout conventions; the
+archived wavefunctions re-metered, 4 of 4 clean); its rerun and Stages
+B–E wait for the user's call (ticket 50).
 
 Review protocol after each ticket wave, then a design survey:
 

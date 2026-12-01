@@ -1,5 +1,7 @@
 # U14e correlation: interpretation and reproducible analysis protocol
 
+> **Status in this repository (2026-12-01).** Received with the external review's second pass (see `REVIEW_AND_PLAN.md`, status banner): the methods note, a protocol and not a calculation. The term-resolved records follow its naming, and since the term gate every energy by its readout convention (root 0 / term mean: `scripts/u14e/u14e_correlation.py`).
+
 This note defines how to interpret **already measured** active-space and
 SC-NEVPT2 quantities. It is not a claim that a universal additive static /
 dynamic correlation decomposition exists. For engineering instructions,

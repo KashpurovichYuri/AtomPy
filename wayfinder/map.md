@@ -19,6 +19,10 @@ delivery chain.
 - [46 — the TABLE.md physics pass](tickets/46-table-physics-pass.md):
   DESIGN-FIRST, user-gated — the render-level significance policy
   (the stores keep everything; the table keeps the physics).
+- [50 — Gate A's rerun and the 7s occupation sectors](tickets/50-gate-a-rerun-and-7s-sectors.md):
+  the focused review's next session, WAITING FOR THE USER — Stage A's
+  checks and fixes are done (F17); the rerun is a calculation, then
+  Stage B off the certified CI vectors.
 Resolved (git history the archive): 47 the spin-held route and 49
 the review wave (the pure ⁵L° at CAS(6,13), the meters, the m-tied
 radials, the term-resolved correlation read), DONE 2026-12-01 (map
@@ -544,7 +548,78 @@ configuration-inert).
        over it except the parent-5K° one.  INSTRUMENT:
        `comparison_compatible` refuses a delta across reference,
        basis, ECP, route, policy or tie; `--render` redraws the
-       tables and the figure from the store, no calculation.
+       tables from the store, no calculation (the figure was dropped
+       when the read moved to scripts/u14e, 360c393).
+  F17 (VERIFIED 2026-12-01; the second external review -- the reviewed
+       copy `AtomPy_U14e_focused_review.zip`, its documents under
+       scripts/u14e/ behind status banners; logs/u14e_certify.log;
+       AGENT_TASK.md Task 0 = REVIEW_AND_PLAN.md Phase A) STAGE A OF
+       THE FOCUSED REVIEW, done except the rerun (ticket 50).
+       THE CHECKS: the trusted rung's sha256 equals the store's
+       `reference_hash` in all 19 records, the basis and the ECP
+       likewise; the four `review_<tag>.chk` present, written inside
+       the archived run's window; today's inputs reproduce the archived
+       run hash exactly (2787370164..) -- an INPUT FINGERPRINT (input
+       hashes, PySCF, tie), not a run identity: a subset shares it.
+       compileall clean; the offline audit 9/9 under unittest without
+       PySCF; the fast tier 443/443 in the PySCF environment.
+       THE ARCHIVED WAVEFUNCTIONS re-metered read-only through the new
+       term gate (`--certify`, 107 s, 17 GB): 4 of 4 clean -- 17 / 17
+       / 19 / 17 components, every reading the store carries
+       reproduced to its printed digits (each dumped chk IS the
+       store's state).  First readings: the unheld states' variances
+       (7M° var L² 8.8e-08, var S² 5.4e-10); the least pure state is
+       the even 5L (var S² 2.9e-05, eigvec residual 1.9e-05 -- inside
+       the bands by 3.4x and 5x).  NOT re-read: the fresh solve's
+       level verdict -- the archived run stored none (its log shows
+       each complete level at the own-optimum energy to the printed
+       uEh); the rerun reads it.
+       THE PROVENANCE GAP: the archived store's code is no committed
+       revision.  The run ended 03:06:52 on HEAD 5a6799e with the
+       script uncommitted; 951ce72 committed it at 03:12 after a
+       further 173-line change.  Two footprints: the frozen records'
+       route ('radial@pur, frozen' in the store), the electrons-per-l
+       table column.  Hence the run DIGEST (the code digest of the
+       sources the run executes + the settings + the versions, over the
+       fingerprint); each record carries input fingerprint, run digest
+       and code digest.
+       THE FIXES.  P0: the term gate -- `require_certified_term`
+       before a state is dumped or recorded, `validate_store` before
+       anything is written (the component count, each root's L², S²
+       and parity, the variances, the level's spread, the closure
+       meter, the eigenvector residual, the fresh solve's level
+       verdict); the canonical store is the full campaign's -- a
+       subset must name `--output-prefix`, refused before any
+       calculation (a read-only fixture test).  P1: no delta without
+       one Hamiltonian, partition policy, code digest and
+       certification; every energy by its readout convention (root 0 /
+       the term mean of the per-root totals, the per-root arrays
+       beside), both term keys and the orbital convention in each
+       comparison; the frozen levels against the parent's ROOT 0; the
+       U14e README's gap row was labelled 7M° - 5L° over the 5L° -
+       7M° differences (fixed, pinned against the store).  The mixed
+       convention quantified on the archived store: term-mean against
+       root-0 totals differ by the E2 spread -- 1.3 uEh (the same
+       term), 12 uEh (the 7M° - 5L° gap), 8 uEh (the even 5L), 10.6
+       uEh on every frozen level -- all under the 0.1 mEh floor: no
+       archived conclusion moves.  P2 taken: `e_per_norm`'s docstring
+       (the review's text), the sequential-pricing note, the base
+       cache holding its substrate.  P2 deferred to Tasks 1/3: the
+       s-pair selectors' S-metric cross-check, the classes per
+       component.
+       THE STORE IS UNCHANGED (sha256 c8b0521b..); TERM_CORRELATION
+       re-rendered -- labels, a root-0 row beside each archived
+       comparison, the frozen totals root 0 - root 0 -- with every
+       stored number kept (380 CSV cells byte-identical).  THREE
+       LATENT DEFECTS caught by the new end-to-end carbon test before
+       any real run: the renderer read the electrons per l with string
+       keys (a fresh run's own render crashed AFTER its store was
+       written); a frozen record's component count was overwritten by
+       1 (every real run would have been refused at publication); the
+       schema-2 render lacked the legacy key.  DECLINED: a `solver`
+       settings field on each record -- the held spin is a declared
+       field of the state, and the literal settings are the code
+       digest's.
   THE HF-VIRTUAL CHANNEL SCREEN -- MEASURED 2026-11-27
   (`u14e_vv_screen.py` + logs/u14e_vv_screen.log,
   logs/u14e_vv_screen_spectrum.log; the inventory `vv.channels`):
