@@ -53,7 +53,7 @@ python scripts/u14e/u14e_vv_ladder.py [--cases TAG ...] \
                                                   # with --jobs the workers compute, this process alone writes
 python scripts/probes/probe_u14e_terms_6_13.py --sections spectrum|held|tied
                                                   # the term-resolved (6,13): the cold spectra, the spin-held parent, its m-tied twin
-python scripts/u14e/u14e_correlation.py --tie    # the term-resolved correlation read -> elements/U14e/TERM_CORRELATION.{md,csv}
+python scripts/u14e/u14e_correlation.py --tie    # the term-resolved correlation read -> scripts/u14e/TERM_CORRELATION.{md,csv}
 ```
 
 - **The per-commit gate** (user-directed): the fast tier plus the diff's
@@ -424,7 +424,7 @@ the review wave (2026-12-01): the external review's diagnostic
 defects are fixed (map F14); the ground term's parent is held by its
 spin at CAS(6,13) (F15: the parity, purity and anisotropy meters,
 the m-tied radials) and the term-resolved correlation read runs
-under one NEVPT2 policy at a time (`elements/U14e/TERM_CORRELATION.md`).
+under one NEVPT2 policy at a time (`scripts/u14e/TERM_CORRELATION.md`).
 
 Review protocol after each ticket wave, then a design survey:
 
