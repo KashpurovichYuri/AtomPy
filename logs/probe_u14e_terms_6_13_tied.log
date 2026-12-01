@@ -1,0 +1,34 @@
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828
+      [_readout] 1 s
+      [lm_basis] 0 s
+      [_readout] 37 s
+      [_readout] 36 s
+      [term_seed] 142 s
+      [constrained_casscf] 97 s
+      [_readout] 1 s
+      [_readout] 33 s
+      [_readout] 33 s
+      [_cold_enough] 134 s
+      [_trap] 0 s
+  [the parent, TIED radials, from (6,13)m, seeded on level 0] 1.5e-09/5 in 408 s | ensemble -50.43478812 Eh = -52.936 mEh vs ROHF | 17 roots, spread 6.71e-07 mEh
+      the tracking ended on the term's level no. 0 of the converged window; its gaps: below none (the lowest), above 10.937 mEh; window closure 3.8e-13; core leak 3.6e-16; orbitals 4.0e-12; eigenpairs 9.8e-12
+      the other-spin roots under the level: (19, 13.588250465588203)
+      the tracked roots' parity: (-0.9999999999999963, -0.9999999999994147)
+      the tracked roots' max variances (L^2, S^2): (1.5407849787152372e-06, 5.859135399077786e-11)
+      the seed read the parity key: True
+      the converged block's radial anisotropy: 2.188129730762437e-16
+      the tracked roots' worst eigenvector residual: 5.750901991487205e-06
+      the ensemble's electrons: s 1.82 p 0.00 d 1.18 f 3.00
+      [_readout] 33 s
+  the converged window's own frozen spectrum (120 roots of 16731 determinants, 108 s):
+    level    0, roots    0..  18 (19)     7M-:   -66.524 mEh  spread 0.0000 | <L2>  90.0000.. 90.0000 var 5.5e-12 | <S2> 12.0..12.0 var 2.8e-14 | parity -1.0000..-1.0000 | s 1.00 p 0.00 d 2.00 f 3.00 | leading s1 d2 f3 1.000
+    level    1, roots   19..  35 (17)     5L-:   -52.936 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 var 2.7e-12 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 1.82 p 0.00 d 1.18 f 3.00 | leading s2 d1 f3 0.846
+    level    2, roots   36..  50 (15)     5K-:   -41.999 mEh  spread 0.0000 | <L2>  56.0000.. 56.0000 var 9.1e-13 | <S2> 6.0..6.0 var 4.3e-14 | parity -1.0000..-1.0000 | s 1.88 p 0.00 d 1.12 f 3.00 | leading s2 d1 f3 0.900
+    level    3, roots   51..  63 (13)     7I-:   -22.930 mEh  spread 0.0000 | <L2>  42.0000.. 42.0000 var 1.1e-12 | <S2> 12.0..12.0 var 1.7e-13 | parity -1.0000..-1.0000 | s 1.00 p 0.00 d 2.00 f 3.00 | leading s1 d2 f3 0.996
+    level    4, roots   64..  82 (19)     5M-:   -22.248 mEh  spread 0.0000 | <L2>  90.0000.. 90.0000 var 6.4e-12 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 0.99 p 0.00 d 2.01 f 3.00 | leading s1 d2 f3 0.987
+    level    5, roots   83..  93 (11)     5H-:   -18.348 mEh  spread 0.0000 | <L2>  30.0000.. 30.0000 var 4.5e-13 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 1.89 p 0.00 d 1.12 f 2.99 | leading s2 d1 f3 0.906
+    level    6, roots   94.. 110 (17)     7L+:   -15.111 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 var 0.0e+00 | <S2> 12.0..12.0 var 5.7e-14 | parity +1.0000..+1.0000 | s 1.00 p 0.00 d 2.77 f 2.23 | leading s1 d3 f2 0.884
+    level    7, roots  111.. 119 ( 9)     5L-:   -11.760 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 var 3.6e-12 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 1.09 p 0.00 d 1.91 f 3.00 | leading s1 d2 f3 0.905
+      the tracked roots' own meters in it: 17 x (72.0000, 6.0000)
+      root 0 priced (14 s): static -52.936 | E(2) -334.387 | total -387.323 mEh, the window as solved

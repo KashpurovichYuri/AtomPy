@@ -975,20 +975,19 @@ def _tied_rotator(mol, s, ncore, ncas, labels):
 
 def _anisotropy(sub, mo, space) -> float | None:
     """How far the active block of ``mo`` lies from the m-tied form
-    (:func:`vv.windows.tie_radials`), read in the block's lm-pure basis;
-    None where a shell carries more than one radial per l (no single
-    radial to tie)."""
-    ncore, ncas = space.ncore, space.ncas
-    win = ActiveSpace(np.asarray(mo), ncore, ncas, space.sector)
+    (:func:`vv.windows.tie_radials`): the block's columns must each sit
+    in one (l, m) sector (a constrained solution's canonical active
+    block does; its CORE block comes back in another gauge, m-mixed,
+    so no lm-pure rebuild of the window is attempted here -- the
+    restart idiom handles that).  None where the meter cannot read the
+    block: a column outside one sector, or several radials per l."""
+    mol, mf = sub.mol, sub.mf
+    act = np.asarray(mo)[:, space.ncore:space.ncore + space.ncas]
     try:
-        mo_lm, labels = lm_basis(sub, win)
-        return tie_radials(sub.mol, sub.mf.get_ovlp(),
-                           np.asarray(mo_lm)[:, ncore:ncore + ncas],
-                           labels[ncore:ncore + ncas])[1]
-    except ValueError as err:
-        if "not one per m" in str(err):
-            return None
-        raise
+        return tie_radials(mol, mf.get_ovlp(), act,
+                           lm_labels(mol, mf.get_ovlp(), act))[1]
+    except ValueError:
+        return None
 
 
 def _plain_twin(cas) -> object:

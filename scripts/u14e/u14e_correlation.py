@@ -174,7 +174,7 @@ def solve(sub, tag, tie) -> dict:
     dump(tag, sol)
     return {"tag": tag, "term": term_key, "window": window, "sol": sol,
             "states": list(sol.states), "certificates": c, "conv": sol.conv,
-            "route": "radial@pur" + ("+held" if spin is not None else "")}
+            "route": "radial@pur"}       # the hold is a solver, not a route
 
 
 def frozen_levels(sub, run) -> list[dict]:
