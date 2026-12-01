@@ -21,13 +21,18 @@ delivery chain.
   (the stores keep everything; the table keeps the physics).
 - [47 — the ground term's parent held](tickets/47-term-held-route.md):
   the spin-held constrained route + carbon pins + the probe's `held`
-  section; APPROVED in content 2026-11-30, awaits the go (after the
-  compaction).
-- [48 — the table's `**` marks](tickets/48-table-stars.md): the two
-  17-root rows marked as incomplete-term ensembles; a re-render from
-  the store, no calculation; approved 2026-11-30, not started.
+  section; APPROVED in content 2026-11-30; its go came with the
+  review wave's order (2026-11-30) and it is EXECUTED as the core of
+  ticket 49.
+- [49 — the review wave: a pure ⁵L° at CAS(6,13), then the matched
+  correlation read](tickets/49-review-wave-pure-5L.md): the parity
+  and purity meters, the spin-held route keyed by parity, the
+  independent cold spectra, the held parent from three starts;
+  IN PROGRESS 2026-12-01 (stages 1-2 of the order done: F14).
 
-Resolved (git history the archive): 45 the PT2 wave, COMPLETE
+Resolved (git history the archive): 48 the table's `**` marks, DONE
+2026-12-01 (5495706: vv.json differs by the two note fields only);
+45 the PT2 wave, COMPLETE
 2026-11-20 (2026-11-19..20): the lane seam (`cells.readout_lane` --
 the store's readout twin, kernel-ready per-block `mc` out;
 `perturb.nevpt2_rows_on` -- the pricing split; `casscf.irrep_solvers`
@@ -241,8 +246,14 @@ configuration-inert).
   F2 A polarized core makes the raw and the averaged core folds
      differ (2.9e-5 Eh on the frozen carbon reference's canonical
      core): compare folds only on the same core columns.
-  F3 The (6,13)@r1 "s pair forms" gate reads RED (occupation 0.53 vs
-     >= 1.5); the re-scoping proposal stays parked.
+  F3 (RESOLVED 2026-12-01) The (6,13)@r1 "s pair forms" gate read RED
+     (0.53; the as-built 3e-03 likewise) on an AO-density diagonal
+     indexed by an ACTIVE-MO column -- `np.diag(cas.make_rdm1())[12]`
+     in the deleted leg, the same reading in the ladder's gate until
+     284b0e4: an indexing artifact, not physics.  Read in the
+     as-solved active MO basis (F14): 1.9207, GREEN; that frozen
+     ground is 5f²6d²7s² ⁵L, n_s 1.92 (F13).  The re-scoping
+     proposal: moot.
   F4 (4,21)@r1 as declared (6p at k=3) is refused structurally: its
      four table keys can never fill -- remove, or keep as a refused
      class.
@@ -422,13 +433,54 @@ configuration-inert).
       parity (or the electrons per l) tells them apart.  RADIALS: every held optimum keeps the base
       block's f/d (cos >= 0.997); the @r1 5f radial stands 0.955-0.976
       from them all (F10 quantified).
-      NEXT: (a) the parent's own optimum -- tickets/47 (the
-      spin-held route: PySCF's fix_spin; in sector (5,1) only S = 2, 3
-      exist) + the table's ** marks (tickets/48): APPROVED 2026-11-30,
-      not started; then 5K° held by an L^2 penalty (the calibration
+      NEXT: (a) the parent's own optimum -- tickets/47's route
+      (PySCF's fix_spin; in sector (5,1) only S = 2, 3 exist),
+      executed as tickets/49's core (IN PROGRESS 2026-12-01); the
+      table's ** marks (tickets/48) DONE 2026-12-01; then 5K° held
+      by an L^2 penalty (the calibration
       against its complete centroid); (b) a (6,N) family beside
       [5f, 6d, 7s] (does a second s/p/d radial carry the 7s^2 pair's
       correlation statically?): PLAN ONLY, the user's decision.
+  F14 (VERIFIED 2026-12-01; the external review -- the reviewed copy
+       `AtomPy_reviewed.zip`, its documents under scripts/u14e/
+       (REVIEW_AND_PLAN, CORRELATION_ANALYSIS, AGENT_TASK) with a
+       status banner each; the wave's plan: tickets/49; records
+       logs/probe_u14e_manifest.log, logs/u14e_review_s_pair_reread.log,
+       logs/u14e_vv_screen_as_solved.log).  THE ENVIRONMENT: python
+       3.12.13, pyscf 2.13.1, numpy 2.5.1, scipy 1.18.0, BLAS 3.9.0;
+       the sha256 of the rungs, the basis, the ECP, the store and its
+       render in the manifest.  THE RUNG: stationary (PySCF's ROHF
+       gradient 2.5e-07 over its three blocks); its energy is
+       reproduced from scratch under the basin gate to 6e-13 Eh -- in
+       ANOTHER ORIENTATION of the same symmetry-broken solution (the
+       open span's principal cosines against the rung 0.15..0.85; the
+       rotational invariants of the open densities equal to 1e-6); an
+       SCF restarted from the rung's own density drifts along the
+       three zero modes too.  Fact 3 sharpened: the
+       non-reproducibility IS an orientation; the chk stays the unit.
+       THE REVIEW'S THREE DIAGNOSTIC DEFECTS, confirmed against git
+       history and fixed (284b0e4; pure diagnostics, every energy
+       unchanged): (a) the AO/MO indexing -- F3; (b) the screen's
+       "channel occupations" were the sorted natural spectrum's TAIL:
+       the appended columns' as-solved MO populations read 1e-09 (the
+       spectators), <= 1.7e-04 (8d), <= 2.3e-04 (7d), <= 1.8e-03
+       (6f), <= 1.2e-02 (5f) per column, every dE identical to the
+       committed screen -- reading (ii) stands with these numbers;
+       (c) a cycle-capped or nonfinite variant can no longer define a
+       size's minimum (`_rankable`) -- LATENT: the committed sweep
+       holds none; its summary is byte-identical before and after.
+       The archived class sums audited offline (808bcc2).  THE STORE
+       IS THE HISTORICAL RECORD: vv.json changed by ticket 48's two
+       note fields only (sha256 576bc6c8.. -> 3d67ac9f..), VV.md by
+       the `---` family rules (a031629) and the markers.  NOT ADOPTED
+       from the copy: the root README's replacement -- the committed
+       records stay (the copy's short README lives in
+       scripts/u14e/README.md).  WHAT F13 ALREADY SAID, restated for
+       the ladders: the free (6,13) rows are 7M° (`**`), never a 5L
+       point; the frozen (6,13)@r1 ground is the EVEN 5L of 5f²6d²7s²
+       (+140.5 mEh; the parent 45 mEh above it there) -- (L², S²)
+       alone do not name a configuration: parity or the electrons
+       per l must travel with the term label.
   THE HF-VIRTUAL CHANNEL SCREEN -- MEASURED 2026-11-27
   (`u14e_vv_screen.py` + logs/u14e_vv_screen.log,
   logs/u14e_vv_screen_spectrum.log; the inventory `vv.channels`):
@@ -441,7 +493,10 @@ configuration-inert).
   READINGS: (i) the p/s channels carry nothing at the frozen level
   -- the proposed p/s rungs are void; (ii) a coupling channel's
   frozen gain is orbital RELAXATION of the occupied orbitals toward
-  it (the channel's natural occupations stay ~1e-04), which the
+  it (the channel's columns stay nearly empty: the appended columns'
+  as-solved MO populations, F14 -- <= 1.2e-02 on 5f, the strongest;
+  the "~1e-04" first written here was the sorted spectrum's tail,
+  not the channel's), which the
   optimizer recovers on its own -- the screen ranks channels, it
   does not size the rungs; (iii) the base's 5f block already holds
   ~70% of the compact 5f virtuals and its 6d block ~55-60% of four

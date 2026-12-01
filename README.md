@@ -162,7 +162,11 @@ the pipeline **certifies** the atomic ground term, not just labels it.
 
 The uranium record carrying all of this measured and classified:
 `scripts/u14e/VV.md` (the V&V family) and
-`elements/U14e/TABLE.md` (the campaign methods table).
+`elements/U14e/TABLE.md` (the campaign methods table). The external
+review of 2026-12-01 is kept under `scripts/u14e/` — `README.md` (the
+routes and labels), `REVIEW_AND_PLAN.md`, `CORRELATION_ANALYSIS.md`
+(the correlation records' naming discipline), `AGENT_TASK.md` — each
+behind a status banner; what was verified is `wayfinder/map.md` F14.
 
 Reading `scripts/u14e/VV.md` (its row store is `scripts/u14e/vv.json`;
 a key outside the declared table is refused):
