@@ -22,7 +22,8 @@ PARITY: (L², S²) alone do not separate ⁵L° from the EVEN ⁵L of
 
 ## Status
 
-IN PROGRESS 2026-12-01.
+IN PROGRESS 2026-12-01: steps 1-4 landed (feb3ebc, c16a2ec; fast tier
+395); the `spectrum` and `held` runs next, then step 5.
 
 ## Steps
 
@@ -60,9 +61,11 @@ IN PROGRESS 2026-12-01.
 3. **Carbon pins** (`tests/unit/test_u14e_vv_routes.py`, fast tier;
    the 2p window in sector (1,1) -- 9 determinants: ³P (3 roots) is
    the ground, ¹D (5 roots, (6.0, 0.0)) and ¹S (1 root) above): the
-   hold (¹D with `spin=0`, `strict=True` passes, every state reads
-   (6, 0), the ensemble equals the frozen ¹D level, `foreign_below`
-   names the triplet); plainness (each held state's
+   hold (¹D with `spin=0`, `strict=False` in the probe's form passes,
+   every state reads (6, 0), the ensemble is the CONVERGED window's ¹D
+   level -- variational against the start window's: 281 mEh lower on
+   carbon, the constrained radial relaxation -- and `foreign_below`
+   names the triplet (3, 57.398 mEh)); plainness (each held state's
    `energy_expectation` is its `e_cas`; its solver is no
    `SpinPenaltyFCISolver`; the pricing adapters agree); the
    refusal (`spin=0` on the triplet's term); nothing to hold (sector

@@ -1,6 +1,6 @@
 """The term-resolved (6,13) question: 5L (the atom's ground term)
 against the L = 9 septet (7M) that the table's 17-root rows average --
-five sections, ``--sections`` choosing them.  Printed only (no store
+six sections, ``--sections`` choosing them.  Printed only (no store
 writes).
 
 ``survey`` The start windows built and certified (composition, closure,
@@ -46,6 +46,10 @@ writes).
             level), root 0 priced as solved and in PySCF's partition;
             last, every complete declared level of the parent's own
             window priced inside it.
+``tied``    The same parent from ``(6,13)m`` under the m-tied radial
+            parameterization (``radial_sa(tie=True)``): one rotation
+            per l instead of one per (l, m) -- the twin of ``held``'s
+            first run.
 ``ground`` The ground term's parent, 5L of 5f^3 6d 7s^2, from the one
            window where it is the lowest level -- the converged window
            of the 5f^2 6d^2 7s^2 5L: a start that needs no excited-level
@@ -326,7 +330,7 @@ def capped(cap=DEPTH_CAP, wide=None):
 # ------------------------------------------------------------ the terms
 
 def run_term(name, term, nroots, level, space, budget=BUDGET,
-             own=OWN, spin=None, certified=False) -> object:
+             own=OWN, spin=None, certified=False, tie=False) -> object:
     """One constrained state average, seeded on the term's ``level``-th
     level of the frozen window; its record, or None when the route
     refuses it.  The record: the term, the seed level, the conv cell,
@@ -336,7 +340,7 @@ def run_term(name, term, nroots, level, space, budget=BUDGET,
     DEPTH["hit"] = None
     try:
         sol = radial_sa(_SUB, space, term, nroots, budget=budget, level=level,
-                        strict=False, spin=spin)
+                        strict=False, spin=spin, tie=tie)
     except ValueError as err:
         print(f"  [refused] {name}, level {level}: {err}", flush=True)
         return None
@@ -374,7 +378,9 @@ def run_term(name, term, nroots, level, space, budget=BUDGET,
     for key, text in (("foreign_below", "the other-spin roots under the level"),
                       ("parity", "the tracked roots' parity"),
                       ("purity", "the tracked roots' max variances (L^2, S^2)"),
-                      ("seed_parity", "the seed read the parity key")):
+                      ("seed_parity", "the seed read the parity key"),
+                      ("anisotropy", "the converged block's radial anisotropy"),
+                      ("eigvec", "the tracked roots' worst eigenvector residual")):
         if key in c:
             print(f"      {text}: {c[key]}", flush=True)
     cfg = state_populations(list(sol.states), s, rows)
@@ -416,34 +422,8 @@ def run_term(name, term, nroots, level, space, budget=BUDGET,
 
 
 def start_m(sub) -> Built:
-    """The (6,13)m window: the minimal family's base (the converged
-    (4,12)m active block) beside the reference's closed s pair -- its
-    pure-s sector -- on the purified 4-pair core; sector (5,1)."""
-    mol, mf = sub.mol, sub.mf
-    base = ladder.converged_base(sub)
-    ncore = ladder.core_pairs(sub, SECTOR_6)
-    core = purified_core_orbitals(mol, mf, ncore)[0]
-    s = mf.get_ovlp()
-    j, v = pair_mo(mol, mf, ncore)
-    v = np.asarray(v, dtype=float)
-    rows = shell_rows(mol)
-    pure = np.zeros_like(v)
-    pure[rows[0]] = v[rows[0]]
-    kept = float(pure @ s @ pure)
-    if not 0.9 < kept < 1.1:
-        raise ValueError(f"the reference's s pair keeps {kept:.4f} of its "
-                         f"S-norm in the s sector -- not a closed s pair")
-    pure /= np.sqrt(kept)
-    act = base.space.active
-    pair = orthogonalize(pure[:, None], act, s)
-    mo = build_full_mo(mf, occupied_core_idx(mf, ncore), np.hstack([act, pair]),
-                      c_core=core)
-    report = tuple(base.report) + (
-        f"s channel: the reference's closed s pair (occupied column {j}, "
-        f"occ {mf.mo_occ[j]:.1f}), its pure-s sector (the pair keeps "
-        f"{kept:.6f} of its S-norm there); the base's {act.shape[1]} "
-        f"columns beside it; {ncore} core pairs",)
-    return Built(ActiveSpace(mo, ncore, act.shape[1] + 1, SECTOR_6), report)
+    """The (6,13)m window: ``vv.cases.window_6_13_m``."""
+    return ladder.window_6_13_m(sub)
 
 
 # per start: (the name, how its window is built, the (term, seed level)
@@ -1004,12 +984,23 @@ def held_section(sub) -> None:
             price_certified(sub, window, window.mo, "the parent's own window")
 
 
+def tied_section(sub) -> None:
+    """The parent held from (6,13)m under the m-TIED radial
+    parameterization (one rotation per l): the per-(l, m) result's
+    twin -- the energy the tie costs or buys, and a window closed by
+    construction."""
+    m = start_m(sub).space
+    with capped():
+        run_term("the parent, TIED radials, from (6,13)m", PARENT, 17, 0, m,
+                 own=OWN, spin=2, certified=True, tie=True)
+
+
 def main(argv=None) -> int:
     global _SUB, E_ROHF
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--sections", nargs="+", default=["terms", "path"],
                    choices=["survey", "terms", "path", "ground", "spectrum",
-                            "held"])
+                            "held", "tied"])
     args = p.parse_args(argv)
     _SUB = Substrate.load()
     E_ROHF = rohf_energy()
@@ -1017,7 +1008,7 @@ def main(argv=None) -> int:
     for section in args.sections:
         {"survey": survey, "terms": terms_section, "path": path_section,
          "ground": ground_section, "spectrum": spectrum_section,
-         "held": held_section}[section](_SUB)
+         "held": held_section, "tied": tied_section}[section](_SUB)
     return 0
 
 

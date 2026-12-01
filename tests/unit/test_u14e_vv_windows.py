@@ -249,3 +249,69 @@ def test_lm_basis_refuses_a_core_off_a_closed_span(vv_substrate, core):
     space = window_from_shells(mol, mf, (("2p", 3),), leaky, SECTOR).space
     with pytest.raises(ValueError, match="core block is not rotation-closed"):
         lm_basis(vv_substrate, space)
+
+
+# ------------------------------------------- the tied radial and the metric check
+
+from vv.windows import (_agrees_with_metric, l_by_metric,  # noqa: E402
+                        tie_radials)
+
+
+def test_an_m_untied_radial_rotation_breaks_closure_and_the_tie_restores_it(
+        vv_substrate):
+    # px's radial turned toward a virtual p partner alone: every column
+    # stays in its (l, m) sector, the closure meters read it,
+    # tie_radials measures it, and its projection closes the window
+    mol, s = vv_substrate.mol, vv_substrate.mf.get_ovlp()
+    space = visible_window(vv_substrate, (("2p", 3),), (2, 0)).space
+    mo, labels = lm_basis(vv_substrate, space)
+    a = space.ncore + [k for k, x in enumerate(labels[space.ncore:])
+                       if x == (1, 0)][0]            # the active px
+    j = [k for k, x in enumerate(labels)
+         if k >= space.ncore + space.ncas and x == (1, 0)][0]   # a virtual partner
+    mo = np.array(mo)
+    c, sn = np.cos(0.2), np.sin(0.2)
+    px = mo[:, a].copy()
+    mo[:, a] = c * px + sn * mo[:, j]
+    mo[:, j] = -sn * px + c * mo[:, j]
+    win = ActiveSpace(mo, space.ncore, space.ncas, space.sector)
+    assert max(win.closure(mol).values()) > 1e-3            # observed 4.0e-01
+    lab = lm_labels(mol, s, win.active)
+    assert lab == [(1, 0), (1, 1), (1, 2)]        # every column still l-pure
+    tied, dev = tie_radials(mol, s, win.active, lab)
+    assert dev > 1e-2                                      # observed 1.6e-01
+    mo = np.array(mo)                # ActiveSpace froze the matrix it holds
+    mo[:, space.ncore:space.ncore + space.ncas] = tied
+    again = ActiveSpace(mo, space.ncore, space.ncas, space.sector)
+    assert max(again.closure(mol).values()) < 1e-12
+    assert tie_radials(mol, s, again.active, lab)[1] < 1e-12
+    with pytest.raises(ValueError, match="not one per m"):
+        tie_radials(mol, s, again.active[:, :2], lab[:2])
+
+
+def test_the_label_selectors_cross_check_the_s_metric(vv_substrate):
+    # a column whose largest raw coefficient sits on an s AO while most
+    # of its S-weight lies in the d sector: the label says s, the metric
+    # says d -- the selectors' cross-check refuses it
+    mol, s = vv_substrate.mol, vv_substrate.mf.get_ovlp()
+    rows = lm_sectors(mol)
+    s_rows = rows[(0, 0)]
+    col = np.zeros(mol.nao)
+    col[s_rows[0]] = 1.0
+    assert dominant_labels(col[:, None], mol)[0].endswith("s")
+    assert l_by_metric(mol, col, s) == (0, pytest.approx(1.0, abs=1e-12))
+    _agrees_with_metric(mol, col, 0, "the clean column")
+    # the two most overlapping s shells set against each other: the raw
+    # coefficients stay the largest, the s weight falls under the d one
+    ss = s[np.ix_(s_rows, s_rows)].copy()
+    np.fill_diagonal(ss, 0.0)
+    i, j = np.unravel_index(np.argmax(np.abs(ss)), ss.shape)
+    col[s_rows[i]], col[s_rows[j]] = 1.0, -np.sign(ss[i, j])
+    col[rows[(2, 0)]] = 0.95
+    assert dominant_labels(col[:, None], mol)[0].endswith("s")
+    letter, weight = l_by_metric(mol, col, s)
+    assert letter == 2 and weight > 0.85                 # observed 0.9025
+    with pytest.raises(ValueError, match="label and the S-metric disagree"):
+        _agrees_with_metric(mol, col, 0, "the synthetic column")
+
+

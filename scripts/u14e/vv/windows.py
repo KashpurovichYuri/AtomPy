@@ -36,7 +36,7 @@ from atomterm.cells import CellKey, key_core, lane_core, window_columns
 from atomterm.cases import lane_substrate
 from atomterm.operators import window_closure
 from atomterm.windows import (build_full_mo, lm_sectors, lowdin,
-                              occupied_core_idx)
+                              occupied_core_idx, shell_weights)
 
 from vv.reference import Substrate
 from vv.symmetry import orthonormal_per_irrep
@@ -393,6 +393,99 @@ def lm_basis(sub: Substrate, space: ActiveSpace,
     return mo, ([None] * ncore + list(labels) + tail_labels)
 
 
+def l_by_metric(mol, col, s=None) -> tuple[int, float]:
+    """The angular momentum holding most of a column's S-weight, and
+    that weight (:func:`shell_weights` over the whole column; 1 for an
+    S-orthonormal column inside one l sector) -- the label-free twin of
+    the dominant-AO reading (:func:`dominant_labels`)."""
+    s = mol.intor("int1e_ovlp") if s is None else s
+    names, w = shell_weights(mol, np.asarray(col, dtype=float)[:, None], s)
+    k = int(np.argmax(w[0, :]))          # w[i, k]: column i's weight on l_k
+    return "spdfgh".index(names[k]), float(w[0, k])
+
+
+def _agrees_with_metric(mol, col, l: int, what: str,
+                        floor: float = 0.9) -> None:
+    """Refuse a column whose dominant AO LABEL names the angular
+    momentum ``l`` while the S-metric projector puts less than
+    ``floor`` of its norm there -- a label read off the largest raw
+    coefficient misnames a column whose weight spreads over the
+    primitives of another shell."""
+    l_metric, weight = l_by_metric(mol, col)
+    if l_metric != l or weight < floor:
+        raise ValueError(
+            f"{what} is {l}-dominant by its largest AO coefficient but "
+            f"carries {weight:.3f} of its S-norm in the l = {l_metric} "
+            f"sector (declared: l = {l}, at least {floor:g}) -- the "
+            f"label and the S-metric disagree")
+
+
+def tie_radials(mol, s, act, labels) -> tuple[np.ndarray, float]:
+    """The active block with every l shell's radial TIED over its m
+    partners -- ONE radial function per l, shared by the shell's 2l+1
+    columns -- and how far the block lay from that form.
+
+    An orbital rotation that turns each m's radial by its own angle
+    leaves every column l-pure and the sector labels intact, yet breaks
+    the window's rotational closure ([P, L] != 0); only a COMPLETE
+    term's ensemble makes the optimizer keep the tie by itself.  This
+    is the projection back onto the tied manifold: per l shell (one
+    column per m required) the columns' radial coefficient vectors are
+    replaced by their mean and each column is renormalized -- columns
+    of different (l, m) sectors never overlap, so nothing else moves.
+
+    Parameters
+    ----------
+    mol : the molecule (the (l, m) sectors and their shell order).
+    s : (nao, nao) the overlap.
+    act : (nao, ncas) the active columns, each in one (l, m) sector.
+    labels : the columns' ``(l, m)`` sectors
+        (:func:`lm_labels` / :func:`lm_basis`).
+
+    Returns
+    -------
+    ``(tied, deviation)`` -- the tied block and the root-sum-square, in
+    the shell's S-metric, of the radial coefficients' spread over m (0
+    for a tied block; invariant under a gauge rotation within the
+    shell).
+
+    Raises
+    ------
+    ValueError : a column outside one (l, m) sector; an l shell without
+        exactly one column per m (several radials per l, or an
+        incomplete m-set).
+    """
+    act = np.asarray(act, dtype=float)
+    sectors = lm_sectors(mol)
+    out = act.copy()
+    by_l = {}
+    for k, lab in enumerate(labels):
+        if lab is None:
+            raise ValueError(f"active column {k} lies outside one (l, m) "
+                             f"sector: no radial to tie")
+        by_l.setdefault(lab[0], []).append((lab[1], k))
+    worst = 0.0
+    for l, cols in by_l.items():
+        cols.sort()
+        if [m for m, _k in cols] != list(range(2 * l + 1)):
+            raise ValueError(
+                f"the l = {l} shell carries columns at m = "
+                f"{[m for m, _k in cols]}, not one per m: tying needs "
+                f"exactly one radial per l")
+        rows = sectors[(l, l)]
+        coef = np.array([[act[sectors[(l, m)][mu], k] for m, k in cols]
+                         for mu in range(len(rows))])       # (members, m)
+        spread = coef - coef.mean(axis=1)[:, None]
+        sl = s[np.ix_(rows, rows)]                  # one metric for every m
+        worst = max(worst, float(np.sqrt(
+            np.real(np.trace(spread.T @ sl @ spread)))))
+        for m, k in cols:
+            out[sectors[(l, m)], k] = coef.mean(axis=1)
+    for k in range(out.shape[1]):                   # norms moved by O(dev^2)
+        out[:, k] /= np.sqrt(float(out[:, k] @ s @ out[:, k]))
+    return out, worst
+
+
 def dominant_labels(act, mol) -> list[str]:
     """Each column's dominant AO label (its largest raw coefficient)."""
     labels = mol.ao_labels()
@@ -585,7 +678,9 @@ def pair_mo(mol, mf, ncore: int) -> tuple[int, np.ndarray]:
             f"the valence s column is not unique: the occupied "
             f"non-core columns {hits} are s-dominated -- the "
             f"identification needs the character spans, not the labels")
-    return hits[0], np.asarray(mf.mo_coeff)[:, hits[0]]
+    mo = np.asarray(mf.mo_coeff)
+    _agrees_with_metric(mol, mo[:, hits[0]], 0, f"occupied column {hits[0]}")
+    return hits[0], mo[:, hits[0]]
 
 
 def s_column(act, mol) -> int:
@@ -596,11 +691,13 @@ def s_column(act, mol) -> int:
     ------
     ValueError : the block's s sector is not exactly one column.
     """
+    act = np.asarray(act, dtype=float)
     hits = [j for j, lab in enumerate(dominant_labels(act, mol))
             if re.fullmatch(r"\d+s", lab)]
     if len(hits) != 1:
         raise ValueError(f"the window's s sector is {len(hits)} columns "
                          f"({hits}) -- this composition needs one s radial")
+    _agrees_with_metric(mol, act[:, hits[0]], 0, f"active column {hits[0]}")
     return hits[0]
 
 

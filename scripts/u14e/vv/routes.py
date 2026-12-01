@@ -89,6 +89,7 @@ solved window; ``_cold_enough`` / ``_trap`` / ``_tracked_level`` --
 the trap check.
 """
 
+import os
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -101,11 +102,12 @@ from atomterm.core import closed_shell_core_energy
 from atomterm.detbasis import sector_dimension
 from atomterm.irreps import orb_irreps
 from atomterm.operators import active_space_integrals, window_closure
-from atomterm.windows import mask_radial_rotations
+from atomterm.windows import lowdin, mask_radial_rotations
 
 from vv.meters import Meters
 from vv.pricing import price_classes, price_pyscf, resorted
-from vv.windows import ActiveSpace, lm_basis, lm_labels, orthonormalize
+from vv.windows import (ActiveSpace, lm_basis, lm_labels, orthonormalize,
+                        tie_radials)
 from vv.table import Route, Row, conv_of, fmt_range
 
 # the optimizer budget (the user's directive: "enable even 200 iters")
@@ -132,6 +134,8 @@ FULL_DIM = 20000    # determinants: up to this sector size a cold solve is
                      # component of an exactly degenerate term
 
 
+DENSE_SHARE = 0.25  # the share of the available memory an exact readout
+                    # (the dense Hamiltonian and LAPACK's workspace) may take
 SPIN_SHIFT = 1.0    # Eh per unit of S^2 - S(S+1): the held solver's
                    # penalty -- in the (5, 1) sector the septet sits
                    # 1.0 * (12 - 6) = 6 Eh above the held quintet
@@ -456,12 +460,48 @@ def assert_consistent(states, space=None, fold: str = "raw",
     return {"ortho": ortho, "residual": residual}
 
 
+def residual_norm(states, fold: str = "raw") -> float:
+    """The worst eigenvector residual ``||(H - E) Psi||`` over the
+    states (``Psi`` normalized; ``H`` the active-space Hamiltonian of
+    :func:`cas_hamiltonian`, in the solvers' core fold) -- the birth
+    certificate's second half.  ``<Psi|H|Psi> = E`` holds for a MIXTURE
+    of two roots whose stored energy is its own expectation;
+    ``||(H - E) Psi|| = 0`` only for an eigenvector.
+
+    Matrix-free through PySCF's own contractions, in the kernel's
+    convention (:func:`pyscf.fci.direct_spin1.energy`):
+    ``contract_2e`` over the raw chemist tensor is ``2 V + G`` (the
+    ordered products ``E_pq E_rs = E_pr,qs + delta_qr E_ps``), so
+    ``H = h + V`` reads ``contract_1e(h - G/2) + contract_2e(eri) / 2``
+    with ``G_ps = sum_q (pq|qs)`` -- its expectation is ``energy()``'s
+    to roundoff; the naive sum of both contractions is off by
+    ``V + G``.  Never a dense build."""
+    worst, hamiltonians, one_body = 0.0, {}, {}
+    for st in states:
+        key = id(st.mc.mo_coeff)
+        if key not in hamiltonians:
+            hamiltonians[key] = cas_hamiltonian(
+                st.mol, st.mf, st.active, st.core, fold)
+        h1, eri = hamiltonians[key]
+        if key not in one_body:
+            e4 = ao2mo.restore(1, np.asarray(eri), st.ncas)
+            one_body[key] = h1 - 0.5 * np.einsum("pqqs->ps", e4)
+        ci = np.asarray(st.ci)
+        d = fci.direct_spin1
+        h_psi = (d.contract_1e(one_body[key], ci, st.ncas, st.nelecas)
+                 + 0.5 * d.contract_2e(eri, ci, st.ncas, st.nelecas))
+        r = h_psi - st.e_cas * ci
+        worst = max(worst, float(np.linalg.norm(r) / np.linalg.norm(ci)))
+    return worst
+
+
 # ----------------------------------------------------------------- the births
 
 def _born(route, method, space, states, conv, ensemble=None) -> Solution:
     # each route's states are certified in its own solvers' core fold
     fold = "averaged" if route is Route.PINNED else "raw"
     cert = assert_consistent(states, space, fold)
+    cert["eigvec"] = residual_norm(states, fold)
     cert["core_leak"] = core_leak(space, states)
     return Solution(route, method, tuple(states), conv, ensemble, cert)
 
@@ -515,10 +555,41 @@ def _readout(mf, space, mo_coeff, nroots, ci0=None, exact=False,
         cas.fcisolver = fcisolver
     cas.fcisolver.nroots = nroots
     if exact:
-        cas.fcisolver.pspace_size = sector_dimension(space.ncas, *space.sector)
+        dim = sector_dimension(space.ncas, *space.sector)
+        _dense_fits(dim)
+        cas.fcisolver.pspace_size = dim
         cas.fcisolver.eig = _dense_eigh
     cas.kernel(ci0=ci0)
     return cas
+
+
+def _available_bytes() -> int:
+    """The memory the box can hand out now (0 where it cannot be read)."""
+    try:
+        return os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
+    except (ValueError, OSError, AttributeError):
+        return 0
+
+
+def _dense_fits(dim: int) -> float:
+    """The GiB an exact readout of ``dim`` determinants needs -- the
+    dense Hamiltonian and LAPACK's divide-and-conquer workspace, three
+    matrices of ``dim^2`` doubles.
+
+    Raises
+    ------
+    ValueError : it would take more than ``DENSE_SHARE`` of the
+        available memory (the Davidson readout is the alternative).
+    """
+    need = 3 * dim * dim * 8
+    have = _available_bytes()
+    if have and need > DENSE_SHARE * have:
+        raise ValueError(
+            f"the exact readout of {dim} determinants needs "
+            f"{need / 2**30:.1f} GiB, more than {DENSE_SHARE:g} of the "
+            f"{have / 2**30:.0f} GiB available -- a Davidson readout, or "
+            f"a bigger box")
+    return need / 2**30
 
 
 def _dense_eigh(op, x0=None, precond=None, **kwargs):
@@ -877,6 +948,49 @@ def held_solver(mol, sector, spin, shift=SPIN_SHIFT):
                                spin * (spin + 1))
 
 
+def _tied_rotator(mol, s, ncore, ncas, labels):
+    """PySCF's per-macro-cycle orbital rotation, followed by the tie of
+    every l shell's radial over its m partners
+    (:func:`vv.windows.tie_radials`): the ``tie=True`` optimizer walks
+    the m-tied manifold only -- the rotation a complete term's ensemble
+    keeps by its own invariance, held by construction."""
+    a, b = ncore, ncore + ncas
+
+    def rotate(mo, u, log=None):
+        out = np.array(np.asarray(mo) @ np.asarray(u))
+        out[:, a:b], _dev = tie_radials(mol, s, out[:, a:b],
+                                        labels[a:b])
+        # the tied columns sit in their (l, m) sectors: orthogonal to the
+        # core and to each other; only the virtual block, which shared
+        # their l subspaces, is re-orthonormalized on them
+        head, virt = out[:, :b], out[:, b:]
+        if virt.shape[1]:
+            for _ in range(2):
+                virt = virt - head @ (head.T @ s @ virt)
+            out[:, b:] = lowdin(virt, s)
+        return out
+
+    return rotate
+
+
+def _anisotropy(sub, mo, space) -> float | None:
+    """How far the active block of ``mo`` lies from the m-tied form
+    (:func:`vv.windows.tie_radials`), read in the block's lm-pure basis;
+    None where a shell carries more than one radial per l (no single
+    radial to tie)."""
+    ncore, ncas = space.ncore, space.ncas
+    win = ActiveSpace(np.asarray(mo), ncore, ncas, space.sector)
+    try:
+        mo_lm, labels = lm_basis(sub, win)
+        return tie_radials(sub.mol, sub.mf.get_ovlp(),
+                           np.asarray(mo_lm)[:, ncore:ncore + ncas],
+                           labels[ncore:ncore + ncas])[1]
+    except ValueError as err:
+        if "not one per m" in str(err):
+            return None
+        raise
+
+
 def _plain_twin(cas) -> object:
     """A PLAIN CASCI object carrying a held readout's own vectors and
     energies -- the object the states are born from and NEVPT prices.
@@ -897,7 +1011,7 @@ def _plain_twin(cas) -> object:
 # ------------------------------------------------------------------ the routes
 
 def radial_sa(sub, space, term, nroots, budget=BUDGET, level=0,
-              strict=True, spin=None) -> Solution:
+              strict=True, spin=None, tie=False) -> Solution:
     """The state average CONSTRAINED to the window's composition (the
     module docstring's radial route), the spin-held form included
     (``spin``): the production driver on the lm-pure sector basis
@@ -920,6 +1034,12 @@ def radial_sa(sub, space, term, nroots, budget=BUDGET, level=0,
     spin : the term's spin S, held against the sector's other spins
         (THE HELD ROUTE, the module docstring; default None: the plain
         solver, the window's lowest roots).
+    tie : after every macro cycle each l shell's radial is tied over
+        its m partners (:func:`_tied_rotator`) -- the radial
+        parameterization with ONE rotation per l instead of one per
+        (l, m); needs exactly one radial per l (default False: PySCF's
+        per-(l, m) rotations under the radial mask, which a complete
+        term's ensemble ties by its own invariance).
 
     Returns
     -------
@@ -939,7 +1059,9 @@ def radial_sa(sub, space, term, nroots, budget=BUDGET, level=0,
     ``parity`` ((min, max) over the tracked roots) and ``seed_parity``
     (False: the start window was not l-pure, so the seed read the
     term's two-key level); with ``spin``: ``purity`` ((max var L^2,
-    max var S^2) over the tracked roots).
+    max var S^2) over the tracked roots); ``anisotropy`` (the converged
+    active block's distance from the m-tied radial form; None where a
+    shell carries several radials per l).
 
     Raises
     ------
@@ -980,6 +1102,9 @@ def radial_sa(sub, space, term, nroots, budget=BUDGET, level=0,
         # two instances: the optimizer's and the readout's own
         mc_opts["fcisolver"] = held_solver(mol, space.sector, spin)
         readout_solver = held_solver(mol, space.sector, spin)
+    if tie:
+        mc_opts["rotate_mo"] = _tied_rotator(mol, mf.get_ovlp(),
+                                             space.ncore, space.ncas, labels)
     out = constrained_casscf(mf, space.ncas, space.sector, None, mo_full=mo,
                              mask=mask, weights=[1.0 / nroots] * nroots,
                              mc_opts=mc_opts)
@@ -1007,6 +1132,7 @@ def radial_sa(sub, space, term, nroots, budget=BUDGET, level=0,
         sol.certificate["seed_parity"] = bool(l_pure)
     sol.certificate["closure"] = max(window_closure(
         mol, sol.states[0].active).values())
+    sol.certificate["anisotropy"] = _anisotropy(sub, mo_out, space)
     if parity or spin is not None:
         m = Meters(mol, sol.states[0].active, sol.states[0].nelecas,
                    ls=_column_ls(mol, mf.get_ovlp(), sol.states[0].active))
@@ -1143,8 +1269,9 @@ def _pinned_states(sub, space, mo, term, roots, conv_tol) -> list:
     return states
 
 
-__all__ = ["BUDGET", "Priced", "PricedState", "SPIN_SHIFT", "Solution",
+__all__ = ["BUDGET", "DENSE_SHARE", "Priced", "PricedState", "SPIN_SHIFT",
+           "Solution",
            "State", "assert_consistent", "cas_hamiltonian",
            "energy_expectation", "free_casci", "free_casscf", "free_sa",
            "held_solver", "pinned_casci", "pinned_sa", "radial_sa",
-           "term_levels", "term_seed"]
+           "residual_norm", "term_levels", "term_seed"]

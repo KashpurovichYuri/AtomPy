@@ -677,3 +677,46 @@ def test_the_purity_separates_a_component_from_a_mixture(vv_substrate,
     var_l2, var_s2 = m.purity(mix)
     assert abs(var_l2 - (0.6 * 4.0 + 0.4 * 144.0 - 36.0)) < 1e-8   # 16.8
     assert var_s2 < 1e-10                           # both S = 1
+
+
+# ------------------------------- the eigenvector residual, the memory cap, the tie
+
+def test_the_residual_separates_an_eigenvector_from_a_mixture(vv_substrate,
+                                                              d_window):
+    # <Psi|H|Psi> = E holds for a MIXTURE whose stored energy is its own
+    # expectation (the certificate's first clause lets it through);
+    # ||(H - E) Psi|| refuses it -- for two roots, |Ea - Eb| / 2
+    assert free_casci(vv_substrate, d_window).certificate["eigvec"] < 1e-8   # observed 5.9e-10
+    states, _m = routes._cold(vv_substrate, d_window, d_window.mo, 28)
+    a, b = states[0], states[3]                 # two different levels
+    mix = copy.copy(a.mc)
+    mix.ci = (a.ci + b.ci) / np.sqrt(2.0)
+    mix.e_cas = energy_expectation(a.mol, a.mf, a.active, a.core,
+                                   a.nelecas, mix.ci)
+    assert assert_consistent([State(mix, 0)], d_window)["residual"] < 1e-12
+    res = routes.residual_norm([State(mix, 0)])
+    assert abs(res - abs(a.e_cas - b.e_cas) / 2) < 1e-6
+
+
+def test_the_exact_readout_refuses_beyond_the_memory_cap(vv_substrate, space,
+                                                         monkeypatch):
+    # three dim^2 doubles against a quarter of what is available
+    monkeypatch.setattr(routes, "_available_bytes", lambda: 512)
+    with pytest.raises(ValueError, match="GiB"):
+        routes._readout(vv_substrate.mf, space, space.mo, 3, exact=True)
+    monkeypatch.setattr(routes, "_available_bytes", lambda: 0)   # unknown
+    cas = routes._readout(vv_substrate.mf, space, space.mo, 3, exact=True)
+    assert int(np.atleast_1d(cas.e_cas).size) == 3
+
+
+def test_the_tied_parameterization_is_the_free_one_on_a_complete_ensemble(
+        vv_substrate, space11):
+    # the 1D ensemble is complete: the per-(l, m) mask keeps the tie by
+    # the ensemble's own invariance, and the tied parameterization
+    # lands the same optimum
+    plain = radial_sa(vv_substrate, space11, SINGLET, nroots=5, spin=0)
+    tied = radial_sa(vv_substrate, space11, SINGLET, nroots=5, spin=0,
+                     tie=True)
+    assert tied.ensemble == plain.ensemble                      # observed identical
+    assert plain.certificate["anisotropy"] < 1e-12                # observed 3.2e-16
+    assert tied.certificate["anisotropy"] < 1e-12                 # observed 0.0

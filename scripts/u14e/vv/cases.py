@@ -48,14 +48,15 @@ import numpy as np
 
 from atomterm.basis import series_window
 from atomterm.core import purified_core_orbitals
-from atomterm.windows import build_full_mo, occupied_core_idx
+from atomterm.windows import build_full_mo, l_per_row, occupied_core_idx
 
 from vv.channels import CHANNELS, channel_block
 from vv.reference import Substrate
 from vv.routes import free_sa
 from vv.table import LADDER_MIN
 from vv.windows import (ActiveSpace, Built, composition_lines,
-                        window_6_13_r1, window_from_key, window_from_shells,
+                        orthogonalize, pair_mo, window_6_13_r1,
+                        window_from_key, window_from_shells,
                         window_with_channels)
 
 TERM = (8, "u")               # the declared term: L = 8, ungerade
@@ -127,6 +128,7 @@ class Case:
 SHELLS_412 = (("10f", 7), ("13d", 5))
 SHELLS_415 = SHELLS_412 + (("14p", 3),)
 SECTOR_4 = (4, 0)             # the 5f3 6d1 configuration, Ms = 2
+SECTOR_6 = (5, 1)             # 5f3 6d1 7s2 with the 7s2 pair active: Ms = 2
 
 ADDR = {
     "(4,16)": "u14e_10f13d14p7s_4-0_casci_ao_-_pur_avg",
@@ -155,6 +157,44 @@ def visible_window(sub: Substrate, shells, sector) -> Built:
     ncore = core_pairs(sub, sector)
     core = purified_core_orbitals(sub.mol, sub.mf, ncore)[0]
     return window_from_shells(sub.mol, sub.mf, shells, core, sector)
+
+
+def window_6_13_m(sub: Substrate) -> Built:
+    """The (6,13)m window: the minimal family's base (the converged
+    (4,12)m active block) beside the reference's closed s pair -- its
+    pure-s sector -- on the purified 4-pair core (sector (5, 1), Ms = 2).
+
+    Raises
+    ------
+    ValueError : the reference's s pair is no closed s pair (it keeps
+        less than 90% of its S-norm in the s sector); the
+        :func:`vv.windows.pair_mo` / ``lowdin`` refusals.
+    """
+    mol, mf = sub.mol, sub.mf
+    base = converged_base(sub)
+    ncore = core_pairs(sub, SECTOR_6)
+    core = purified_core_orbitals(mol, mf, ncore)[0]
+    s = mf.get_ovlp()
+    j, v = pair_mo(mol, mf, ncore)
+    v = np.asarray(v, dtype=float)
+    s_rows = np.flatnonzero(l_per_row(mol) == 0)
+    pure = np.zeros_like(v)
+    pure[s_rows] = v[s_rows]
+    kept = float(pure @ s @ pure)
+    if not 0.9 < kept < 1.1:
+        raise ValueError(f"the reference's s pair keeps {kept:.4f} of its "
+                         f"S-norm in the s sector -- not a closed s pair")
+    pure /= np.sqrt(kept)
+    act = base.space.active
+    pair = orthogonalize(pure[:, None], act, s)
+    mo = build_full_mo(mf, occupied_core_idx(mf, ncore),
+                       np.hstack([act, pair]), c_core=core)
+    report = tuple(base.report) + (
+        f"s channel: the reference's closed s pair (occupied column {j}, "
+        f"occ {mf.mo_occ[j]:.1f}), its pure-s sector (the pair keeps "
+        f"{kept:.6f} of its S-norm there); the base's {act.shape[1]} "
+        f"columns beside it; {ncore} core pairs",)
+    return Built(ActiveSpace(mo, ncore, act.shape[1] + 1, SECTOR_6), report)
 
 
 # ------------------------------------------------- the minimal family
@@ -295,7 +335,8 @@ def select_cases(tags=()) -> list[Case]:
 
 
 __all__ = ["ADDR", "CASES", "Case", "D_BLOCK", "F_BLOCK", "L2_L9",
-           "L2_TERM", "MIN_TOKENS", "NROOTS", "SECTOR_4", "S2_QUINTET",
-           "S2_SEPTET", "SHELLS_412", "SHELLS_415", "TERM", "channels_of",
-           "converged_base", "core_pairs", "minimal_window",
-           "select_cases", "visible_window", "window_6p_r1"]
+           "L2_TERM", "MIN_TOKENS", "NROOTS", "SECTOR_4", "SECTOR_6",
+           "S2_QUINTET", "S2_SEPTET", "SHELLS_412", "SHELLS_415", "TERM",
+           "channels_of", "converged_base", "core_pairs", "minimal_window",
+           "select_cases", "visible_window", "window_6_13_m",
+           "window_6p_r1"]

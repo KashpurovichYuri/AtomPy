@@ -1,0 +1,85 @@
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+
+===== the start windows, frozen: the independent cold spectra =====
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828
+      [_readout] 1 s
+      [_readout] 1 s
+  the base (4,12)m [5f, 6d; the 7s^2 pair in the frozen core] (495 roots of 495 determinants, 4 s):
+    level    0, roots    0..  16 (17)     5L-:   -41.889 mEh  spread 0.0010 | <L2>  72.0000.. 72.0000 var 1.3e-06 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.00 f 3.00 | leading d1 f3 1.000
+    level    1, roots   17..  31 (15)     5K-:   -32.064 mEh  spread 0.0003 | <L2>  56.0000.. 56.0000 var 1.2e-06 | <S2> 6.0..6.0 var 1.4e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.00 f 3.00 | leading d1 f3 1.000
+    level    2, roots   32..  42 (11)     5H-:    -8.458 mEh  spread 0.0003 | <L2>  30.0000.. 30.0000 var 5.4e-07 | <S2> 6.0..6.0 var 2.8e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.01 f 2.99 | leading d1 f3 0.995
+    level    3, roots   43..  47 ( 5)     5D-:    -1.577 mEh  spread 0.0004 | <L2>   6.0000..  6.0000 var 1.9e-07 | <S2> 6.0..6.0 var 7.1e-15 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.00 f 3.00 | leading d1 f3 0.998
+    level    4, roots   48..  64 (17)     5L+:    +7.659 mEh  spread 0.0032 | <L2>  72.0000.. 72.0000 var 4.5e-06 | <S2> 6.0..6.0 var 2.1e-14 | parity +1.0000..+1.0000 | s 0.00 p 0.00 d 2.00 f 2.00 | leading d2 f2 1.000
+    level    5, roots   65..  73 ( 9)     5G-:   +16.368 mEh  spread 0.0003 | <L2>  20.0000.. 20.0000 var 5.4e-06 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.00 f 3.00 | leading d1 f3 0.998
+    level    6, roots   74..  82 ( 9)     5G-:   +20.685 mEh  spread 0.0004 | <L2>  20.0000.. 20.0000 var 3.6e-05 | <S2> 6.0..6.0 var 2.8e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.05 f 2.95 | leading d1 f3 0.973
+    level    7, roots   83..  95 (13)     5I+:   +21.374 mEh  spread 0.0012 | <L2>  42.0000.. 42.0000 var 2.6e-05 | <S2> 6.0..6.0 var 2.1e-14 | parity +1.0000..+1.0000 | s 0.00 p 0.00 d 1.99 f 2.01 | leading d2 f2 0.994
+    level    8, roots   96.. 108 (13)     5I-:   +23.001 mEh  spread 0.0006 | <L2>  42.0000.. 42.0000 var 2.4e-06 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.14 f 2.86 | leading d1 f3 0.930
+    level    9, roots  109.. 121 (13)     5I-:   +28.110 mEh  spread 0.0019 | <L2>  42.0000.. 42.0000 var 2.4e-06 | <S2> 6.0..6.0 var 7.1e-15 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.03 f 2.97 | leading d1 f3 0.984
+    level   10, roots  122.. 134 (13)     5I+:   +29.496 mEh  spread 0.0023 | <L2>  42.0000.. 42.0000 var 2.1e-06 | <S2> 6.0..6.0 var 2.1e-14 | parity +1.0000..+1.0000 | s 0.00 p 0.00 d 0.86 f 3.14 | leading f4 0.571
+    level   11, roots  135.. 145 (11)     5H-:   +49.627 mEh  spread 0.0006 | <L2>  30.0000.. 30.0000 var 4.5e-06 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.06 f 2.94 | leading d1 f3 0.972
+    level   12, roots  146.. 146 ( 1)     5S+:   +53.512 mEh  spread 0.0000 | <L2>   0.0000..  0.0000 var 6.9e-06 | <S2> 6.0..6.0 var 0.0e+00 | parity +1.0000..+1.0000 | s 0.00 p 0.00 d 0.86 f 3.14 | leading f4 0.571
+    level   13, roots  147.. 153 ( 7)     5F+:   +55.278 mEh  spread 0.0016 | <L2>  12.0000.. 12.0000 var 1.2e-05 | <S2> 6.0..6.0 var 0.0e+00 | parity +1.0000..+1.0000 | s 0.00 p 0.00 d 1.04 f 2.96 | leading d2 f2 0.522
+    level   14, roots  154.. 160 ( 7)     5F-:   +56.570 mEh  spread 0.0008 | <L2>  12.0000.. 12.0000 var 1.5e-05 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.07 f 2.93 | leading d1 f3 0.967
+    level   15, roots  161.. 169 ( 9)     5G+:   +58.090 mEh  spread 0.0009 | <L2>  20.0000.. 20.0000 var 6.0e-05 | <S2> 6.0..6.0 var 1.4e-14 | parity +1.0000..+1.0000 | s 0.00 p 0.00 d 1.90 f 2.10 | leading d2 f2 0.951
+    level   16, roots  170.. 174 ( 5)     5D+:   +59.548 mEh  spread 0.0007 | <L2>   6.0000..  6.0000 var 2.1e-04 | <S2> 6.0..6.0 var 0.0e+00 | parity +1.0000..+1.0000 | s 0.00 p 0.00 d 1.97 f 2.03 | leading d2 f2 0.981
+    level   17, roots  175.. 177 ( 3)     5P-:   +59.774 mEh  spread 0.0002 | <L2>   2.0000..  2.0000 var 2.0e-04 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.15 f 2.85 | leading d1 f3 0.925
+    level   18, roots  178.. 192 (15)     5K+:   +61.472 mEh  spread 0.0029 | <L2>  56.0000.. 56.0000 var 6.0e-04 | <S2> 6.0..6.0 var 2.8e-14 | parity +1.0000..+1.0000 | s 0.00 p 0.00 d 2.00 f 2.00 | leading d2 f2 1.000
+    level   19, roots  193.. 203 (11)     5H+:   +62.610 mEh  spread 0.0015 | <L2>  30.0000.. 30.0000 var 6.4e-04 | <S2> 6.0..6.0 var 2.1e-14 | parity +1.0000..+1.0000 | s 0.00 p 0.00 d 2.00 f 2.00 | leading d2 f2 1.000
+    level   20, roots  204.. 216 (13)     5I+:   +70.896 mEh  spread 0.0029 | <L2>  42.0000.. 42.0000 var 1.2e-05 | <S2> 6.0..6.0 var 1.4e-14 | parity +1.0000..+1.0000 | s 0.00 p 0.00 d 1.99 f 2.01 | leading d2 f2 0.996
+    level   21, roots  217.. 221 ( 5)     5D-:   +74.423 mEh  spread 0.0009 | <L2>   6.0000..  6.0000 var 7.7e-06 | <S2> 6.0..6.0 var 0.0e+00 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.04 f 2.96 | leading d1 f3 0.980
+    level   22, roots  222.. 230 ( 9)     5G+:   +76.217 mEh  spread 0.0010 | <L2>  20.0000.. 20.0000 var 1.5e-05 | <S2> 6.0..6.0 var 4.3e-14 | parity +1.0000..+1.0000 | s 0.00 p 0.00 d 1.10 f 2.90 | leading d2 f2 0.548
+    level   23, roots  231.. 239 ( 9)     5G-:   +78.327 mEh  spread 0.0007 | <L2>  20.0000.. 20.0000 var 5.9e-06 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.12 f 2.88 | leading d1 f3 0.938
+    level   24, roots  240.. 248 ( 9)     5G-:   +86.848 mEh  spread 0.0011 | <L2>  20.0000.. 20.0000 var 1.4e-06 | <S2> 6.0..6.0 var 7.1e-15 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.10 f 2.90 | leading d1 f3 0.950
+    level   25, roots  249.. 255 ( 7)     5F-:   +91.086 mEh  spread 0.0018 | <L2>  12.0000.. 12.0000 var 4.0e-06 | <S2> 6.0..6.0 var 1.4e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.18 f 2.82 | leading d1 f3 0.911
+    level   26, roots  256.. 262 ( 7)     5F+:   +93.433 mEh  spread 0.0011 | <L2>  12.0000.. 12.0000 var 3.2e-05 | <S2> 6.0..6.0 var 7.1e-15 | parity +1.0000..+1.0000 | s 0.00 p 0.00 d 1.72 f 2.28 | leading d2 f2 0.862
+    level   27, roots  263.. 267 ( 5)     5D-:   +94.222 mEh  spread 0.0005 | <L2>   6.0000..  6.0000 var 2.4e-05 | <S2> 6.0..6.0 var 7.1e-15 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.13 f 2.87 | leading d1 f3 0.935
+    level   28, roots  268.. 276 ( 9)     5G+:   +97.076 mEh  spread 0.0007 | <L2>  20.0000.. 20.0000 var 4.5e-06 | <S2> 6.0..6.0 var 7.1e-15 | parity +1.0000..+1.0000 | s 0.00 p 0.00 d 1.90 f 2.10 | leading d2 f2 0.951
+    level   29, roots  277.. 287 (11)     5H-:   +99.822 mEh  spread 0.0014 | <L2>  30.0000.. 30.0000 var 8.9e-06 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 1.07 f 2.93 | leading d1 f3 0.965
+    (33 further level(s) not printed)
+      [_readout] 40 s
+  the start (6,13)m [base + the 7s pair] (300 roots of 16731 determinants, 192 s):
+    level    0, roots    0..  18 (19)     7M-:   -59.958 mEh  spread 0.0018 | <L2>  90.0000.. 90.0000 var 9.7e-07 | <S2> 12.0..12.0 var 5.7e-14 | parity -1.0000..-1.0000 | s 1.00 p 0.00 d 2.00 f 3.00 | leading s1 d2 f3 1.000
+    level    1, roots   19..  35 (17)     5L-:   -51.320 mEh  spread 0.0009 | <L2>  72.0000.. 72.0000 var 1.4e-06 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 1.89 p 0.00 d 1.11 f 3.00 | leading s2 d1 f3 0.900
+    level    2, roots   36..  50 (15)     5K-:   -40.033 mEh  spread 0.0004 | <L2>  56.0000.. 56.0000 var 1.6e-06 | <S2> 6.0..6.0 var 3.6e-14 | parity -1.0000..-1.0000 | s 1.92 p 0.00 d 1.08 f 3.00 | leading s2 d1 f3 0.934
+    level    3, roots   51..  69 (19)     5M-:   -18.482 mEh  spread 0.0016 | <L2>  90.0000.. 90.0000 var 6.9e-06 | <S2> 6.0..6.0 var 1.4e-14 | parity -1.0000..-1.0000 | s 0.99 p 0.00 d 2.01 f 3.00 | leading s1 d2 f3 0.991
+    level    4, roots   70..  86 (17)     7L+:   -17.920 mEh  spread 0.0026 | <L2>  72.0000.. 72.0000 var 5.5e-06 | <S2> 12.0..12.0 var 8.5e-14 | parity +1.0000..+1.0000 | s 1.00 p 0.00 d 2.78 f 2.22 | leading s1 d3 f2 0.888
+    level    5, roots   87..  97 (11)     5H-:   -16.759 mEh  spread 0.0003 | <L2>  30.0000.. 30.0000 var 3.8e-06 | <S2> 6.0..6.0 var 1.4e-14 | parity -1.0000..-1.0000 | s 1.93 p 0.00 d 1.08 f 2.99 | leading s2 d1 f3 0.935
+    level    6, roots   98.. 110 (13)     7I-:   -14.215 mEh  spread 0.0016 | <L2>  42.0000.. 42.0000 var 4.4e-06 | <S2> 12.0..12.0 var 5.7e-14 | parity -1.0000..-1.0000 | s 1.00 p 0.00 d 2.00 f 3.00 | leading s1 d2 f3 0.997
+    level    7, roots  111.. 115 ( 5)     5D-:    -8.488 mEh  spread 0.0004 | <L2>   6.0000..  6.0000 var 4.4e-07 | <S2> 6.0..6.0 var 7.1e-15 | parity -1.0000..-1.0000 | s 1.95 p 0.00 d 1.06 f 2.99 | leading s2 d1 f3 0.954
+    level    8, roots  116.. 132 (17)     5L-:    -4.549 mEh  spread 0.0006 | <L2>  72.0000.. 72.0000 var 1.8e-06 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 1.06 p 0.00 d 1.94 f 3.00 | leading s1 d2 f3 0.937
+    level    9, roots  133.. 149 (17)     5L+:    -1.180 mEh  spread 0.0033 | <L2>  72.0000.. 72.0000 var 7.5e-06 | <S2> 6.0..6.0 var 1.4e-14 | parity +1.0000..+1.0000 | s 1.89 p 0.00 d 2.10 f 2.01 | leading s2 d2 f2 0.910
+    level   10, roots  150.. 164 (15)     7K-:    +5.861 mEh  spread 0.0029 | <L2>  56.0000.. 56.0000 var 2.6e-04 | <S2> 12.0..12.0 var 1.1e-13 | parity -1.0000..-1.0000 | s 1.00 p 0.00 d 2.00 f 3.00 | leading s1 d2 f3 0.997
+    level   11, roots  165.. 173 ( 9)     5G-:    +6.137 mEh  spread 0.0004 | <L2>  20.0000.. 20.0000 var 2.4e-06 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 1.87 p 0.00 d 1.13 f 3.00 | leading s2 d1 f3 0.884
+    (10 further level(s) not printed)
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828; 7s: k=1 of 3 bands, discarded 0.0001, capture 0.2716-0.7094
+      [_readout] 37 s
+  the start (6,13)@r1 (300 roots of 16731 determinants, 112 s):
+    level    0, roots    0..  16 (17)     5L+:  +140.527 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 var 2.7e-12 | <S2> 6.0..6.0 var 2.8e-14 | parity +1.0000..+1.0000 | s 1.92 p 0.00 d 2.08 f 2.00 | leading s2 d2 f2 0.941
+    level    1, roots   17..  29 (13)     5I+:  +151.923 mEh  spread 0.0000 | <L2>  42.0000.. 42.0000 var 4.5e-13 | <S2> 6.0..6.0 var 7.1e-15 | parity +1.0000..+1.0000 | s 1.93 p 0.00 d 2.07 f 2.00 | leading s2 d2 f2 0.946
+    level    2, roots   30..  46 (17)     7L+:  +156.062 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 var 1.8e-12 | <S2> 12.0..12.0 var 5.7e-14 | parity +1.0000..+1.0000 | s 1.00 p 0.00 d 2.99 f 2.01 | leading s1 d3 f2 0.996
+    level    3, roots   47..  61 (15)     5K+:  +165.480 mEh  spread 0.0000 | <L2>  56.0000.. 56.0000 var 1.4e-12 | <S2> 6.0..6.0 var 1.4e-14 | parity +1.0000..+1.0000 | s 1.91 p 0.00 d 2.08 f 2.00 | leading s2 d2 f2 0.934
+    level    4, roots   62..  76 (15)     7K+:  +167.817 mEh  spread 0.0000 | <L2>  56.0000.. 56.0000 var 1.4e-12 | <S2> 12.0..12.0 var 2.8e-14 | parity +1.0000..+1.0000 | s 1.00 p 0.00 d 3.00 f 2.00 | leading s1 d3 f2 0.996
+    level    5, roots   77..  89 (13)     5I+:  +168.584 mEh  spread 0.0000 | <L2>  42.0000.. 42.0000 var 9.1e-13 | <S2> 6.0..6.0 var 2.8e-14 | parity +1.0000..+1.0000 | s 1.62 p 0.00 d 2.37 f 2.01 | leading s2 d2 f2 0.663
+    level    6, roots   90.. 100 (11)     5H+:  +169.182 mEh  spread 0.0000 | <L2>  30.0000.. 30.0000 var 2.3e-13 | <S2> 6.0..6.0 var 1.4e-14 | parity +1.0000..+1.0000 | s 1.81 p 0.00 d 2.19 f 2.00 | leading s2 d2 f2 0.833
+    level    7, roots  101.. 109 ( 9)     5G+:  +173.730 mEh  spread 0.0000 | <L2>  20.0000.. 20.0000 var 1.1e-13 | <S2> 6.0..6.0 var 7.1e-15 | parity +1.0000..+1.0000 | s 1.81 p 0.00 d 2.18 f 2.00 | leading s2 d2 f2 0.840
+    level    8, roots  110.. 114 ( 5)     5D+:  +175.386 mEh  spread 0.0000 | <L2>   6.0000..  6.0000 var 0.0e+00 | <S2> 6.0..6.0 var 1.4e-14 | parity +1.0000..+1.0000 | s 1.85 p 0.00 d 2.15 f 2.00 | leading s2 d2 f2 0.874
+    level    9, roots  115.. 127 (13)     7I+:  +184.303 mEh  spread 0.0000 | <L2>  42.0000.. 42.0000 var 4.5e-13 | <S2> 12.0..12.0 var 2.8e-14 | parity +1.0000..+1.0000 | s 1.00 p 0.00 d 3.00 f 2.01 | leading s1 d3 f2 0.991
+    level   10, roots  128.. 144 (17)     5L-:  +185.803 mEh  spread 0.0000 | <L2>  72.0000.. 72.0000 var 2.7e-12 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 1.93 p 0.00 d 1.07 f 3.00 | leading s2 d1 f3 0.946
+    level   11, roots  145.. 157 (13)     5I+:  +185.972 mEh  spread 0.0000 | <L2>  42.0000.. 42.0000 var 4.5e-13 | <S2> 6.0..6.0 var 2.8e-14 | parity +1.0000..+1.0000 | s 1.83 p 0.00 d 2.15 f 2.02 | leading s2 d2 f2 0.850
+    (13 further level(s) not printed)
+  [window] distilled 10f: k=1 of 1 bands, capture 0.8228-0.8339; 13d: k=1 of 1 bands, capture 0.9157-0.9157; 7s: k=1 of 3 bands, capture 0.2713-0.7097
+      [_readout] 37 s
+  the start (6,13) as built (300 roots of 16731 determinants, 112 s):
+    level    0, roots    0..   6 ( 7)     7F-: +1065.080 mEh  spread 0.0000 | <L2>  12.0000.. 12.0000 var 1.1e-13 | <S2> 12.0..12.0 var 5.7e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 4.99 f 1.00 | leading d5 f1 0.996
+    level    1, roots    7..  13 ( 7)     5F-: +1081.478 mEh  spread 0.0000 | <L2>  12.0000.. 12.0000 var 5.7e-14 | <S2> 6.0..6.0 var 1.4e-14 | parity -1.0000..-1.0000 | s 0.00 p 0.00 d 4.99 f 1.00 | leading d5 f1 0.995
+    level    2, roots   14..  26 (13)     5I-: +1126.854 mEh  spread 0.0000 | <L2>  42.0000.. 42.0000 var 9.1e-13 | <S2> 6.0..6.0 var 7.1e-15 | parity -1.0000..-1.0000 | s 0.02 p 0.00 d 4.97 f 1.00 | leading d5 f1 0.977
+    level    3, roots   27..  35 ( 9)     5G-: +1127.661 mEh  spread 0.0000 | <L2>  20.0000.. 20.0000 var 1.7e-13 | <S2> 6.0..6.0 var 7.1e-15 | parity -1.0000..-1.0000 | s 0.07 p 0.00 d 4.92 f 1.00 | leading d5 f1 0.930
+    level    4, roots   36..  40 ( 5)     5D-: +1129.564 mEh  spread 0.0000 | <L2>   6.0000..  6.0000 var 7.1e-15 | <S2> 6.0..6.0 var 7.1e-15 | parity -1.0000..-1.0000 | s 0.07 p 0.00 d 4.93 f 1.00 | leading d5 f1 0.936
+    level    5, roots   41..  55 (15)     5K-: +1132.447 mEh  spread 0.0000 | <L2>  56.0000.. 56.0000 var 9.1e-13 | <S2> 6.0..6.0 var 1.4e-14 | parity -1.0000..-1.0000 | s 0.04 p 0.00 d 4.96 f 1.00 | leading d5 f1 0.958
+    level    6, roots   56..  66 (11)     5H-: +1133.744 mEh  spread 0.0000 | <L2>  30.0000.. 30.0000 var 1.1e-13 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 0.05 p 0.00 d 4.95 f 1.00 | leading d5 f1 0.953
+    level    7, roots   67..  75 ( 9)     5G-: +1133.904 mEh  spread 0.0000 | <L2>  20.0000.. 20.0000 var 1.7e-13 | <S2> 6.0..6.0 var 7.1e-15 | parity -1.0000..-1.0000 | s 0.03 p 0.00 d 4.96 f 1.00 | leading d5 f1 0.964
+    level    8, roots   76..  82 ( 7)     5F-: +1134.001 mEh  spread 0.0000 | <L2>  12.0000.. 12.0000 var 1.1e-13 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 0.04 p 0.00 d 4.96 f 1.00 | leading d5 f1 0.959
+    level    9, roots   83..  93 (11)     5H-: +1136.263 mEh  spread 0.0000 | <L2>  30.0000.. 30.0000 var 2.3e-13 | <S2> 6.0..6.0 var 2.1e-14 | parity -1.0000..-1.0000 | s 0.05 p 0.00 d 4.94 f 1.00 | leading d5 f1 0.948
+    level   10, roots   94.. 100 ( 7)     5F-: +1138.658 mEh  spread 0.0000 | <L2>  12.0000.. 12.0000 var 1.1e-13 | <S2> 6.0..6.0 var 7.1e-15 | parity -1.0000..-1.0000 | s 0.13 p 0.00 d 4.86 f 1.00 | leading d5 f1 0.881
+    level   11, roots  101.. 105 ( 5)     5D-: +1138.981 mEh  spread 0.0000 | <L2>   6.0000..  6.0000 var 0.0e+00 | <S2> 6.0..6.0 var 7.1e-15 | parity -1.0000..-1.0000 | s 0.05 p 0.00 d 4.95 f 1.00 | leading d5 f1 0.954
+    (19 further level(s) not printed)
