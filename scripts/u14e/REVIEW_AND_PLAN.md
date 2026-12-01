@@ -1,486 +1,433 @@
-> **Status in this repository (2026-12-01).** An external review, written without PySCF or the rungs; received verbatim below. Verified here: map F14 (`wayfinder/map.md`) -- the three diagnostic defects confirmed against git history and fixed (284b0e4), the environment manifest (`logs/probe_u14e_manifest.log`), the (6,13)@r1 s-pair gate re-read 1.9207. Its phases were executed through the wave's tickets 47 + 49 (done and retired 2026-12-01: map F14-F16).
+# U14e: independent code review and staged research plan
 
-# U14e code review and step-by-step remediation plan
+**Review:** 2026-12-01, based on the uploaded `AtomPy-u14e-pure-5L.zip` snapshot.  
+**Primary evidence:** `scripts/u14e/term_correlation.json` (19 records),
+`vv.json`, `TERM_CORRELATION.md`, `VV.md`, the source implementation, tests,
+and logs. The audit report `CORRELATION_AUDIT.md` is reproduced entirely from
+that JSON. **No new PySCF calculation was run during this review**: this
+container has no PySCF and no archived `elements/U14e/rungs/rohf.chk`.
 
-**Review date:** 2026-12-01
-**Scope:** the source archive `AtomPy-master.zip`, especially `scripts/u14e/`, its
-`vv/` package, published `vv.json`, `VV.md`, relevant `src/atomterm/` interfaces,
-`tests/unit/test_u14e_*`, and retained experimental logs.
-**Status labels:** **CONFIRMED CODE DEFECT** = demonstrated from source;
-**CONFIRMED RESULT** = explicit in committed data/logs, not reproduced here;
-**RISK** = plausible code/physics concern requiring an executable test;
-**DESIGN CHANGE** = proposed, not implemented in the present patch.
+## Executive decision
 
-## Executive conclusions
+**Keep the currently working term-resolved CAS(6,13) solution. Do not start a
+CAS(6,N) ladder.** The next scientific questions are cheaper:
 
-1. A fixed high-spin projection is **not** a fixed spin quantum number.
-   The `(6,13)` free-SA calculation has `L² = 89.9987..89.9999` and
-   `S² = 12` in `vv.json`: this is approximately **⁷M** (`L=9`, `S=3`),
-   not target **⁵L** (`L²=72`, `S²=6`).  The `(5,1)` active sector fixes
-   `M_S=2` and admits both `S=2` and `S=3`.
-2. The free state average uses the **lowest 17 energy roots**
-   (`NROOTS=2*8+1`) and does not project them onto one LS term. For
-   `(6,13)` there can be **19 components** of a lower ⁷M term. The
-   algorithm may average only part of that different multiplet.
-3. Changing `plain` → `@r1` → `m` does not merely enlarge CAS: it changes
-   the radial source and sometimes the reference orbital basin. Compare
-   only matched orbital/source/term families before drawing convergence
-   conclusions.
-4. The largest share of the *absolute* SC-NEVPT2 correction in the
-   `(4,12)m` baseline is associated with perturber classes containing
-   an **inactive-shell hole**. This does not imply a unique physical
-   static/dynamic decomposition; see the companion protocol.
-5. Two population-reading defects, a ranking defect, and generator
-   presentation issues have been addressed conservatively in the supplied
-   changes. **No state-selection algorithm or scientific data have been
-   rewritten** without PySCF-based verification.
+1. What are the actual \(P(7s^0)\), \(P(7s^1)\), \(P(7s^2)\) and the
+   **joint** \((N_{5f},N_{6d},N_{7s})\) occupation-sector weights of the
+   spin-pure \(^{5}L^o\) state? Is the departure from 7s² principally
+   **single** or **double** promotion?
+2. How much does allowing those 7s-hole configurations lower the **same
+   LS term in the same fixed orbital basis**? Keep the s² sector restricted
+   in one CASCI and release it in another; avoid confounding with separate
+   orbital relaxations.
+3. Why do the `Sr` and `Sir` **external** NEVPT2 classes stabilize the
+   \(^{5}L^o\) state more than \(^{7}M^o\)? Inspect their norm and
+   effective energy behavior, then only *if technically supported* inspect
+   angular/radial contributions. Do not call a Koopmans class a 7s-energy.
 
-## 1. Reproducibility and work performed
+These answer the current physics more directly than another large orbital
+optimization. The source of truth remains the measured JSON; added output is
+**one lightweight offline Markdown report and one CSV**, not a second result
+database or a new analysis framework.
 
-### 1.1 Inspected sources
+## 1. What the current data really establish
 
-| Source | Inspection focus | Finding / follow-up |
-|---|---|---|
-| `vv/cases.py` | CAS vocabulary, initial windows, `NROOTS`, sectors, gates, `m` base cache | Exact LS not selected; `(6,13)` sector `(5,1)`; `m` is a converged-orbital family |
-| `vv/windows.py` | Orthogonality, closure, `lm_basis`, 7s handling, MO construction | Sphere-closure checks exist; `pair_mo`/`s_column` rely on dominant AO labels; add cross-check against projectors |
-| `vv/symmetry.py` | Metric D2h projectors and per-irrep purification | Metric projector formulation sound in intent; stress-test rank-deficient/zero-norm cases |
-| `vv/routes.py` | CI readout, solver routing, term seeding, tracking, orbital/CI coupling | `assert_consistent` tests an expectation-value match, not eigenvector residual; `free_sa` is root-index based |
-| `vv/pricing.py` | NEVPT2 policy, active occupation data, class pricing | AO/MO population fix in callers; PySCF global occupancy-threshold mutation poses concurrency/reentrancy risk |
-| `vv/table.py` | Row-schema, provenance, generated V&V table | Major `===` and minor `---` separators now distinguish method vs family/route; source of truth remains `vv.json` |
-| `vv/reference.py` | Trusted SCF checkpoint, D2h wrapper, anchors | Missing checkpoints block exact U14e rerun; loaded-rung identity check is not a full file hash |
-| `vv/channels.py` | HF virtual character selection and radial channel construction | Fixed virtual indices and l-purity thresholds are reference-specific; validate after a rung/basis update |
-| `vv/channel_map.py` | Band-character diagnostics | Optional `weights` multiply then normalize per orbital, so scale cancels; misleading/ineffective argument (not used by U14e driver) |
-| `vv/meters.py` | Many-electron L²/S² expectations | Correct conceptual diagnostic; invariance depends on orbital and model-space closure |
-| `vv/verdict.py` | Check/note ledger and exit status | Notes-only runs deliberately have no green verdict; appropriate if documented |
-| `u14e_vv_ladder.py` | Route execution, gates, NEVPT2, rows, multiprocessing | **CONFIRMED** AO density indexed by active MO column in `s_pair` gate; repaired |
-| `u14e_vv_screen.py` | Channel tests, default/as-solved pricing | **CONFIRMED** globally sorted NO occupation tail passed off as appended-channel populations; repaired |
-| `u14e_vv_variants.py` | Channel combinatorics, records, E_SA ranking | **CONFIRMED** nonconverged variants influenced `best` baseline; repaired; resume records lack base/parameters fingerprint |
-| `u14e_vv_orchestration.py` | Sequential legs and failure reporting | Coordinates legs; verification depends on underlying gated legs and unavailable checkpoints |
-| `u14e_vv_uhf.py` | Spin contamination, reference row | UHF contamination includes proper occupied-alpha/beta overlap; spin-break comparison uses separate reference class |
-| `probe_u14e_mom.py` | MOM occupancy probes | Research diagnostic, not directly part of `VV.md` row policy |
-| `probe_u14e_series.py` | Seeded density/series provenance | Research diagnostic; no production rewrite recommended |
-| `probe_u14e_spectrum.py` | Radial conditioning and orbital character | Research diagnostic; still dependent on reference checkpoint and basis conventions |
-| `vv.json`, `VV.md` | Published row/term/energy values | 94 records in the snapshot; mixed pricing and state conventions must be explicit |
-| `src/atomterm/perturb.py` | Eight class names, energy/norm interface | Class energy/norm output supports desired analysis; individual class energies are partition-dependent |
-| `src/atomterm/casscf.py`, `src/atomterm/windows.py` | Constrained optimization and radial mask API | Need new true spherical/radial parameter tying before claiming strict SO(3) invariance |
-| `tests/unit/test_u14e_vv_*.py` | Existing contracts and regression coverage | Added narrow regressions for occupation semantics, family separators, and convergence-aware ranking |
-| `summarize_historical_classes.py` and corresponding test | Historical class logs | Added PySCF-free parser that validates all eight class sums for both NEVPT2 pricing policies and exports class/group CSVs |
+### 1.1 One term, changed CAS: a partition/relaxation test
 
-**Execution limitation:** `python -m compileall` passes on the reviewed
-Python tree. PySCF is **not installed** in this environment, and the archive
-has no `elements/U14e/rungs/rohf.chk`; the full ROHF/CASCI/CASSCF/NEVPT2
-pipeline and chemistry-dependent tests could not run here. `vv.json` and logs
-are historical evidence, **not an independent numerical reproduction**.
+`5Lo@4-12m → 5Lo@6-13` (both at their own optimized windows, mEh):
 
-**Actual offline tests:** 22 test cases passed: the V&V table contracts
-and historical NEVPT2-class parser tests. Because the project-wide
-`tests/conftest.py` imports PySCF, this subset was executed with
-`pytest --noconftest` and a temporary in-process shim for only
-`vv.reference.rohf_energy`; the production chemistry adapter was *not*
-replaced or exercised. Compile checks passed, and local Markdown links
-were checked. `pytest -m fast` and all PySCF-dependent tests remain
-**NOT EXECUTED**, not passing.
-
-### 1.2 Scientific constants and conventions to preserve
-
-- The U ECP removes 78 core electrons. The retained model has **14 electrons**.
-- The ⁵L target has `S=2`, `L=8`, `S²=6`, and `L²=72`; one fixed `M_S=2`
-  block contains 17 `M_L` components for an unsplit term.
-- ⁷M has `S=3`, `L=9`, `S²=12`, `L²=90`, and **19** `M_L` components.
-- `plain` windows come from as-built shell/key recipes; `@r1` from
-  density-block radial sources; `m` starts from the free SA `(4,12)@r1`
-  **converged** active block, not the as-built CASCI window.
-- `m+s` appends an **unoccupied 8s-like channel** to four-electron CAS;
-  `(6,13)` releases the **occupied 7s pair** into the active space.
-- `pinned` refers to **D2h component symmetry**, not exact total `L`.
-- Table `free`/`radial` E_method is the first root, but `pinned` SA E_method
-  is a component mean; route-to-route delta comparisons therefore require care.
-- The table's `radial` NEVPT2 was priced with the active space **as solved**;
-  the other routes use PySCF's natural-orbital canonicalization policy.
-
-### 1.3 Independently validated historical class sums (offline)
-
-The new standard-library script `scripts/u14e/summarize_historical_classes.py`
-parses **archived**, not freshly computed, NEVPT2 class contributions from
-`logs/probe_u14e_e2_radials.log`. It validates the eight class energies
-against the recorded totals for each source and both pricing conventions.
-
-| Historical window | With inactive hole, default (mEh) | Without inactive hole, default (mEh) | E2 total, default (mEh) | E2 total, as-solved (mEh) |
-|---|---:|---:|---:|---:|
-| `base` | -334.2978 | -8.4205 | -342.7183 | -342.7183 |
-| `7p` | -335.1110 | -8.0499 | -343.1608 | -343.8545 |
-| `7d` | -309.7679 | -7.7310 | -317.4988 | -317.4988 |
-| `5f` | -325.3045 | -5.0541 | -330.3586 | -330.3586 |
-
-The `7p` policy change alone shifts E2 by **-0.6937 mEh**. Other
-expansions shift the inactive-hole group by tens of mEh. The class
-pattern supports a perturbative-space analysis, **not** a unique static/
-dynamic or orbital-shell correlation-energy decomposition.
-
-Run the offline audit from repository root with:
-
-```bash
-python scripts/u14e/summarize_historical_classes.py \
-  --log logs/probe_u14e_e2_radials.log \
-  --csv /tmp/u14e_classes.csv --summary-csv /tmp/u14e_groups.csv
-```
-
-## 2. Confirmed findings, evidence, and severity
-
-### P0 — incorrect electronic state being averaged in CAS(6,13)
-
-**Evidence:** `vv/cases.py` defines `TERM=(8,"u")`, `NROOTS=17`, and
-`(6,13)` active electrons `(5,1)`. `vv/routes.py:free_sa` applies uniform
-weights to the `nroots` **lowest** states, with no `L²/S²` filtering.
-`vv.json` row `sa-casscf|free@pur|(6,13)` has `L²=89.9987..89.9999`,
-`S²=12`; pinned `(6,13)` has `L²=71.9989..89.9987`, `S²=12`.
-
-**Interpretation:** these are not valid measurements of the target ⁵L
-SA-CASSCF energy. The free result is approximately ⁷M, and the pinned
-ensemble mixes orbital angular momentum sectors within a fixed wrong-spin
-sector. A 17-state selection applied to a 19-state multiplet is also not a
-rotationally complete ensemble. **Do not relabel or delete these observations**:
-mark them as alternative-term / diagnostic rows.
-
-**Independent retained probe:** `logs/probe_u14e_terms_6_13_terms.log` shows
-that `(6,13)m` (a distinct initial orbital space) starts with roots 0–18
-approximately ⁷M, `n_f=3,n_d=2,n_s=1`, and the following 17 roots of ⁵L.
-Some **seeded** ⁵L attempts subsequently end at the ⁷M energy or on an
-incomplete level. This is strong evidence for root tracking and actual
-configuration competition, not only an `L²` printing error.
-
-**Action:** build a term-selective, spin-adapted SA driver and an independent
-post-optimization cold-spectrum certificate. Allow explicit **excited-term**
-optimization when a different LS term lies below the desired ⁵L.
-
-### P0 — avoid classifying total NEVPT2 correction as 'the dynamic energy'
-
-**Evidence:** `README.md` in the archived version and
-`logs/probe_u14e_e2_radials.log` report `(4,12)m`,
-`E^(2)≈−342.7 mEh`; roughly `−334.3 mEh` comes from classes with an
-inactive hole, and `Sr+Srs≈−8.4 mEh` from classes without an inactive
-hole. These are **six versus two classes of external configurations**,
-not a partition of the exact many-electron correlation energy into unique
-physical mechanisms.
-
-**Action:** keep `E_CAS−E_ROHF` as **variational shift** (not `E_static`),
-name the perturbative contribution **external E2**, and add class-level and
-term-differential reporting under both orbital-partition policies.
-
-### P1 — AO versus MO density indexing: fixed
-
-**File:** `u14e_vv_ladder.py`, `case.s_pair` check.
-
-Original code indexed `mc.make_rdm1()` with the active-MO index produced by
-`s_column(space.active, mol)`. PySCF's `mc.make_rdm1()` is an **AO-basis**
-density. The index was therefore not the occupation of the s active orbital.
-It could silently pass/fail the `7s²` acceptance test incorrectly.
-
-**Implemented:** new `vv.pricing.orbital_populations(state)` computes the
-diagonal of the active spin-summed 1-RDM in the **as-solved active MO order**.
-The ladder gate now uses this value. This does **not** alter CI, CASSCF or E2.
-
-**Acceptance:** an explicit two-electron/two-orbital CI test demonstrates
-`orbital_populations=[0,2]` while sorted natural occupations are `[2,0]`.
-Repeat `s_pair` with the original trusted `(6,13)@r1` checkpoint.
-
-### P1 — sorted natural occupations mislabeled as channel populations: fixed
-
-**File:** `u14e_vv_screen.py`.
-
-The original screen used `r["occ"][-k:]` for the newly appended `k`
-channels. `r["occ"]` was sorted eigenvalues of the whole active 1-RDM,
-not values mapped to appended MO columns. Consequently channel occupancy
-claims were not justified by the measured object.
-
-**Implemented:** report `r["orbital_pops"][n0:]` and label them **as-solved
-MO occupations**. The globally sorted natural spectrum is retained as a
-separate diagnostic. **Re-run and correct prior channel interpretations**;
-there is no evidence that the underlying energies were wrong.
-
-### P1 — nonconverged candidates could define the size minimum: fixed
-
-**File:** `u14e_vv_variants.py`, `_rankable` / `_note`.
-
-Previously `_rankable` accepted a row satisfying term and configuration
-checks even if `conv` ended in `*`; the `best` baseline used those rows,
-while `_note` later explicitly refused to label those rows minimal.
-Thus a cycle-capped lower-energy candidate could distort the reported
-ranking of otherwise converged candidates.
-
-**Implemented:** `_rankable` now rejects cycle-capped and nonfinite-energy
-entries; regressions exercise both cases. For scientific comparability,
-future record schemas should store explicit convergence booleans, not
-infer status only from display text.
-
-### P1 — electronic-state validation is not equivalent to an energy expectation
-
-**File:** `vv/routes.py:assert_consistent`.
-
-The current test checks `|<Ψ|H|Ψ>−E_CAS|`. It is valuable for catching
-unmatched CI/orbital pairs, but **does not prove** `(H−E)Ψ=0`.
-For example, an excited-state mixture can have the correct expectation
-energy and a nonzero eigenvector residual.
-
-**Design change:** add a CI-residual norm from the same PySCF active
-Hamiltonian and explicit first-order CI convergence diagnostic. Avoid a
-costly dense Hamiltonian construction in production; validate the matrix-free
-implementation against exact small-CAS diagonalization first. Keep current
-orthogonality and energy tests as separate gates.
-
-### P1 — radial mask controls composition, not necessarily full SO(3)
-
-**Files:** `vv/routes.py:radial_sa`, `vv/windows.py:lm_basis`,
-`src/atomterm/windows.py:mask_radial_rotations`.
-
-Rotations are currently permitted **within each `(l,m)` sector**. This
-prevents changes of angular *character*, but independent radial mixing
-matrices for different `m` are not, by themselves, a spherical tensor
-transformation. A full-SO(3) scalar radial orbital optimization should tie
-the radial transformation parameters **across all `m` for each `l`**.
-
-**Design change:** derive a common radial rotation parameterization per
-multiplet, enforce identical transformations across angular partners,
-check active and inactive projectors commute with all angular generators,
-verify root degeneracy and zero commutators after each macro step. Do not
-claim the current route fails in every case; the existing measured closed
-examples are often highly accurate.
-
-### P1 — default vs as-solved NEVPT2 are scientifically different policies
-
-**Files:** `vv/pricing.py`, `vv/routes.py`, `u14e_vv_ladder.py`.
-
-The natural-orbital canonicalization prelude can place active orbitals
-with occupation below `FRAC_OCC_THRESHOLD` into a common ordering with
-external virtuals. The reported active *partition* can change although the
-CAS reference energy does not. `partition_as_solved()` temporarily writes
-the module-global `_pyscf_casci.FRAC_OCC_THRESHOLD=0.0` and restores it.
-
-**Risk:** this context manager is not thread-safe/reentrant in a shared
-Python interpreter. The present multiprocessing workers are separate
-processes, which reduces that risk but does not make the API safe for
-arbitrary shared use. Also, a correction difference of tens of mEh in a
-near-empty-channel comparison may be a pricing convention effect rather
-than an independent physical energy gain.
-
-**Action:** record threshold and both prices on the **same State**, use
-isolated workers for policy changes, test canonicalization and class sums
-against `mrpt.NEVPT(...).kernel()` for each policy, and report a
-`partition_changed` flag instead of silently comparing unlike routes.
-
-### P2 — two presentation levels in VV.md: fixed
-
-**Files:** `vv/table.py` (generator) and `VV.md` (generated artifact).
-
-Before this change only `===` split top-level method blocks. Now `===`
-separates method classes and `---` separates **route or window-source
-family** boundaries inside a class. A generated line is ten uniform cells;
-no computed result is changed and the store contains no separator rows.
-The markdown table has intentionally not been split into multiple tables,
-which would make the direct method scan less convenient.
-
-**Data-design follow-up:** add a small provenance/quality sidecar JSON or
-separate compact QA table rather than expanding VV.md to 20 columns. Include
-term ID, selected-root set, state-average weights, partition policy,
-`resorted`, closure, convergence, confidence, and reference identifier.
-
-### P2 — other risks to test, not yet edited
-
-- **Variant resume collisions.** `u14e_vv_variants.py:read_records()` keys by
-  `(stage,name)` and `--from` skips those names. Different `--base`, channel
-  definitions, PySCF versions, spin targets, or thresholds can reuse the
-  same name. Store a run fingerprint (input hash, base, window, route,
-  pricing policy, checkpoint hash, version) and refuse cross-fingerprint
-  resume rather than silently skipping.
-- **Spectral `added` metric.** `u14e_vv_variants.py:_added()` is the maximum
-  among the *lowest k globally sorted natural occupations*, not the
-  population of the appended channel. It has been documented accurately;
-  use the already calculated `nadd` / state-specific block density for
-  channel assignments. Remove or rename `added` in a versioned schema.
-- **MO character heuristics.** `vv/windows.py:pair_mo`, `s_column`, and
-  `vv/channels.py` use dominant AO labels / fixed virtual-column numbers.
-  They can be unstable when several radial functions of the same `l` mix.
-  Add S-metric projector weights, overlap tracking against a reference
-  orbital family, and a refusal on ambiguous candidates.
-- **Unbounded dense solve.** `vv/routes.py:FULL_DIM=20000` may trigger
-  memory-intensive dense matrices/eigendecompositions. Estimate memory
-  before choosing dense mode; offer configurable caps and symmetry-blocked
-  alternatives. Track *how many* roots were genuinely converged in a
-  Davidson fallback.
-- **Cached initial base.** `vv/cases.py:_BASE` keyed by `id(sub)` makes
-  accidental reuse difficult to diagnose in long-running/incremental
-  sessions. Key by a provenance/geometry/basis/reference fingerprint or
-  scope the cache to an explicit run object.
-- **Band weights argument.** `vv/channel_map.py:band_population` multiplies
-  each orbital's band weights by a scalar `weights[i]` and then normalizes
-  within the same orbital, mathematically canceling that scalar. Clarify
-  whether the API intends conditional band fractions or occupancy-weighted
-  populations; add a test, then change the formula/API accordingly.
-- **Shell-population meaning.** A diagonal block of the active 1-RDM gives
-  a meaningful block electron count only if the block membership is
-  tracked under the orbital optimization. For free CASSCF use projectors
-  on fixed atomic `l`/radial spans rather than assuming block indices
-  retain their initial meaning.
-- **Tests for near-degeneracy and term identity.** Add synthetic two-level
-  avoided-crossing tests, a 17-vs-19-root failure case, and an exact
-  `L²/S²` test under unitary changes within degenerate multiplets.
-- **Trusted checkpoints.** `load_reference()` checks electron count, spin
-  and AO count, but an AO-compatible basis/ECP change can evade those three
-  scalars. Store and verify hashes of ECP, basis, one-/two-electron input,
-  PySCF version and checkpoint when publishing reproducible claims.
-
-## 3. Re-evaluation of the energy evidence
-
-All quantities below come from **saved `vv.json`**, not a fresh run.
-Use only rows with a comparable LS term and pricing policy.
-
-The `sa-casscf|radial@pur` family relative to `(4,12)m` (mEh):
-
-| Window | ΔE_CAS/first-root | ΔE2 | Δ(E_CAS+E2) |
+| Difference (to − from) | ΔE_CAS | ΔE2, term mean | Δtotal |
 |---|---:|---:|---:|
-| `(4,13)m+s` | 0.000 | +0.029 | +0.029 |
-| `(4,15)m+p` | −0.648 | −1.136 | −1.785 |
-| `(4,17)m+d` | −1.932 | +25.219 | +23.287 |
-| `(4,19)m+f` | −5.933 | +12.360 | +6.427 |
-| `(4,24)m+f+d` | −11.085 | +30.636 | +19.551 |
+| Same \(^{5}L^o\), CAS(4,12) → CAS(6,13) | −11.042 | +8.342 | **−2.700** |
 
-The CAS shift is variational **within the well-matched protocol**;
-its gain is not exclusively static correlation. Total-energy changes of
-20–30 mEh are **not a flat convergence plateau**, especially when near-empty
-radial functions change perturbation classes. Check paired pricing policies
-first. The CASCI `plain` / `@r1` start data (e.g. roughly +923 vs +149 mEh
-above ROHF in some rows) confirm that the radial starting space is a major
-factor even at nominally identical `(4,12)` sizes.
+This is evidence that moving the **occupied** 7s pair into the CAS changes
+the distribution of the model-space and external corrections. It is **not**
+an exact 11 mEh of static correlation (both orbital optimization and
+configurational freedom change) and not a quantitative static-correlation
+percentage.
 
-A single-root free CASSCF family has multiple `50*` cycle-capped rows,
-with substantial deviations from `L²=72`. Do not use these as physical
-convergence data for the target ⁵L state.
+### 1.2 Two terms, matched six-electron CAS: a differential correlation test
 
-## 4. Ordered implementation and experiment plan
+`7Mo@6-13 − 5Lo@6-13` (term-mean E2; own optima, mEh):
 
-### Phase A — reproducibility & safe repairs (first PR)
+| Difference | ΔE_CAS | ΔE2 | Δtotal |
+|---|---:|---:|---:|
+| \(^{7}M^o - {}^{5}L^o\) | **−17.211** | **+51.141** | **+33.930** |
 
-1. Start a clean branch; record Python, PySCF, NumPy, BLAS versions and the
-   hash of each trusted rung used. Recover `rohf.chk` from the actual
-   campaign environment or regenerate under a **new provenance label**.
-2. Apply the population fixes, ranking guard, and table-generator dividers
-   (included here). Run `python -m compileall -q scripts/u14e src` and
-   `pytest -m fast` in the proper PySCF environment.
-3. Run focused regressions for orbital populations, `s_pair`, `screen`,
-   variants ranking, and generated table text. Compare new and historical
-   logs; annotate corrected diagnostic cells without overwriting raw logs.
-4. Re-render `VV.md` **only** from the unchanged `vv.json` using
-   `vv.table.render_table()` (or its existing writer). Ensure rerender is
-   idempotent and produces both separator levels.
-5. Provide an env/fixture provenance manifest and enforce a clear failure
-   when a required checkpoint is unavailable.
+The septet is lower at the CAS level but higher after NEVPT2. Do **not**
+claim that the extra 51.141 mEh belongs only to two 7s electrons. Spin,
+7s/6d configuration, active densities, core–valence couplings, and optimized
+orbital sets differ at the same time. For a common-window comparison, the
+retained frozen-root calculations give positive corrected gaps of about
+29–38 mEh; they strengthen the sign inference, not a basis-limit accuracy
+claim. Spin–orbit and experimental-centroid comparisons remain separate.
 
-**Acceptance:** no scientific energy values changed by metadata fixes;
-all originally passing fast tests pass; the new regressions pass; table
-rows match `vv.json` one-to-one; no cycle-capped variant can be `MINIMAL`.
+### 1.3 Unusual and useful: a *rigorous* bound from an incomplete density
 
-### Phase B — enforce the targeted ⁵L manifold (second PR)
+`electrons_per_l()` in `u14e_correlation.py` builds an **active** spin-summed
+1-RDM, transforms it to the AO representation and contracts with the AO
+overlap restricted to a definite angular `l` sector. This is a metric
+population of the selected active `l` subspace, **not** a Löwdin atomic
+population. The independently stored `natural_occupations` are eigenvalues
+of the **term-averaged active 1-RDM**, not the same diagnostic.
 
-1. Build CASCI spectra for `(4,12)m`, `(6,13)m`, `(6,13)@r1`, and
-   `(6,13)` as-built on **frozen, explicitly identified orbital sets**.
-   Include at least the first 19+17 levels/roots where accessible.
-2. Diagnose every root by energy, `L²`, `S²`, `n_f/n_d/n_s` and a
-   configuration-family signature. Require strict consistency with the
-   chosen spin-free Hamiltonian.
-3. Add a term-selective spin-pure solver or `fix_spin_`-controlled
-   prototype (validated for actual spin purity; a penalty alone is not
-   exact spin symmetry). Verify ⁵L survives with 17 complete components.
-4. Seed the ⁵L manifold using a spectral/overlap **subspace** selection,
-   not ordinal root indices. Verify the converged manifold by a wider,
-   independent cold CASCI spectrum; label it *excited* if ⁷M is lower.
-5. Record whether the requested term remains a complete eigenmanifold,
-   rather than turning a failed convergence into a different term's row.
+The six-electron window has **one** active 7s-like spatial orbital. For
+\(^{5}L^o\) its stored \(n_{7s}=1.8234659297\). Define `p0`, `p1`,
+`p2` as the probabilities of 0, 1, 2 electrons occupying it. From
+`p0+p1+p2=1` and `n_s=p1+2p2`, without any CI amplitudes:
 
-**Acceptance:** all 17 components have `S²=6`, `L²=72` within explicitly
-benchmarked numerical tolerances; the multiplet is complete; `7s`/`6d`/`5f`
-populations make sense; a fresh spectrum confirms the intended state.
+- \(0.823466\le p_2\le0.911733\), **82.347–91.173%**;
+- \(0.088267\le1-p_2\le0.176534\), **8.827–17.653%** not doubly occupied;
+- the data do **not** determine the single-vs-double-promotion split.
 
-### Phase C — rigorous radial invariance and CI residuals (third PR)
+For \(^{7}M^o\), the maximum-spin \(S=3\) six-electron state cannot
+have a doubly occupied **active** spatial orbital. Thus `p2 = 0`, and
+`p1 ≈ n_s = 0.999547`; the tiny remainder is an empty-7s probability.
 
-1. Create a radial-rotation parameterization shared across all `m` for a
-   given `l`, and test its spherical tensor property analytically on
-   synthetic AO shells. Reuse the production constrained CASSCF API.
-2. Verify `[P,Lz]`, `[P,Lx]`, `[P,Ly]` and/or the equivalent exact closure
-   tests for both core and active projectors at start, during convergence,
-   and final readout. Preserve compatibility with complex orbital cases.
-3. Compute `||(H−E)Ψ||` matrix-free using the same projected integrals,
-   with a small-CAS dense-reference test. Keep `|<H>−E_CAS|` separately.
-4. Verify that CI vectors are expressed on the orbitals actually used for
-   every NEVPT2 evaluation, including state-averaged/pinned readouts.
+The old U14e README reported a ~0.15 `7s→6d promotion weight` without a
+traceable probability measurement in `term_correlation.json`. The revised
+README intentionally omits that number until the sector weights are read
+from the CI vectors. It may be physically plausible, but it is **not**
+recoverable from `n_s` alone.
 
-**Acceptance:** synthetic exactly spherical cases have machine-scale
-commutators and term splittings; intentionally m-unequal rotations are
-rejected; CI residuals pass/fail on known eigenvectors/mixtures.
+A complementary measurement is the **joint distribution**
+\(P(N_f,N_d,N_s)\). Because the active electron number is six,
+\(N_f+N_d+N_s=6\), and the observed mean f population is very close to
+three. That makes 7s–6d occupation **anticorrelation** a good hypothesis,
+not a fact yet established by a covariance. Calculate
+\(\operatorname{Cov}(N_s,N_d)\), \(\operatorname{Var}(N_s)\), and the
+leading joint sectors on the same CI expansion. This distinguishes
+`f³d¹s² ↔ f³d²s¹` from transfers involving f and from two-electron 7s
+removal. For an angularly closed and complete LS multiplet, compare the
+result across **all** 17 components, not only root 0.
 
-### Phase D — partition-controlled correlation analysis (fourth PR)
+### 1.4 What the eight NEVPT2 classes do and do not mean
 
-Implement [CORRELATION_ANALYSIS.md](CORRELATION_ANALYSIS.md) as a small
-script/data pipeline, ideally `scripts/u14e/u14e_correlation.py`, with
-one immutable record per `(reference, space, term, root, pricing policy)`.
+On the *root-0* price for \(^{5}L^o - {}^{7}M^o\) in CAS(6,13),
+\(\Delta E^{(2)}=-51.153\) mEh; the **term-mean** difference is
+\(-51.141\) mEh. The class totals and state averages should stay
+explicitly different.
 
-1. On the *same* converged state, evaluate E2 under both default and
-   as-solved policies. Log `FRAC_OCC_THRESHOLD`, natural occupations,
-   `resorted`, orbital mapping, and total/class consistency.
-2. Extract **all eight** class energies and norms. Sum them back to E2;
-   verify against PySCF's kernel under matching conventions.
-3. Aggregate by inactive-hole vs no-inactive-hole class, but label this
-   a **perturber-space partition**, never `E_static/E_dynamic`.
-4. For nested active spaces at matched reference/term/orbitals, log
-   changes of E_CAS, E2, class energy, class norm, and total. Run an
-   inactive-correlation on/off sensitivity study without conflating
-   inactive CAS occupations with frozen PT2 electrons.
-5. Include state-differential `ΔE2` and term splittings, not just
-   absolute energies. Optionally add occupation/entropy and mutual
-   information from a sufficiently broad pilot wavefunction.
+| Class / grouping | Root-0 difference, 5L − 7M (mEh) | Reading |
+|---|---:|---|
+| `Sir` | −14.949 | largest class contribution |
+| `Sr` | −13.737 | second largest |
+| `Si` | −7.804 | another sizable difference |
+| `Srs` | −6.445 | remaining no-inactive-hole channel |
+| `Sij` | −5.906 | additional inactive-hole difference |
+| `Sijr`, `Srsi`, `Sijrs` together | −2.312 | smaller signed net |
+| **All classes** | **−51.153** | reconciles exactly to root-0 E2 |
 
-**Acceptance:** class sums reproduce each E2 within a declared tolerance;
-zero missing classes; plotted 'plateaus' carry matching term and partition
-metadata; unsupported statements about exact correlation percentages are
-refused by report validation.
+The six classes **with** an inactive-space hole contribute **−30.971 mEh
+(60.5%)** of this signed difference; the other two contribute
+**−20.182 mEh (39.5%)**. These are **perturber-space partitions** of a
+state-specific SC-NEVPT2 calculation, not six uniquely core-correlation
+energies and two uniquely 7s-correlation energies. On CAS(6,13), 7s is
+**active**, so an *inactive* index never labels a 7s hole.
 
-### Phase E — documentation, release, and downstream agent handoff
+The `Sr` and `Sir` class **norms** also differ. A useful algebraic
+inspection, written into `CORRELATION_AUDIT.md`, sets
+`R = class_energy / class_norm`. Then
 
-1. Keep root `README.md` concise and link the technical records.
-2. Keep `VV.md` generated, add a small one-paragraph explanation in
-   `scripts/u14e/README.md`, and keep `vv.json` immutable until a
-   scientifically validated rerun.
-3. Archive the actual command line, program versions, seed, convergence
-   flag, CAS construction, term identities, and checkpoint hash in every
-   new result. Separate exploratory probes from production rows.
-4. Generate a machine-readable and a compact human-readable correlation
-   report; use separate tables for root identities and class breakdowns.
-5. Hand the remaining work to the agent according to
-   [AGENT_TASK.md](AGENT_TASK.md), with one PR per phase and a concise
-   before/after numerical report.
+\[
+\Delta E = \Delta N\,\bar R + \Delta R\,\bar N.
+\]
 
-## 5. How to decide whether a change is scientific rather than cosmetic
+On the stored numbers, for `Sr` approximately **−12.61** of its
+−13.74 mEh difference appears in the `Δnorm` term, and for `Sir`
+**−11.23** of −14.95 mEh. This is a *descriptive identity*, not
+an independently defined split of coupling strength and Dyall
+energy denominator. **Investigate large norm differences first**;
+do not call `E/norm` the excitation energy of a particular orbital.
 
-A scientifically improved method must (i) preserve or correctly label the
-**same physical term**, (ii) use an explicitly stated orbital/active/inactive
-partition, (iii) pass independent convergence and symmetry controls,
-(iv) yield stable, interpretable observables under **controlled** CAS and
-radial-source changes, and (v) reproduce its PT2 class sums. A smaller E2,
-a lower CAS energy, or a more attractive table row is insufficient alone.
+## 2. Source inspection and engineering review
 
-## 6. High-value reference files
+The Python AST survey covered **42 files / ~19,200 lines** in
+`src/atomterm/` and `scripts/u14e/`; syntax compilation passed for
+`src/`, `scripts/`, `tests/`. The deepest inspection targeted the
+routes, window builders, `u14e_correlation.py`, NEVPT2 adapter,
+verification-table generation and connected tests. Other physics
+modules were surveyed for layering, public interfaces and run paths;
+this **is not** a claim of independent proof of their numerical
+algorithms. Full pytest collection cannot run without PySCF.
 
-- `scripts/u14e/VV.md`, `scripts/u14e/vv.json`: canonical published rows.
-- `logs/probe_u14e_terms_6_13_terms.log`: ⁷M/⁵L competition, orbital-family
-  populations and root-tracking outcomes.
-- `logs/probe_u14e_e2_radials.log`: class redistribution under radial
-  extensions in the constrained route.
-- `logs/probe_u14e_pt2_autopsy.log` and `logs/probe_u14e_pt2_blowup.log`:
-  previous numerical PT2 integrity diagnostics.
-- `logs/u14e_vv_variants.log`: within-size constrained-window comparisons.
-- `src/atomterm/perturb.py`: authoritative class names and definitions.
-- `tests/unit/test_u14e_vv_*`: existing and added regression contracts.
+### Confirmed problems / improvements in order of importance
 
-**Not claimed:** this review does not prove that the ⁷M state is the true
-physical ground state of uranium, nor does it quantify an intrinsic fraction
-of static versus dynamic correlation. Both claims would require further
-methodological and physical validation (including spin-orbit effects for U).
+**P0 — term-state identity is reported, not always gated before saving.**  
+`u14e_correlation.py::solve()` calls `radial_sa(..., strict=False)` and
+`record()` accepts any returned certificate with a nominal term label.
+The archived runs are consistent, but a future root flip, incomplete
+term or symmetry failure could still be written under a requested term
+name. **Fix:** add a small `require_certified_term(sol, term, n)` gate
+before `dump()` and before canonical JSON: check spin, \(L^2\),
+parity, completion, closure, CI residual and the tracked-level status
+according to existing meters. Record a failure separately; never
+publish an uncertified state in a term-comparison table. Keep
+`strict=False` only if needed for diagnostics *before* a final gate.
+
+**P0 — exploratory subset calls can overwrite the committed result store.**  
+`u14e_correlation.py::main()` accepts `--states` but always writes
+`term_correlation.json`, `TERM_CORRELATION.md` and `.csv`. A single-state
+probe can thus replace a complete 19-record campaign with a partial
+set. **Fix:** make the canonical output writable only for the full
+named campaign; require `--output-prefix` (or a distinct explicit
+output directory) for a subset. Add an overwrite safety test with a
+read-only fixture. Do not implement a general experiment registry.
+
+**P1 — the comparison guard checks too little provenance.**  
+`comparison_compatible()` compares reference/basis/ECP hashes,
+route, tie and a cycle-capped marker, but not `partition_policy`,
+`hamiltonian`, convergence certification/term purity, or solver/code
+identity. **Fix:** require the same explicitly relevant provenance
+before accepting a **partition-sensitive** ΔE2. A cross-term gap
+must identify both term keys and whether it uses independent optima
+or one common window. For same-term comparisons keep both identity
+and target-space certification.
+
+**P1 — `total_term_meh` mixes root-0 CAS energy with mean E2.**  
+`record()` sets `e_cas_meh = states[0].e_ref − E_ROHF` and then
+`total_term_meh = e_cas_root0 + mean(E2_roots)`. This is close for an
+exactly degenerate term, but not a mathematically consistent
+**term-mean total** when the CAS roots split. **Fix:** store separate
+`e_cas_root0_meh`, `e_cas_term_mean_meh`, `e2_root0_meh`,
+`e2_term_mean_meh`, `total_root0_meh`, `total_term_mean_meh`; compute
+means from matching per-root quantities, and render each convention
+explicitly. Do not change historical JSON values in place; migrate
+only for newly produced runs or provide an explicit versioned view.
+
+**P1 — one frozen-state comparison mixes readouts.**  
+In `render()`, the frozen-level table compares a frozen root-0 total
+against `parent['total_term_meh']` (a term-mean price) while other
+terms use root-0 energies. **Fix:** root0−root0 inside a single fixed
+window, or termmean−termmean for two complete multiplets. The current
+numerical difference is likely small for an m-tied pure term but the
+contract should not depend on accidental degeneracy.
+
+**P1 — misleading gap direction in the old U14e README.**  
+The previous table said `⁷M° − ⁵L°` but displayed the opposite
+differences `+17.211 / −51.141 / −33.930`. **Fixed in this pass**:
+correct positive **+33.930 mEh** is the corrected gap
+`⁷M° − ⁵L°`. Add a regression test for label/sign consistency.
+
+**P1 — reproducibility fingerprint is narrower than its name.**  
+`RUN_HASH` uses input-file hashes, PySCF version and `tie` but not
+specific state selection, code revision, solver settings or orbital
+start. Thus two distinct runs can share a `run_hash`. The `meta` record
+*does* contain a commit and command, but the hash is not a unique
+run identifier. **Fix:** explicitly distinguish a stable **input
+fingerprint** from a **run manifest digest** and include the actual
+settings (and code version) in the latter. Keep the existing hashes
+in legacy data; do not pretend they meant something else.
+
+**P2 — global mutable PySCF NEVPT2 threshold.**  
+`vv/pricing.py::partition_as_solved()` temporarily modifies
+`pyscf.mcscf.casci.FRAC_OCC_THRESHOLD`, restoring it with
+`finally`. This is acceptable in the current **single-process,
+sequential** CLI but is not thread-safe. **Fix:** document sequential
+pricing and keep the context tightly scoped; only isolate in a
+worker process if parallel pricing becomes a real requirement.
+
+**P2 — angular/shell identifiers and cached orbitals.**  
+`vv/windows.py::{pair_mo,s_column}` uses AO labels followed by an
+S-metric character check. This has worked for the current trusted
+reference but is sensitive to changes in AO label conventions and
+radial source. Before reuse, cross-check the **projected s weight**
+and orbital overlap against the selected reference's s pair. The
+minimal `vv/cases.py::_BASE` is cached by `id(sub)`, which could be
+reused by a new substrate in a long-lived Python process; keep the
+single-substrate assumption explicit, or make its cache lifecycle
+run-scoped. No generalized cache framework is needed.
+
+**P2 — `ClassRow.e_per_norm` documentation gave an unsupported physical
+interpretation.** The old text said a small |E/norm| implied a small
+denominator. That is not generally justified, and in a simple
+`E≈−N/Δ` analogy it points in the opposite direction. **Corrected in
+this pass**: the ratio is only a comparison diagnostic until the
+SC-NEVPT2 class definitions are examined.
+
+**P2 — root-0 vs term-mean class output is too easy to confuse.**  
+`u14e_correlation.py::price()` computes all scalar E2 corrections,
+but only root 0's eight class contributions. This is valid if clearly
+labelled, but cannot independently establish whether each class is
+invariant across the degenerate term. **Fix:** for one or two key
+runs, price each component's classes as a **targeted verification**;
+record class mean/spread. Add such output only if observed spreads
+are scientifically meaningful; otherwise keep the summary small.
+
+### Existing protections to retain (do not rewrite)
+
+- `vv/windows.py` has `ActiveSpace.certify` for orthonormality,
+  electron counts and window closure; the m-tied radial construction
+  deliberately preserves the angular manifold.
+- `vv/routes.py` has spin holding, cold-spectrum re-reading, term
+  identity meters, and `residual_norm`; build the final acceptance
+  gate on these **existing** instruments.
+- `vv/pricing.py` keeps active-MO populations distinct from sorted
+  natural occupations and offers the `as_solved` pricing policy.
+- `src/atomterm/perturb.py` exposes all eight Koopmans classes and
+  checks against the PySCF kernel in existing tests.
+- `vv/table.py` already produces `VV.md` from `vv.json`, with the
+  major/minor separators. Avoid editing generated energies by hand.
+
+### Architecture budget
+
+| Need | Minimal implementation | Explicitly avoid |
+|---|---|---|
+| Sector probabilities | One function over CI vectors + orbital indices; one record field with `p0,p1,p2` and joint shell-sector weights | New wavefunction/occupation class hierarchy |
+| Fixed-7s² test | One small CASCI projection/sector selection with a preserved-L/S check | A second complete CAS solver |
+| NEVPT2 visualization | Existing class records → **one offline script**, Markdown + CSV (implemented) | Database, dashboard framework, duplicate JSON store |
+| Provenance comparison | Strengthen existing `comparison_compatible` and manifest | New general workflow orchestrator |
+| Findings and reproduction | One maintained plan plus short READMEs | Several overlapping reports with contradictory status banners |
+
+Stop adding abstractions when there is only one caller. Prefer a
+named pure function and a test. Keep `src/atomterm/` for reusable
+atomic methods; experiment-specific presentation and 7s choices stay
+in `scripts/u14e/`.
+
+## 3. Execution plan (phases are gating, not just chronological)
+
+### Phase A — reproducibility and safe storage (P0)
+
+**Actions:**
+
+1. In the actual PySCF environment, hash and verify
+   `elements/U14e/rungs/rohf.chk` against the stored
+   `reference_hash`. Confirm basis/ECP hashes, solver version,
+   convergence and active-orbital ordering. Never overwrite this
+   trusted reference.
+2. Add the post-solve **term gate** before canonical serialization.
+   Verify the 17 components of `5Lo` and 19 of `7Mo`, \(L^2\),
+   \(S^2\), parity, closure, spread and eigenvector residual.
+3. Protect the canonical store against subset overwrites and strengthen
+   comparison compatibility, including the pricing convention and
+   whether the state is an own-optimum or frozen common-window readout.
+4. Fix the term-mean/root-0 energy conventions **only for new data**.
+   Preserve archived `term_correlation.json` and original logs as an
+   immutable reference for comparisons.
+
+**Gate A:** successful rerun reproduces the stored identified terms
+within declared numerical tolerances; a deliberately switched root,
+wrong E2 policy or partial run is refused **before** publication.
+
+### Phase B — occupation sectors and wavefunction character (highest scientific value)
+
+**Actions:**
+
+1. Reopen each `review_<tag>.chk` with its exact orbital ordering,
+   CI normalization, active sector and full `L/S` certificate. The
+   uploaded archive does **not** contain these checkpoint files.
+2. Use the alpha/beta determinant occupation strings to sum
+   `|C_{Iα,Iβ}|²` by `n_s ∈ {0,1,2}` and by joint
+   `(N_f,N_d,N_s)` sector. For complex coefficients use `abs(c)**2`;
+   never square and sum *configuration labels* in a way that double
+   counts equivalent determinant sets.
+3. Independently compute `p2=<n_sα n_sβ>` using a 2-RDM and verify
+   `p0+p1+p2≈1` and `p1+2p2≈1.823466`. Cross-check with the
+   active shell-population `Tr[D_l S_l]` and the total active electron
+   count (six). A two-spin-polarized test CI should be used to catch
+   factor-of-two mistakes.
+4. Repeat for *each component* of the 17-root \(^{5}L^o\) multiplet;
+   report mean and max-min variation (the s-shell occupation is a
+   scalar for a rotation-closed term). For the six-active-electron
+   \(^{7}M^o\) test `p2≈0` and `p1≈0.999547`.
+5. Report leading joint sectors and
+   `Var(N_s)`, `Cov(N_s,N_d)`. Explain whether singly emptied 7s,
+   doubly emptied 7s or redistribution involving 5f dominates.
+
+**Gate B:** all probabilities nonnegative and normalized; the two
+independent computations of `p2` agree to controlled CI accuracy,
+shell sums equal six, and symmetry-related components agree. Record
+an *actual* 7s→6d promotion weight only when its joint sector has
+been measured, not estimated from \(n_s\).
+
+### Phase C — fixed-orbital test of the 7s-pair restriction
+
+**Actions:**
+
+1. Take one converged \(^{5}L^o\) CAS(6,13) orbital basis, unchanged.
+   Build a CI projector retaining the determinants with **both**
+   `7sα` and `7sβ` occupied. The remaining four electrons inhabit
+   the 12 5f+6d orbitals, but all energies must be evaluated using
+   the **same original six-electron Hamiltonian**, including 7s
+   Coulomb/exchange effects. Do **not** compare separately optimized
+   wavefunctions here.
+2. Diagonalize the projected Hamiltonian in the target `L=8,S=2`
+   symmetry sector; compare it to the unrestricted CAS(6,13)
+   solution for that same LS term.
+3. Report `ΔE_release = E_full − E_fixed-7s²` and changes in
+   occupations and the target-state projector. The variational
+   expectation is `ΔE_release ≤ 0` when the same symmetry target
+   and basis are actually used.
+4. Optionally price the *resulting* references with E2 only after
+   they are certified and the perturber space is consistently
+   defined. Do not label `ΔE_release` as a pure static energy.
+
+**Gate C:** projection really enforces `p2=1` on its restricted CI,
+there is no change in MOs or Hamiltonian, and the proper target term
+remains identified. Publish an isolated numerical result only after
+this gate passes.
+
+### Phase D — explain the NEVPT2 differential *without expanding CAS*
+
+**Actions:**
+
+1. On the existing CAS(6,13) state pairs, verify eight class sums,
+   both root-0 and term-mean conventions, E2 policy and class norms.
+   Reproduce the offline table first (`correlation_audit.py`).
+2. Focus on the four classes `Sir`, `Sr`, `Si`, `Srs`, which explain
+   most of the *difference*. For each, save its energy and the
+   PySCF-defined norm; document how strongly contracted vectors
+   are built before assigning physical shell labels.
+3. Use norm/energy-per-norm **only as a descriptive screening
+   identity**. If the internals support a defensible angular/radial
+   split, test an aggregation over complete degenerate m-partner
+   blocks (e.g. active→virtual with virtual `l` recorded), checking
+   invariance under harmless orbital rotations. Otherwise stop and
+   report a **method-specific unresolved channel**, not a 7s result.
+4. Interpret core-inactive-hole contributions only with the current
+   partition: CAS(4,12) has **ten inactive electrons including 7s²**;
+   CAS(6,13) has **eight inactive 6s²6p⁶ electrons**. Their class
+   labels are not interchangeable at the shell level.
+5. Compare term gaps in the frozen **same-window** results to own-optimum
+   results to quantify orbital relaxation effects. Do not use the
+   experimental centroid as a tight error bound until spin-orbit and
+   basis sensitivities are addressed.
+
+**Gate D:** every number is tied to term, root or term mean, active
+space, orbital source and policy; all class rows sum to the E2 that
+was actually computed. Any claimed 7s mechanism must have a shell-
+resolved or occupation-sector test behind it.
+
+### Phase E — documentation and hand-off
+
+- Keep `README.md` and `scripts/u14e/README.md` **brief navigation**.
+- Treat `term_correlation.json` and `vv.json` as **historical
+  measured stores**, not files for an agent to "repair" numerically.
+- Generate `CORRELATION_AUDIT.md` + `NEVPT_CLASS_DELTAS.csv` from the
+  JSON with `correlation_audit.py --write` (already implemented).
+- Keep `TERM_CORRELATION.md` and `VV.md` generated by their own
+  established writers; don't manually patch their data rows.
+- For every new calculation, save the code revision, basis/ECP/reference
+  hashes, settings, accepted term certificates and the exact command.
+- End with a scientific two-column ledger: **observed** vs **inferred / pending**.
+
+**Gate E:** the scripts are repeatable, docs have a single navigational
+entry point and no incorrect gap signs, and independent offline
+readouts agree with canonical stored data.
+
+## 4. Verification performed here and limitations
+
+- `python -m compileall -q src scripts tests` — **PASS**.
+- `python scripts/u14e/correlation_audit.py --write` — **PASS** on
+  **19** historical records and eight class energy sums each.
+- `python -m unittest discover -s tests/offline -v` — **6 PASS**, no
+  PySCF required.
+- `pytest -m fast --collect-only` — **BLOCKED** at `tests/conftest.py`
+  (`ModuleNotFoundError: pyscf`). No quantum-chemical rerun, CI-sector
+  extraction or fixed-orbital CASCI calculation was possible here.
+- Root/U14e READMEs were shortened and the signed term gap corrected;
+  the `ClassRow.e_per_norm` docstring was neutralized. Source JSON,
+  archived tables and logs were intentionally **not modified**.
+
+The next implementation agent should read `AGENT_TASK.md` and carry out
+Phase A before accepting any new Physics conclusions from Phases B–D.

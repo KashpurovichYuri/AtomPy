@@ -91,11 +91,12 @@ class ClassRow:
 
     @property
     def e_per_norm(self) -> float:
-        """The compression meter: energy per unit perturber norm.
+        """Signed class E(2) divided by its reported perturber norm.
 
-        SC's softened intruder read -- a class compressing a large
-        coupling into a small energy (|ratio| far below its peers)
-        sits near a small denominator; a zero norm carries no meter.
+        Useful for comparisons of the same SC-NEVPT2 class on matched
+        states and orbital partitions, but not an orbital-resolved
+        excitation denominator or a unique physical correlation
+        component. A zero norm has no defined ratio.
         """
         return self.energy / self.norm if self.norm else float("nan")
 
