@@ -77,7 +77,7 @@ It describes where a class difference is concentrated in the *reported norm* ver
 | `Sij` | -5.427 | -0.479 |
 | `Sir` | -11.233 | -3.716 |
 
-Notice `Sr` and `Sir`: the norm term supplies the larger part of their class differences. This is a **priority for deeper analysis**, not proof of a 7s-specific causal channel.
+The norm term supplies the larger part of the class difference in `Sr`, `Si`, `Sijrs`, `Sijr`, `Sij`, `Sir`; the ratio term in `Srsi`, `Srs`. This is a **priority for deeper analysis**, not proof of a 7s-specific causal channel.
 
 ## Next measurements (do not estimate from this JSON)
 

@@ -39,7 +39,7 @@ restrictions lift). Mechanical enforcement: the global
 ## Running things
 
 ```bash
-pytest -m fast                                  # the gate's base: 443 tests, seconds
+pytest -m fast                                  # the gate's base: 486 tests, seconds
 pytest tests/unit/test_X.py tests/integration/Y.py   # + the diff's targeted files
 python scripts/run.py <atoms>                   # term tables -> elements/<Atom>/
 python scripts/regen_cells.py <atom> \
@@ -53,10 +53,12 @@ python scripts/u14e/u14e_vv_ladder.py [--cases TAG ...] \
                                                   # with --jobs the workers compute, this process alone writes
 python scripts/probes/probe_u14e_terms_6_13.py --sections spectrum|held|tied
                                                   # the term-resolved (6,13): the cold spectra, the spin-held parent, its m-tied twin
-python scripts/u14e/u14e_correlation.py --tie    # the term-resolved correlation read -> scripts/u14e/TERM_CORRELATION.{md,csv}
-                                                  # every state CERTIFIED by the term gate before it is dumped or recorded;
-                                                  # a subset of the states must name --output-prefix (never the canonical store);
-                                                  # --certify re-meters the dumped wavefunctions, no calculation
+python scripts/u14e/u14e_correlation.py            # the term-resolved correlation read -> scripts/u14e/TERM_CORRELATION.{md,csv}
+                                                  # m-tied throughout; every state CERTIFIED by the term gate before it is
+                                                  # dumped or recorded; a subset of the states, or any probe, must name
+                                                  # --output-prefix and writes only files that are new or untracked;
+                                                  # --certify re-meters the dumped wavefunctions (no calculation);
+                                                  # --compare asks whether a prefixed run reproduces the archived store
 python scripts/u14e/correlation_audit.py --write # the offline NEVPT2-class audit of the store
                                                   # -> CORRELATION_AUDIT.md + NEVPT_CLASS_DELTAS.csv (no PySCF)
 ```
@@ -237,7 +239,7 @@ cold-start warning surface.
 
 ## Tests
 
-`pytest` runs 537 tests. The fast tier: `pytest -m fast` = 443
+`pytest` runs 580 tests. The fast tier: `pytest -m fast` = 486
 tests in seconds (machine-light selection). The heavy tail is
 HOURS-class — the per-commit gate is the fast tier plus the diff's
 targeted files (see Running things); the full-suite run is RETIRED. A

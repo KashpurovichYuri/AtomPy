@@ -1277,8 +1277,8 @@ def _pinned_states(sub, space, mo, term, roots, conv_tol) -> list:
     return states
 
 
-__all__ = ["BUDGET", "DENSE_SHARE", "Priced", "PricedState", "SPIN_SHIFT",
-           "Solution",
+__all__ = ["BUDGET", "DENSE_SHARE", "LEVEL_TOL", "Priced", "PricedState",
+           "SEED_DEV", "SPIN_SHIFT", "Solution",
            "State", "assert_consistent", "cas_hamiltonian",
            "energy_expectation", "free_casci", "free_casscf", "free_sa",
            "held_solver", "pinned_casci", "pinned_sa", "radial_sa",

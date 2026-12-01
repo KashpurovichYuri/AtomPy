@@ -331,8 +331,9 @@ def test_store_seeded_readout_reproduces(block):
                        rtol=0.0)
 
 
-def test_class_rows_carry_the_compression_meter():
-    """e_per_norm = energy/norm; a zero norm carries no meter (nan)."""
+def test_class_rows_carry_their_energy_per_norm():
+    """e_per_norm = the signed class energy over its norm (a comparison
+    diagnostic, never a denominator); a zero norm has no ratio (nan)."""
     from atomterm.perturb import ClassRow
 
     row = ClassRow("Sir", "(0)'", norm=2.0, energy=-4.0)

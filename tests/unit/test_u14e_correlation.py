@@ -1,42 +1,47 @@
 """The term-resolved correlation read's instrument
-(`scripts/u14e/u14e_correlation.py`).  THE TERM GATE certifies a held
-term with its readings and refuses a switched root, a root of the right
-(L^2, S^2) but the wrong parity, an incomplete or a split level, an
-unclosed window, an unconverged readout and a cycle-capped run; a state
-is dumped only once certified.  THE STORE: the canonical files are the
-full campaign's (a subset names its prefix, refused before any
-calculation); a store is published only when every record is certified
-and of one policy and provenance; a published store renders the same
-from memory and from its file.  THE COMPARISONS: no delta joins records
-of different provenance, and the readout conventions are kept apart.
-THE ARCHIVED STORE still renders, every number kept and named.  THE
-PROVENANCE: the input fingerprint is the archived run hash's recipe; the
-run digest separates code and settings (solutions on the frozen carbon
-reference, ``tests/carbon_reference.py``; records from the committed
-store)."""
+(`scripts/u14e/u14e_correlation.py`), pinned on the frozen carbon
+reference (``tests/carbon_reference.py``; no SCF) and on the committed
+archived store.
+
+THE TERM GATE certifies a held term, a two-key term, and refuses a
+switched root, a root of the right (L^2, S^2) but the wrong parity, an
+incomplete or a split level, an unclosed window, an unconverged
+readout, a lost level and a cycle-capped run; a refusal carries its
+readings, is recorded beside the run, and stops the campaign before
+anything is dumped.  THE TARGETS: the canonical files are the full
+campaign's; a probe writes only files that are new or untracked, and
+dumps beside its prefix.  ONE CARBON RUN, published end to end under a
+prefix (solve -> gate -> dump -> levels -> records -> validation ->
+tables), pins the record's readouts, the frozen levels' readings, the
+validator's every refusal, the page and the CSV from memory and from
+the file, ``--render``, ``--certify`` and the loader.  THE CERTIFIED
+RERUN'S QUESTION: the archived (schema-1) store is read, every banded
+quantity judged, the classes reported.  THE PROVENANCE: the input
+fingerprint is the archived run hash's recipe; the run digest separates
+code and settings."""
 
 import copy
+import csv
 import hashlib
 import json
 from dataclasses import replace
 from importlib.metadata import version
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 import u14e_correlation as uc
+import vv.routes as routes
 from vv.channels import Channel, channel_block, virtual_spectrum
 from vv.routes import State, radial_sa
 from vv.windows import window_with_channels
 
-import vv.routes as routes
-
 pytestmark = pytest.mark.fast
 
 ROOT = Path(__file__).resolve().parents[2]
-ARCHIVE = json.loads((ROOT / "scripts/u14e/term_correlation.json").read_text())
-OWN = ("5Lo@4-12m", "5Lo@6-13", "7Mo@6-13", "5Le@6-13")
+ARCHIVED = json.loads((ROOT / "scripts/u14e/term_correlation.json").read_text())
 
 # the frozen carbon reference's 2p^2 window: (<L^2>, <S^2>, parity), components
 D_EVEN = (6.0, 0.0, 1.0)     # 1D, held over the 3P ground by its spin
@@ -46,6 +51,22 @@ CARBON_TERMS = {
     "3P": ("3P of 2p^2 (even)", P_EVEN, 3),
     "1S": ("1S of 2p^2 (even)", (0.0, 0.0, 1.0), 1),
 }
+CARBON_STATES = {"1D@2p": ("1D", 0), "3P@2p": ("3P", None)}
+
+
+def _on_carbon(m, window):
+    """Declare the read's terms and states on the carbon window."""
+    m.setattr(uc, "TERMS", CARBON_TERMS)
+    m.setattr(uc, "STATES", {tag: (lambda sub: window, term, spin)
+                             for tag, (term, spin) in CARBON_STATES.items()})
+    m.setattr(uc, "COMPARISONS", (("3P@2p", "1D@2p", False),))
+    m.setattr(uc, "SHOWN_WINDOW", "1D@2p")
+
+
+def _identity(e_rohf):
+    """A run identity on the carbon reference (declared digests)."""
+    return uc.Identity(float(e_rohf), {rel: "h" for rel in uc.HASHED},
+                       "f", "d", "c")
 
 
 @pytest.fixture(scope="module")
@@ -80,29 +101,51 @@ def carbon_terms(monkeypatch):
 
 
 @pytest.fixture
-def read_on_carbon(monkeypatch, tmp_path, window, vv_substrate):
-    """The read's globals, on the carbon window: one state declared
-    (``1D@2p``), its rungs under ``tmp_path``, no comparisons."""
-    monkeypatch.setattr(uc, "TERMS", CARBON_TERMS)
-    monkeypatch.setattr(uc, "STATES",
-                        {"1D@2p": ("2p", lambda sub: window, "1D", 0)})
-    monkeypatch.setattr(uc, "COMPARISONS", ())
-    monkeypatch.setattr(uc, "SHOWN_WINDOW", "1D@2p")
-    monkeypatch.setattr(uc, "RUNGS", tmp_path / "rungs")
-    monkeypatch.setattr(uc, "E_ROHF", float(vv_substrate.mf.e_tot))
-    monkeypatch.setattr(uc, "HASHES", {rel: "h" for rel in uc.HASHED})
-    monkeypatch.setattr(uc, "TIE", True)
+def on_carbon(monkeypatch, window):
+    """The read declared on the carbon window."""
+    _on_carbon(monkeypatch, window)
 
 
-# ------------------------------------------------------------- the term gate
+@pytest.fixture(scope="module")
+def published(vv_substrate, window, tmp_path_factory):
+    """One carbon run, published end to end under a prefix of a
+    temporary directory -- what the certified rerun does on uranium:
+    both declared states solved and gated, their windows' levels
+    frozen, the records made, the store validated and written."""
+    prefix = tmp_path_factory.mktemp("run") / "carbon"
+    identity = _identity(vv_substrate.mf.e_tot)
+    with pytest.MonkeyPatch.context() as m:
+        _on_carbon(m, window)
+        runs = [uc.solve(vv_substrate, tag, identity, prefix)
+                for tag in CARBON_STATES]
+        levels = [lev for run in runs for lev in
+                  uc.frozen_levels(vv_substrate, run, identity)]
+        records = [uc.record(identity, run) for run in runs + levels]
+        meta = {"schema": uc.SCHEMA, "when": "t", "pyscf": version("pyscf"),
+                "hashes": identity.hashes, "input_fingerprint": "f",
+                "run_digest": "d", "code_digest": "c"}
+        paths = uc.output_paths(list(CARBON_STATES), prefix)
+        uc.write_store(paths, meta, records)
+    yield SimpleNamespace(prefix=prefix, identity=identity, runs=runs,
+                          levels=levels, records=records, meta=meta,
+                          paths=paths, paths_of=uc.output_paths, sub=vv_substrate,
+                          window=window)
+
+
+def _own(published, tag):
+    """An optimized state's record of the published run (a copy)."""
+    return copy.deepcopy(next(r for r in published.records
+                               if r["state"] == tag))
+
+
+# ------------------------------------------------------------------- the gate
 
 def test_the_held_term_is_certified_with_its_readings(held, carbon_terms):
     # the route's excited form refused nothing (the triplet below is
     # disclosed, not refused); the gate meters the tracked roots itself
-    # and finds the declared term, component by component
     assert held.certificate["foreign_below"][0] == 3
     c = uc.require_certified_term(held, D_EVEN, 5)
-    assert c["components"] == 5 and c["level_tracked"] == 0
+    assert c["components"] == 5 and c["level"] == 0
     assert max(abs(6.0 - x) for x in c["l2"]) < 1e-9            # observed 1.5e-14
     assert max(abs(x) for x in c["s2"]) < 1e-9                  # observed 2.4e-29
     assert min(c["parity"]) > 1.0 - 1e-9                        # observed 1 - 1.1e-16
@@ -110,8 +153,14 @@ def test_the_held_term_is_certified_with_its_readings(held, carbon_terms):
     assert c["closure"] < 1e-12                                 # observed 7.5e-16
     assert c["eigvec"] < 1e-7                                   # observed 7.7e-16
     assert c["spread_meh"] < 1e-9                               # observed 0.0
-    assert uc.refusals({"state": "1D@2p", "term": "1D", "conv": held.conv,
-                        "certificates": c}) == []
+    assert "parity" in c and "level_tracked" not in c
+
+
+def test_a_two_key_term_is_certified_without_a_parity(held, monkeypatch):
+    monkeypatch.setattr(uc, "TERMS", {"1D": ("1D of 2p^2", (6.0, 0.0), 5)})
+    c = uc.require_certified_term(held, (6.0, 0.0), 5)
+    assert "parity" not in c
+    assert uc.identity_refusals((6.0, 0.0), 5, c) == []
 
 
 def test_a_switched_root_is_refused(held, carbon_terms, vv_substrate, window):
@@ -119,8 +168,9 @@ def test_a_switched_root_is_refused(held, carbon_terms, vv_substrate, window):
     # meters the roots it is given, whatever the route reported
     states, _meters = routes._cold(vv_substrate, window, window.mo, 9)
     switched = replace(held, states=held.states[:4] + (states[0],))
-    with pytest.raises(ValueError, match=r"not certified as the declared term.*S\^2 reads"):
+    with pytest.raises(uc.TermRefused, match=r"S\^2 reads") as err:
         uc.require_certified_term(switched, D_EVEN, 5)
+    assert err.value.refusals and err.value.certificates["components"] == 5
 
 
 def test_a_root_of_the_right_ls_but_the_wrong_parity_is_refused(
@@ -137,15 +187,18 @@ def test_a_root_of_the_right_ls_but_the_wrong_parity_is_refused(
                if abs(m[0] - 2.0) < routes.SEED_DEV
                and abs(m[1] - 2.0) < routes.SEED_DEV and m[2] < 0.0)
     switched = replace(sol, states=(sol.states[0], sol.states[1], states[odd]))
-    with pytest.raises(ValueError, match="parity reads.*the term's key 1") as err:
+    with pytest.raises(uc.TermRefused, match=r"parity reads.*the term's key 1") as err:
         uc.require_certified_term(switched, P_EVEN, 3)
     # the (L^2, S^2) clauses alone let this root through
     assert "L^2 reads" not in str(err.value) and "S^2 reads" not in str(err.value)
 
 
 def test_an_incomplete_term_is_refused(held, carbon_terms):
-    with pytest.raises(ValueError, match="4 components; the term has 5"):
+    with pytest.raises(uc.TermRefused, match="4 components; the term has 5"):
         uc.require_certified_term(replace(held, states=held.states[:4]), D_EVEN, 5)
+
+
+def test_an_undeclared_term_is_refused(held, carbon_terms):
     with pytest.raises(ValueError, match="no declared term reads"):
         uc.require_certified_term(held, (7.0, 0.0, 1.0), 5)
 
@@ -155,24 +208,23 @@ def test_an_incomplete_term_is_refused(held, carbon_terms):
     ({"eigvec": 1.0e-03}, "eigvec residual"),
     ({"level_tracked": None}, "not one complete level"),
 ])
-def test_an_unclosed_window_an_unconverged_vector_or_a_lost_level_is_refused(
-        held, carbon_terms, tamper, clause):
+def test_a_tampered_route_reading_is_refused(held, carbon_terms, tamper, clause):
     sol = replace(held, certificate={**held.certificate, **tamper})
-    with pytest.raises(ValueError, match=clause):
+    with pytest.raises(uc.TermRefused, match=clause):
         uc.require_certified_term(sol, D_EVEN, 5)
 
 
-def test_a_cycle_capped_run_is_refused(held, carbon_terms):
-    with pytest.raises(ValueError, match="not converged"):
+def test_a_cycle_capped_run_is_refused_by_the_gate(held, carbon_terms):
+    with pytest.raises(uc.TermRefused, match="not converged"):
         uc.require_certified_term(replace(held, conv="1.2e-05/200*"), D_EVEN, 5)
 
 
-def test_a_split_tracked_level_is_refused_before_the_dump(
-        vv_substrate, window, read_on_carbon, tmp_path, monkeypatch):
+def test_a_split_tracked_level_is_recorded_and_stops_the_run_before_any_dump(
+        vv_substrate, window, on_carbon, tmp_path, monkeypatch):
     # the route's excited form PICTURES a split level and returns; the
-    # read does not: the fresh solve of the converged window shows one
-    # 1D root lifted off its level, the state is not certified, nothing
-    # is dumped under its name
+    # read does not: one 1D root of the fresh solve is lifted off its
+    # level, the refusal is recorded beside the run, nothing is dumped
+    # or published
     real = routes._cold_enough
 
     def split(*args, **kwargs):
@@ -184,72 +236,426 @@ def test_a_split_tracked_level_is_refused_before_the_dump(
         return [State(lifted, st.root) for st in states], meters
 
     monkeypatch.setattr(routes, "_cold_enough", split)
-    calls = []
-    monkeypatch.setattr(uc, "dump", lambda *a: calls.append(a))
+    monkeypatch.setattr(uc, "_sha", lambda rel: "h")
+    monkeypatch.setattr(uc, "rohf_energy", lambda: float(vv_substrate.mf.e_tot))
+    monkeypatch.setattr(uc.Substrate, "load", lambda: vv_substrate)
+    dumped = []
+    monkeypatch.setattr(uc, "dump", lambda *a, **k: dumped.append(a))
+    prefix = tmp_path / "probe"
+    assert uc.main(["--states", "1D@2p", "--output-prefix", str(prefix)]) == 1
+    refused = json.loads(Path(f"{prefix}.refused.json").read_text())
+    assert refused["state"] == "1D@2p"
+    assert any("not one complete level" in line for line in refused["refusals"])
+    assert refused["run_digest"] and dumped == []
+    assert [p.name for p in tmp_path.iterdir()] == ["probe.refused.json"]
+
+
+# ----------------------------------------------------------------- the targets
+
+def test_the_canonical_files_are_the_full_campaign_s(tmp_path, monkeypatch,
+                                                     on_carbon):
+    out = tmp_path / "scripts" / "u14e"
+    monkeypatch.setattr(uc, "OUT", out)
+    assert uc.output_paths(list(CARBON_STATES), None) == (
+        out / "term_correlation.json", out / "TERM_CORRELATION.md",
+        out / "TERM_CORRELATION.csv")
+
+
+def test_a_subset_needs_a_prefix(on_carbon):
+    with pytest.raises(ValueError, match="--output-prefix"):
+        uc.output_paths(["1D@2p"], None)
+
+
+def test_a_prefixed_run_writes_only_files_that_are_new_or_untracked(
+        tmp_path, on_carbon):
+    # vv.json, the canonical store and the canonical tables are
+    # committed: no prefix reaches them
+    for stem in ("vv", "term_correlation", "TERM_CORRELATION"):
+        with pytest.raises(ValueError, match="new or untracked"):
+            uc.output_paths(["1D@2p"], uc.OUT / stem)
+    assert uc.output_paths(["1D@2p"], tmp_path / "probe.v2") == tuple(
+        tmp_path / f"probe.v2.{e}" for e in ("json", "md", "csv"))
+
+
+def test_a_probe_dumps_beside_its_prefix_and_the_canonical_run_under_the_rungs(
+        tmp_path, monkeypatch):
+    rungs = tmp_path / "rungs"
+    monkeypatch.setattr(uc, "RUNGS", rungs)
+    assert uc.review_path("5Lo@6-13") == rungs / "review_5Lo_6-13.chk"
+    assert uc.review_path("5Lo@6-13", tmp_path / "p") == tmp_path / "p_5Lo_6-13.chk"
+
+
+def test_a_subset_is_refused_before_any_calculation(tmp_path, monkeypatch,
+                                                    on_carbon):
+    # the read-only fixture: the canonical files cannot be written, and
+    # the refusal comes before any calculation starts
+    out = tmp_path / "scripts" / "u14e"
+    out.mkdir(parents=True)
+    keep = {}
+    for name in ("term_correlation.json", "TERM_CORRELATION.md",
+                 "TERM_CORRELATION.csv"):
+        dst = out / name                   # the canonical files, read-only
+        dst.write_bytes(b"canonical\n")
+        dst.chmod(0o444)
+        keep[name] = dst.read_bytes()
+    monkeypatch.setattr(uc, "OUT", out)
+
+    def no_calculation(*args, **kwargs):
+        raise AssertionError("a calculation started")
+
+    monkeypatch.setattr(uc.Substrate, "load", no_calculation)
+    with pytest.raises(ValueError, match="--output-prefix"):
+        uc.main(["--states", "1D@2p"])
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == keep
+    # under its own prefix the subset is a probe: it reaches the
+    # calculation and touches nothing canonical
+    with pytest.raises(AssertionError, match="a calculation started"):
+        uc.main(["--states", "1D@2p", "--output-prefix", str(tmp_path / "p")])
+    assert not (tmp_path / "p.json").exists()
+
+
+# ----------------------------------------------------- a run, end to end (carbon)
+
+def test_a_probe_dumps_its_states_beside_its_prefix(published):
+    for run in published.runs:
+        assert uc.review_path(run.tag, published.prefix).exists()
+    assert not (uc.RUNGS / "review_1D_2p.chk").exists()
+
+
+def test_what_was_dumped_is_what_was_certified(published):
+    for run in published.runs:
+        loaded, conv = uc.load_review(run.tag, published.sub, published.prefix)
+        assert [st.e_cas for st in loaded] == [st.e_cas for st in run.states]
+        assert all(np.array_equal(x.ci, y.ci) for x, y in zip(loaded, run.states))
+        assert conv == run.conv
+
+
+def test_a_frozen_level_carries_its_level_identity_readings(published):
+    assert {(lev.term, lev.level) for lev in published.levels} == {
+        (term, 0) for term in CARBON_TERMS}
+    for lev in published.levels:
+        c, key = lev.certificates, CARBON_TERMS[lev.term][1]
+        assert c["components"] == CARBON_TERMS[lev.term][2]
+        assert lev.frozen and lev.conv is None
+        assert max(abs(key[0] - x) for x in c["l2"]) < 1e-9
+        assert max(abs(key[2] - x) for x in c["parity"]) < 1e-9
+        assert c["spread_meh"] < 1e-9                 # observed 0.0
+
+
+def test_an_optimized_record_names_every_energy_by_its_readout(published):
+    r = _own(published, "1D@2p")
+    assert r["e_cas_root0_meh"] == r["e_cas_roots_meh"][0]
+    assert len(r["e_cas_roots_meh"]) == len(r["e2_roots_meh"]) == 5
+    assert r["e2_term_mean_meh"] == pytest.approx(sum(r["e2_roots_meh"]) / 5)
+    assert r["total_term_mean_meh"] == pytest.approx(
+        np.mean(np.array(r["e_cas_roots_meh"]) + r["e2_roots_meh"]))
+    assert r["total_root0_meh"] == pytest.approx(
+        r["e_cas_root0_meh"] + r["e2_root0_meh"])
+
+
+def test_a_frozen_record_has_no_term_mean(published):
+    f = copy.deepcopy(next(x for x in published.records if x["frozen"]))
+    assert f["e2_root0_meh"] is not None and f["total_root0_meh"] is not None
+    assert f["e2_term_mean_meh"] is None and f["total_term_mean_meh"] is None
+
+
+def test_a_record_carries_the_run_identity_and_the_provenance(published):
+    r = _own(published, "1D@2p")
+    assert (r["input_fingerprint"], r["run_digest"], r["code_digest"]) == ("f", "d", "c")
+    assert r["pyscf"] == version("pyscf")
+    assert set(uc.PROVENANCE) <= set(r)
+    assert [r[k] for k in ("reference_hash", "basis_hash", "ecp_hash")] == ["h"] * 3
+
+
+def test_the_archived_records_are_refused_as_not_schema_two():
+    # they predate the gate: no level verdict, no per-root readings, no
+    # frozen flag -- the clauses cannot even be read
+    own = next(x for x in ARCHIVED["records"] if x["state"] == "5Lo@6-13")
+    with pytest.raises(KeyError):
+        uc.refusals(own)
+    with pytest.raises(ValueError, match="not a schema-2 record") as err:
+        uc.validate_store(ARCHIVED["meta"], ARCHIVED["records"])
+    assert "schema None, not 2" in str(err.value)
+
+
+def _store(published):
+    """A mutable copy of the published run's store."""
+    return copy.deepcopy(published.meta), copy.deepcopy(published.records)
+
+
+REFUSES = [
+    (lambda m, r: m.update(schema=1), "schema 1, not 2"),
+    (lambda m, r: r.append(copy.deepcopy(r[0])), "duplicate state key"),
+    (lambda m, r: next(x for x in r if x["frozen"]).update(solved_in="nowhere"),
+     "frozen in 'nowhere'"),
+    (lambda m, r: r[1].update(pyscf="0.0"), "the records differ in pyscf"),
+    (lambda m, r: [x.update(run_digest="zzz") for x in r],
+     "the records' run_digest is not the run's"),
+    (lambda m, r: m["hashes"].update({uc.HASHED[0]: "other"}),
+     "the records' reference_hash is not the run's"),
+    (lambda m, r: [x.update(partition_policy="default") for x in r],
+     "the records' partition policy 'default' is not 'as_solved'"),
+    (lambda m, r: r[0].update(class_sum_dev_meh=1.0),
+     "the class sum misses the kernel"),
+    (lambda m, r: r[0]["certificates"].update(level=None),
+     "1D@2p: the tracked roots are not one complete level"),
+    (lambda m, r: r[0].pop("frozen"), "not a schema-2 record"),
+]
+
+
+def test_the_published_store_validates(on_carbon, published):
+    uc.validate_store(published.meta, published.records)
+
+
+@pytest.mark.parametrize("breakit, clause", REFUSES)
+def test_the_validator_refuses_what_is_not_one_certified_provenance(
+        on_carbon, published, breakit, clause):
+    meta, records = _store(published)
+    breakit(meta, records)
+    with pytest.raises(ValueError) as err:
+        uc.validate_store(meta, records)
+    assert clause in str(err.value)
+
+
+def test_nothing_is_written_when_the_store_is_refused(on_carbon, published,
+                                                      tmp_path):
+    meta, records = _store(published)
+    records[0]["certificates"]["level"] = None
+    paths = uc.output_paths(list(CARBON_STATES), tmp_path / "x")
+    with pytest.raises(ValueError, match="refused"):
+        uc.write_store(paths, meta, records)
+    assert not any(p.exists() for p in paths)
+
+
+# ------------------------------------------------------------------ renders
+
+def test_the_page_and_the_csv_render_the_same_from_memory_and_from_the_store(
+        on_carbon, published):
+    store = json.loads(published.paths[0].read_text())
+    assert uc.page(published.meta, published.records) == uc.page(
+        store["meta"], store["records"])
+    rows = uc.csv_rows(published.records)
+    assert uc.csv_rows(store["records"]) == rows
+    assert list(csv.reader(published.paths[2].open(newline=""))) == [
+        ["" if v is None else str(v) for v in row] for row in rows]
+    assert published.paths[1].read_text() == uc.page(published.meta, published.records)
+
+
+def test_the_page_shows_each_comparison_under_each_readout(on_carbon, published):
+    text = uc.page(published.meta, published.records)
+    for conv in ("root0", "term_mean"):
+        assert f"| `3P@2p` | `1D@2p` | no (a term gap) | {conv} |" in text
+
+
+def test_the_frozen_levels_are_shown_against_the_parent_root_0(on_carbon,
+                                                               published):
+    parent = next(r for r in published.records if r["state"] == "1D@2p")
+    lev = next(r for r in published.records if r["state"] == "1D@2p/3P")
+    row = (f"| `1D@2p/3P` | {uc._both(lev['e_cas_root0_meh'] - parent['e_cas_root0_meh'])} "
+           f"| {uc._both(lev['e2_root0_meh'] - parent['e2_root0_meh'])} | "
+           f"{uc._both(lev['total_root0_meh'] - parent['total_root0_meh'])} |")
+    assert row in uc.page(published.meta, published.records)
+
+
+def test_the_csv_names_every_readout(on_carbon, published):
+    header = uc.csv_rows(published.records)[0]
+    assert all(f"{q}_{c}_meh" in header for q, c in uc.READOUTS)
+
+
+# -------------------------------------------------------------- the comparisons
+
+def test_the_comparisons_are_a_view_of_the_records(on_carbon, published):
+    (d,) = uc.comparisons(published.records)
+    assert (d["from"], d["to"], d["orbitals"]) == ("3P@2p", "1D@2p", "own optima")
+    assert uc.comparisons([r for r in published.records
+                           if r["state"] != "3P@2p"]) == []
+    assert "comparisons" not in json.loads(published.paths[0].read_text())
+
+
+def test_deltas_are_to_minus_from_under_each_readout(on_carbon, published):
+    (d,) = uc.comparisons(published.records)
+    three, one = (next(r for r in published.records if r["state"] == t)
+                  for t in ("3P@2p", "1D@2p"))
+    assert d["root0"]["e_cas"] == pytest.approx(
+        one["e_cas_root0_meh"] - three["e_cas_root0_meh"])
+    assert d["term_mean"]["total"] == pytest.approx(
+        one["total_term_mean_meh"] - three["total_term_mean_meh"])
+    assert d["term_keys"] == [list(P_EVEN), list(D_EVEN)]
+
+
+@pytest.mark.parametrize("key", uc.PROVENANCE)
+def test_no_delta_joins_records_of_different_provenance(on_carbon, published,
+                                                        key):
+    records = copy.deepcopy(published.records)
+    b = next(r for r in records if r["state"] == "1D@2p")
+    b[key] = "changed"
+    with pytest.raises(ValueError, match=f"differ in {key}"):
+        uc.comparison_compatible(next(r for r in records if r["state"] == "3P@2p"), b)
+
+
+def test_an_uncertified_record_is_never_compared(on_carbon, published):
+    records = copy.deepcopy(published.records)
+    next(r for r in records if r["state"] == "1D@2p")["certificates"]["level"] = None
+    with pytest.raises(ValueError, match="not certified"):
+        uc.comparisons(records)
+
+
+def test_a_frozen_level_is_compared_where_it_lies(on_carbon, published):
+    with pytest.raises(ValueError, match="is a frozen level"):
+        uc.deltas(published.records, "1D@2p/3P", "1D@2p", False)
+
+
+def test_a_claimed_same_term_of_two_terms_is_refused(on_carbon, published):
+    with pytest.raises(ValueError, match="not the same term"):
+        uc.deltas(published.records, "3P@2p", "1D@2p", True)
+
+
+# ------------------------------------------------------------ render, certify
+
+def test_render_redraws_a_validated_store_byte_for_byte(on_carbon, published):
+    before = [p.read_bytes() for p in published.paths[1:]]
+    assert uc.main(["--render", "--output-prefix", str(published.prefix)]) == 0
+    assert [p.read_bytes() for p in published.paths[1:]] == before
+
+
+def test_render_refuses_the_archived_store(on_carbon, tmp_path):
+    stem = tmp_path / "archived"
+    Path(f"{stem}.json").write_text(json.dumps(ARCHIVED))
+    with pytest.raises(SystemExit, match="archived schema-1 store"):
+        uc.main(["--render", "--output-prefix", str(stem)])
+    assert not Path(f"{stem}.md").exists()
+
+
+def test_render_refuses_a_tampered_store(on_carbon, published, tmp_path):
+    stem = tmp_path / "tampered"
+    store = json.loads(published.paths[0].read_text())
+    store["records"][0]["certificates"]["level"] = None
+    Path(f"{stem}.json").write_text(json.dumps(store))
     with pytest.raises(ValueError, match="not one complete level"):
-        uc.solve(vv_substrate, "1D@2p", True)
-    assert calls == [] and not (tmp_path / "rungs").exists()
+        uc.main(["--render", "--output-prefix", str(stem)])
+    assert not Path(f"{stem}.md").exists()
 
 
-# -------------------------------------------------------- the archived store
-
-def test_the_archived_records_are_refused_by_the_gate():
-    # they predate it: no level verdict, no per-root readings; a frozen
-    # level shows no component count
-    r = next(x for x in ARCHIVE["records"] if x["state"] == "5Lo@6-13")
-    assert any("not one complete level" in e for e in uc.refusals(r))
-    assert any("no L^2 reading" in e for e in uc.refusals(r))
-    f = next(x for x in ARCHIVE["records"] if x["state"] == "5Lo@6-13/7Mo")
-    # a frozen level of the archived store shows neither a count nor a flag
-    assert uc.refusals(f) == ["no certificates: the state did not pass the term gate"]
+def test_certify_re_meters_the_dumped_wavefunctions_clean(on_carbon, published,
+                                                          monkeypatch, capsys):
+    monkeypatch.setattr(uc.Substrate, "load", lambda: published.sub)
+    tags = [run.tag for run in published.runs]
+    assert uc.certify(tags, published.prefix) == 0
+    out = capsys.readouterr().out
+    assert "2 of 2 states clean" in out
+    assert "level 0 (as stored)" in out and "as stored: parity " in out
 
 
-def test_the_archived_store_renders_with_every_number_kept_and_named():
-    text, rows = uc.tables(ARCHIVE["meta"], ARCHIVE["records"],
-                           ARCHIVE["comparisons"])
-    assert "† the archived convention: root-0 E_CAS plus the term-mean E2" in text
-    # the totals of one state under both conventions, the archived one marked
-    assert ("-387.345 / -10.5402 | -387.334 / -10.5399 †" in text)
-    # a frozen level against the parent: root 0 against root 0 (the
-    # archived render mixed the parent's term-mean price in: +31.906)
-    assert ("| `5Lo@6-13/7Mo` | -13.588 / -0.3698 | +45.505 / +1.2382 | "
-            "+31.916 / +0.8685 |") in text
-    # each comparison: its root-0 row beside the archived one, labelled
-    assert ("| `7Mo@6-13` | `5Lo@6-13` | no (a term gap) | root0 | "
-            "+17.211 / +0.4683 | -51.153 / -1.3919 | -33.942 / -0.9236 |") in text
-    assert "| legacy † | +17.211 / +0.4683 | -51.141 / -1.3916 | -33.930 / -0.9233 |" in text
-    assert "their records predate the term gate" in text
-    assert len(rows) == 20 and rows[0][5] == "e_cas_root0_meh"
+def test_certify_names_a_dump_that_no_longer_passes(on_carbon, held, vv_substrate,
+                                                    window, tmp_path, monkeypatch,
+                                                    capsys):
+    states, _meters = routes._cold(vv_substrate, window, window.mo, 9)
+    switched = replace(held, states=held.states[:4] + (states[0],))
+    uc.dump("1D@2p", switched, tmp_path / "probe")
+    monkeypatch.setattr(uc.Substrate, "load", lambda: vv_substrate)
+    assert uc.certify(["1D@2p"], tmp_path / "probe") == 1
+    assert "NOT CERTIFIED" in capsys.readouterr().out
 
 
-def test_readouts_keep_the_conventions_apart():
-    by = {r["state"]: r for r in ARCHIVE["records"]}
-    a, b = by["5Lo@4-12m"], by["5Lo@6-13"]
-    ro = uc.readouts(b)
-    assert ro["e_cas_root0_meh"] == b["e_cas_meh"]
-    assert ro["e_cas_term_mean_meh"] is None and ro["total_term_mean_meh"] is None
-    assert ro["total_legacy_meh"] == b["total_term_meh"]
-    assert uc.readouts(by["5Lo@6-13/7Mo"])["total_legacy_meh"] is None
-    d = uc.readout_deltas(a, b)                      # to minus from
-    assert d["root0"]["total"] == pytest.approx(-2.698646, abs=1e-5)
-    assert d["term_mean"]["e2"] == pytest.approx(+8.341657, abs=1e-5)
-    assert d["term_mean"]["total"] is None and d["term_mean"]["e_cas"] is None
-    assert uc.readout_deltas(b, a)["root0"]["total"] == pytest.approx(+2.698646, abs=1e-5)
+def test_a_missing_dump_is_named(on_carbon, vv_substrate, tmp_path):
+    with pytest.raises(FileNotFoundError, match="_1D_2p.chk"):
+        uc.load_review("1D@2p", vv_substrate, tmp_path / "nowhere")
+
+
+# ----------------------------------------------- the certified rerun's question
+
+def _archived_view(records):
+    """A schema-1 view of records: the names the archived store used."""
+    out = copy.deepcopy(records)
+    for r in out:
+        r["e_cas_meh"] = r.pop("e_cas_root0_meh")
+        r["total_term_meh"] = r.pop("total_term_mean_meh")
+    return {"meta": {"pyscf": "x", "run_hash": "archived"}, "records": out}
+
+
+def _reproduce(records, archived):
+    return uc.reproduction({"meta": {"run_digest": "d", "code_digest": "c",
+                                     "pyscf": version("pyscf")}, "records": records},
+                           archived)
+
+
+def test_the_archived_store_is_read_and_a_faithful_rerun_reproduces_it(
+        on_carbon, published):
+    report, ok = _reproduce(published.records, _archived_view(published.records))
+    assert ok and "**Reproduced**" in report and "OUTSIDE" not in report
+
+
+def test_a_quantity_outside_its_band_fails_the_reproduction(on_carbon, published):
+    new = copy.deepcopy(published.records)
+    new[0]["e2_root0_meh"] += 0.2                    # the floor is 0.1 mEh
+    report, ok = _reproduce(new, _archived_view(published.records))
+    assert not ok and "NOT reproduced" in report and "OUTSIDE" in report
+
+
+def test_the_e_cas_band_is_the_basin_s(on_carbon, published):
+    new = copy.deepcopy(published.records)
+    new[0]["e_cas_root0_meh"] += 5e-5                # 5e-08 Eh
+    assert _reproduce(new, _archived_view(published.records))[1]
+    new[0]["e_cas_root0_meh"] += 2e-4                # 2e-07 Eh
+    assert not _reproduce(new, _archived_view(published.records))[1]
+
+
+def test_the_classes_are_reported_not_banded(on_carbon, published):
+    new = copy.deepcopy(published.records)
+    new[0]["classes_meh"]["Sr"] -= 0.3              # moved between classes,
+    new[0]["classes_meh"]["Si"] += 0.3              # the sum unchanged
+    report, ok = _reproduce(new, _archived_view(published.records))
+    assert ok
+    assert f"| `1D@2p` | `Sr` | {new[0]['classes_meh']['Sr']:+.3f} |" in report
+
+
+def test_the_committed_archived_store_is_read_under_its_own_names():
+    # the schema-1 store against its own numbers under the schema-2
+    # names: every banded quantity equal to the digit (4 own states x
+    # [4 energies + 4 l populations], 15 frozen levels x [3 + 4])
+    new = {"meta": {"run_digest": "n", "code_digest": "c", "pyscf": "2.13.1"},
+           "records": [{**r, "e_cas_root0_meh": r["e_cas_meh"]}
+                       for r in ARCHIVED["records"]]}
+    report, ok = uc.reproduction(new, ARCHIVED)
+    assert ok and "**Reproduced**: 137 of 137" in report
+
+
+def test_compare_refuses_an_uncertified_store(on_carbon, published, tmp_path):
+    stem = tmp_path / "bad"
+    store = json.loads(published.paths[0].read_text())
+    store["records"][0]["certificates"]["level"] = None
+    Path(f"{stem}.json").write_text(json.dumps(store))
+    with pytest.raises(ValueError, match="refused"):
+        uc.compare(str(stem), str(published.paths[0]))
+    assert not Path(f"{stem}.compare.md").exists()
+
+
+def test_compare_writes_its_report_beside_the_run(on_carbon, published, capsys):
+    assert uc.compare(str(published.prefix), str(published.paths[0])) == 0
+    assert "Reproduced" in capsys.readouterr().out
+    assert Path(f"{published.prefix}.compare.md").exists()
 
 
 # ------------------------------------------------------------------ provenance
 
+def _hashes():
+    return {rel: hashlib.sha256(rel.encode()).hexdigest() for rel in uc.HASHED}
+
+
 def test_the_input_fingerprint_is_the_archived_run_hash_recipe():
-    h = {rel: hashlib.sha256(rel.encode()).hexdigest() for rel in uc.HASHED}
-    fed, dig = uc.fingerprints(h, True, list(uc.STATES), "code")
-    recipe = hashlib.sha256("".join(h[k] for k in uc.HASHED).encode()
-                            + f"|{version('pyscf')}|True".encode()).hexdigest()
-    assert fed == recipe
-    # a subset shares the inputs (the fingerprint) and nothing else
-    fed2, dig2 = uc.fingerprints(h, True, ["5Lo@6-13"], "code")
-    assert fed2 == fed and dig2 != dig
-    assert uc.fingerprints(h, True, list(uc.STATES), "other code")[1] != dig
-    assert uc.fingerprints(h, True, list(uc.STATES), "code") == (fed, dig)
+    h = _hashes()
+    assert uc.fingerprints(h, list(uc.STATES), "code")[0] == hashlib.sha256(
+        "".join(h[k] for k in uc.HASHED).encode()
+        + f"|{version('pyscf')}|True".encode()).hexdigest()
+
+
+def test_a_subset_shares_the_fingerprint_and_never_the_digest():
+    h = _hashes()
+    fed, dig = uc.fingerprints(h, list(uc.STATES), "code")
+    assert uc.fingerprints(h, ["5Lo@6-13"], "code")[0] == fed
+    assert uc.fingerprints(h, ["5Lo@6-13"], "code")[1] != dig
+    assert uc.fingerprints(h, list(uc.STATES), "other code")[1] != dig
+    assert uc.fingerprints(h, list(uc.STATES), "code") == (fed, dig)
 
 
 def test_the_code_digest_follows_the_sources(tmp_path, monkeypatch):
@@ -264,211 +670,3 @@ def test_the_code_digest_follows_the_sources(tmp_path, monkeypatch):
     assert len(first) == 64
     (tmp_path / "src/atomterm/b.py").write_bytes(b"y = 3\n")
     assert uc.code_digest() != first
-
-
-# -------------------------------------------------------------------- the store
-
-def test_the_canonical_files_are_the_full_campaign_s(tmp_path):
-    store, table, csvt = uc.output_paths(list(uc.STATES), None)
-    assert (store, table, csvt) == (
-        uc.OUT / "term_correlation.json", uc.OUT / "TERM_CORRELATION.md",
-        uc.OUT / "TERM_CORRELATION.csv")
-    assert uc.output_paths(["5Lo@6-13"], tmp_path / "probe.v2") == tuple(
-        tmp_path / f"probe.v2.{e}" for e in ("json", "md", "csv"))
-
-
-def test_a_subset_without_a_prefix_is_refused_before_any_calculation(
-        tmp_path, monkeypatch):
-    out = tmp_path / "scripts" / "u14e"
-    out.mkdir(parents=True)
-    keep = {}
-    for name in ("term_correlation.json", "TERM_CORRELATION.md",
-                 "TERM_CORRELATION.csv"):
-        dst = out / name                   # the canonical files, read-only
-        dst.write_bytes((ROOT / "scripts/u14e" / name).read_bytes())
-        dst.chmod(0o444)
-        keep[name] = dst.read_bytes()
-    monkeypatch.setattr(uc, "OUT", out)
-
-    def no_calculation(*args, **kwargs):
-        raise AssertionError("a calculation started")
-
-    monkeypatch.setattr(uc.Substrate, "load", no_calculation)
-    with pytest.raises(ValueError, match="--output-prefix"):
-        uc.main(["--states", "5Lo@6-13"])
-    with pytest.raises(ValueError, match="does not write the canonical store"):
-        uc.main(["--states", "5Lo@6-13", "--output-prefix",
-                 str(out / "term_correlation")])
-    assert {p.name: p.read_bytes() for p in out.iterdir()} == keep
-    # under its own prefix the subset is a probe: it reaches the
-    # calculation and touches nothing canonical
-    with pytest.raises(AssertionError, match="a calculation started"):
-        uc.main(["--states", "5Lo@6-13", "--output-prefix", str(tmp_path / "p")])
-    assert not (tmp_path / "p.json").exists()
-
-
-def _schema2():
-    """The archived store as a VALID schema-2 one: its energies named by
-    convention, its optimized states given in-band readings (the
-    verdict and the per-root ranges are synthetic; the archived meters
-    stay), its frozen levels their counts."""
-    out = copy.deepcopy(ARCHIVE)
-    for r in out["records"]:
-        key, n = uc.TERMS[r["term"]][1], uc.TERMS[r["term"]][2]
-        own = r["e2_term_mean_meh"] is not None
-        r["e_cas_root0_meh"] = r.pop("e_cas_meh")
-        r.pop("total_term_meh")
-        r.pop("run_hash")
-        r.update(e_cas_term_mean_meh=r["e_cas_root0_meh"] if own else None,
-                 e_cas_term_spread_meh=3e-6 if own else None,
-                 total_term_mean_meh=(r["e_cas_root0_meh"] + r["e2_term_mean_meh"]
-                                      if own else None),
-                 frozen=not own, components=n, code_digest="c",
-                 input_fingerprint="f", run_digest="d")
-        if own:
-            r["certificates"].update(
-                level_tracked=0, components=n, spread_meh=3e-6,
-                l2=(key[0] - 1e-7, key[0] + 2e-7),
-                s2=(key[1] - 1e-7, key[1] + 2e-7),
-                purity=r["certificates"]["purity"] or (1.5e-06, 6.4e-11))
-    out["meta"].update(schema=uc.SCHEMA, settings={"policy": uc.POLICY},
-                       input_fingerprint="f", run_digest="d", code_digest="c")
-    out["comparisons"] = [uc.deltas(out["records"], x, y, same)
-                          for x, y, same in uc.COMPARISONS]
-    return out
-
-
-def test_a_certified_store_publishes_and_validates(tmp_path):
-    s = _schema2()
-    uc.validate_store(s["meta"], s["records"], s["comparisons"])
-    paths = uc.output_paths(list(uc.STATES), tmp_path / "run")
-    uc.publish(paths, s["meta"], s["records"], s["comparisons"])
-    back = json.loads(paths[0].read_text())
-    assert back["records"] == json.loads(json.dumps(s["records"]))
-    uc.validate_store(back["meta"], back["records"], back["comparisons"])
-    assert paths[1].exists() and paths[2].exists()
-    assert "| root0 |" in paths[1].read_text()
-
-
-@pytest.mark.parametrize("breakit, clause", [
-    (lambda s: s["records"][1]["certificates"].pop("level_tracked"),
-     "5Lo@6-13: the tracked roots are not one complete level"),
-    (lambda s: s["records"][1].update(conv="9.9e-01/200*"),
-     "5Lo@6-13: not converged"),
-    (lambda s: s["records"][5].update(components=16),
-     "a frozen level of 16 components; the term has 17"),
-    (lambda s: s["records"][2].update(partition_policy="default"),
-     "7Mo@6-13: partition policy 'default'"),
-    (lambda s: s["records"][2]["certificates"].update(closure=1e-3),
-     "7Mo@6-13: closure 1.00e-03, above 1e-10"),
-    (lambda s: s["records"][2]["certificates"].update(parity=(-1.0, 0.5)),
-     "7Mo@6-13: parity reads"),
-    (lambda s: s["records"][0].update(code_digest="another"),
-     "5Lo@4-12m: code_digest is not the run's"),
-    (lambda s: s["records"][5].update(solved_in="nowhere"),
-     "frozen in 'nowhere'"),
-    (lambda s: s["records"][2].update(class_sum_dev_meh=1.0),
-     "class sum misses the kernel"),
-    (lambda s: s["meta"].update(settings={"policy": "default"}),
-     "the declared policy 'default' is not 'as_solved'"),
-    (lambda s: s["records"].append(copy.deepcopy(s["records"][0])),
-     "duplicate state key"),
-])
-def test_an_uncertified_or_mixed_store_is_refused_before_it_is_written(
-        tmp_path, breakit, clause):
-    s = _schema2()
-    breakit(s)
-    paths = uc.output_paths(list(uc.STATES), tmp_path / "run")
-    with pytest.raises(ValueError, match="refused before publication") as err:
-        uc.publish(paths, s["meta"], s["records"], s["comparisons"])
-    assert clause in str(err.value)
-    assert not any(p.exists() for p in paths)
-
-
-# -------------------------------------------------------------- the comparisons
-
-def _pair():
-    s = _schema2()
-    return s["records"]
-
-
-def test_no_delta_joins_records_of_different_provenance():
-    recs = _pair()
-    a = next(r for r in recs if r["state"] == "5Lo@6-13")
-    for key in uc.PROVENANCE:
-        b = copy.deepcopy(next(r for r in recs if r["state"] == "7Mo@6-13"))
-        b[key] = "changed"
-        with pytest.raises(ValueError, match=f"differ in {key}"):
-            uc.comparison_compatible(a, b)
-    b = next(r for r in recs if r["state"] == "7Mo@6-13")
-    uc.comparison_compatible(a, b)                     # one provenance: allowed
-    # not certified: refused whatever the provenance
-    lost = copy.deepcopy(b)
-    lost["certificates"]["level_tracked"] = None
-    with pytest.raises(ValueError, match="not certified"):
-        uc.comparison_compatible(a, lost)
-    # the archived records: no code digest on either side is one answer
-    arch = {r["state"]: r for r in ARCHIVE["records"]}
-    with pytest.raises(ValueError, match="not certified"):
-        uc.comparison_compatible(arch["5Lo@6-13"], arch["7Mo@6-13"])
-
-
-def test_deltas_name_the_terms_the_orbitals_and_each_convention():
-    recs = _pair()
-    d = uc.deltas(recs, "7Mo@6-13", "5Lo@6-13", False)     # to minus from
-    assert d["term_keys"] == [[90.0, 12.0, -1.0], [72.0, 6.0, -1.0]]
-    assert d["orbitals"] == "own optima" and d["same_term"] is False
-    assert d["root0"]["e2"] == pytest.approx(-51.153155, abs=1e-5)
-    assert d["term_mean"]["e2"] == pytest.approx(-51.141040, abs=1e-5)
-    assert d["root0"]["total"] == pytest.approx(-33.942346, abs=1e-5)
-    # the synthetic term-mean total of an exactly degenerate CAS term
-    assert d["term_mean"]["total"] == pytest.approx(-33.930230, abs=1e-5)
-    same = uc.deltas(recs, "5Lo@4-12m", "5Lo@6-13", True)
-    assert same["term_keys"][0] == same["term_keys"][1]
-    with pytest.raises(ValueError, match="not the same term"):
-        uc.deltas(recs, "7Mo@6-13", "5Lo@6-13", True)
-    with pytest.raises(ValueError, match="is a frozen level"):
-        uc.deltas(recs, "5Lo@6-13/7Mo", "5Lo@6-13", False)
-
-
-# ------------------------------------------------ a certified run, end to end
-
-def test_a_certified_run_publishes_and_renders_the_same_from_memory_and_file(
-        vv_substrate, read_on_carbon, tmp_path, monkeypatch):
-    monkeypatch.setattr(uc, "CODE", "c")
-    monkeypatch.setattr(uc, "FINGERPRINT", "f")
-    monkeypatch.setattr(uc, "DIGEST", "d")
-    run = uc.solve(vv_substrate, "1D@2p", True)
-    assert (tmp_path / "rungs" / "review_1D_2p.chk").exists()
-    levels = uc.frozen_levels(vv_substrate, run)
-    assert sorted(lev["term"] for lev in levels) == ["1D", "1S", "3P"]
-    assert all(lev["components"] == CARBON_TERMS[lev["term"]][2] for lev in levels)
-    records = [uc.record(vv_substrate, r) for r in [run] + levels]
-    meta = {"schema": uc.SCHEMA, "when": "t", "pyscf": version("pyscf"),
-            "tie": True, "settings": uc.run_settings(["1D@2p"], True),
-            "hashes": uc.HASHES, "input_fingerprint": "f", "run_digest": "d",
-            "code_digest": "c"}
-    paths = uc.output_paths(["1D@2p"], tmp_path / "carbon")
-    uc.publish(paths, meta, records, [])
-    back = json.loads(paths[0].read_text())
-    uc.validate_store(back["meta"], back["records"], [])
-    # the electrons-per-l keys are ints in memory and strings in the
-    # file: one render for both (the fresh run's own render once
-    # crashed here, after the store was written)
-    assert uc.tables(meta, records, []) == uc.tables(back["meta"], back["records"], [])
-    own = back["records"][0]
-    assert own["components"] == 5 and own["e_cas_term_mean_meh"] is not None
-    assert own["total_term_mean_meh"] == pytest.approx(
-        own["e_cas_term_mean_meh"] + own["e2_term_mean_meh"])
-    assert back["records"][1]["e2_term_mean_meh"] is None
-    # what was dumped is what was certified: the loader returns each
-    # root's own vector, energy and partition, and re-meters the term
-    loaded = uc.load_review("1D@2p", vv_substrate)
-    assert [st.e_cas for st in loaded] == [st.e_cas for st in run["states"]]
-    assert all(np.array_equal(x.ci, y.ci) for x, y in zip(loaded, run["states"]))
-    again = uc.term_readings(loaded, run["certificates"], True)
-    for k in ("l2", "s2", "parity", "purity", "spread_meh", "components"):
-        assert again[k] == run["certificates"][k]
-    monkeypatch.setattr(uc.Substrate, "load", lambda: vv_substrate)
-    monkeypatch.setattr(uc, "OUT", tmp_path / "nowhere")      # no store to read
-    assert uc.certify(["1D@2p"]) == 0
