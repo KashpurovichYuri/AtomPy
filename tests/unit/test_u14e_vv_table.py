@@ -1,13 +1,16 @@
 """The V&V table module (scripts/u14e/vv/table.py) on a temporary store
 (the committed one is never touched): the store accepts only the
-declared keys and only records in the schema, the table renders one
-block per method class with a rule row between blocks and the plain
-ladder before the @r1 rows, a row's total is COMPUTED (never
-supplied), the withdrawn cells travel together, a withdrawn row
+declared keys and only records in the schema (a record predating the
+optional fields loads), the table renders one block per method class
+with a rule row between blocks, a second rule between window families,
+the plain ladder before the @r1 rows, a row's footnote marker after
+its <L^2> cell with the legend at the end, a row's total is COMPUTED
+(never supplied), the withdrawn cells travel together, a withdrawn row
 renders dashes in the withdrawn cells only, and the cells' forms are
 the table's conventions."""
 
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -107,10 +110,22 @@ def test_a_record_outside_the_schema_is_refused():
     good = _row("casci", Route.FREE, "(4,12)").to_json()
     with pytest.raises(ValueError, match="carries fields \\['e_tot'\\]"):
         Row.from_json({**good, "e_tot": -50.7})
-    with pytest.raises(ValueError, match="carries fields \\['conv'\\]"):
-        Row.from_json({k: v for k, v in good.items() if k != "conv"})
+    with pytest.raises(ValueError, match="carries fields \\['s2'\\]"):
+        Row.from_json({k: v for k, v in good.items() if k != "s2"})
     with pytest.raises(ValueError):
         Row.from_json({**good, "route": "free"})       # the old spelling
+
+
+def test_a_record_predating_the_optional_fields_still_loads():
+    row = _row("casci", Route.FREE, "(4,12)")
+    rec = row.to_json()
+    assert "note" not in rec            # an unmarked row keeps the record's form
+    assert Row.from_json({k: v for k, v in rec.items() if k != "conv"}) == row
+
+
+def test_an_undeclared_marker_is_refused():
+    with pytest.raises(ValueError, match="not declared"):
+        replace(_row("casci", Route.FREE, "(4,12)"), note="†")
 
 
 # ----------------------------------------------------------- the store + table
@@ -231,3 +246,19 @@ def test_family_dividers_are_generator_owned_and_not_store_rows(store):
     assert sum(" --- " in line for line in lines) == 2
     assert all(len(_cells(line)) == 10 for line in lines)
     assert len(table.load_rows()) == 3
+
+
+# ------------------------------------------------------------ the footnote marks
+
+def test_a_noted_row_renders_its_marker_and_the_legend(store):
+    table.drop_row(replace(_row("sa-casscf", Route.FREE, "(6,13)"), note="**"))
+    lines = (store / "table.md").read_text().splitlines()
+    assert "| 72.0000** | 6.0000 |" in lines[4]
+    assert lines[-2:] == ["", "`**` -- " + table.NOTES["**"] + "."]
+    assert table.load_rows()["sa-casscf|free@pur|(6,13)"].note == "**"
+
+
+def test_an_unnoted_store_renders_no_legend(store):
+    table.drop_row(_row("sa-casscf", Route.FREE, "(6,13)"))
+    lines = (store / "table.md").read_text().splitlines()
+    assert "**" not in "".join(lines) and len(lines) == 5

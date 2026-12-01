@@ -11,11 +11,12 @@ Layering
 --------
 :class:`Route` -- the vocabulary; :class:`Row` -- the record;
 ``load_rows`` / ``drop_row`` / ``render_table`` -- the store and the
-table; ``conv_of`` / ``fmt_range`` / ``de_fmt`` -- the cells' forms.
+table; ``conv_of`` / ``fmt_range`` / ``de_fmt`` -- the cells' forms;
+``NOTES`` -- the footnote markers a row may carry.
 """
 
 import json
-from dataclasses import asdict, dataclass, fields
+from dataclasses import MISSING, asdict, dataclass, fields
 from enum import Enum
 from pathlib import Path
 
@@ -114,6 +115,15 @@ def _family_of(cas: str) -> str:
     return "plain"
 
 
+# the footnote markers a row may carry (the closed vocabulary): the
+# marker prints right after the <L^2> cell, its text at the table's end
+NOTES = {
+    "**": "the row averages 17 of ⁷M°'s 19 components: an incomplete "
+          "term in a slightly anisotropic window, not a term energy "
+          "(map F13)",
+}
+
+
 @dataclass(frozen=True)
 class Row:
     """One table row: what one route measured on one active space.
@@ -122,7 +132,8 @@ class Row:
     row: its first root; a pinned SA row: the component ensemble);
     ``e2`` is E(2) in Eh; ``l2`` / ``s2`` are the pre-formatted cells
     over the row's priced states; ``conv`` is the conv cell
-    (:func:`conv_of`'s form).
+    (:func:`conv_of`'s form); ``note`` is a footnote marker of
+    ``NOTES`` (default none) -- a disclosed reading, never a refusal.
 
     A reference row carries no E(2) and totals to ``e_method``.  A
     route row with ``e2`` and ``l2`` both ``None`` is WITHDRAWN: its
@@ -137,6 +148,7 @@ class Row:
     l2: str | None
     s2: str
     conv: str | None = None
+    note: str = ""
 
     def __post_init__(self):
         # the withdrawn cells travel together; a reference never prices
@@ -147,6 +159,10 @@ class Row:
             raise ValueError(
                 f"row {self.key}: E(2) and <L2> are withdrawn together "
                 f"(got e2={self.e2}, l2={self.l2})")
+        if self.note and self.note not in NOTES:
+            raise ValueError(
+                f"row {self.key}: the footnote marker {self.note!r} is "
+                f"not declared (NOTES: {sorted(NOTES)})")
 
     @property
     def key(self) -> str:
@@ -173,12 +189,18 @@ class Row:
     def to_json(self) -> dict:
         d = asdict(self)
         d["route"] = self.route.value
+        if not self.note:
+            del d["note"]            # an unmarked row keeps the record's form
         return d
 
     @classmethod
     def from_json(cls, d: dict) -> "Row":
         """The row of one store record; refuses a field outside the
-        record schema and a route outside the vocabulary."""
+        record schema and a route outside the vocabulary.  The optional
+        fields a record predates arrive at their defaults BEFORE the
+        schema check (the check refuses an asymmetric field set)."""
+        d = {**{f.name: f.default for f in fields(cls)
+                if f.default is not MISSING}, **d}
         known = {f.name for f in fields(cls)}
         extra = sorted(set(d) ^ known)
         if extra:
@@ -187,7 +209,8 @@ class Row:
                 f"{d.get('cas')} carries fields {extra} -- the record "
                 f"schema is {sorted(known)}")
         return cls(d["method"], Route(d["route"]), d["cas"],
-                   d["e_method"], d["e2"], d["l2"], d["s2"], d["conv"])
+                   d["e_method"], d["e2"], d["l2"], d["s2"], d["conv"],
+                   d["note"])
 
 
 # --------------------------------------------------------------- the cells
@@ -270,7 +293,9 @@ def render_table() -> None:
     the zero of every dE), then every declared key present, in
     display order.  Every energy <= 4 decimals; deltas in the
     ``mEh / eV`` slash form.  A withdrawn row renders dashes in its
-    withdrawn cells."""
+    withdrawn cells.  A row's footnote marker prints right after its
+    <L^2> cell; when any row carries one, the legend closes the
+    table."""
     rows = load_rows()
     e0 = rohf_energy()
     out = [
@@ -281,26 +306,31 @@ def render_table() -> None:
         "| E_tot (Eh) | dE_tot (mEh/eV) |",
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
-    prev_class = prev_route = prev_family = None
+    prev = prev_route = prev_family = None
+    marked = set()
     for key in table_keys():
         if key not in rows:
             continue
         r = rows[key]
         cls = _class_of(r)
         family = _family_of(r.cas)
-        if prev_class is not None:
-            if cls != prev_class:
+        if prev is not None:
+            if cls != prev:
                 out.append("|" + " === |" * 10)
             elif (r.route != prev_route or family != prev_family):
                 out.append("|" + " --- |" * 10)
-        prev_class, prev_route, prev_family = cls, r.route, family
+        prev, prev_route, prev_family = cls, r.route, family
+        if r.note:
+            marked.add(r.note)
         method = r.method if r.reference else f"{r.method} ({r.route.value})"
         e_tot = r.e_total
         out.append(
             f"| {method} | {r.cas} "
-            f"| {_cell(r.l2)} | {r.s2} | {r.conv or '—'} "
+            f"| {_cell(r.l2)}{r.note} | {r.s2} | {r.conv or '—'} "
             f"| {r.e_method:.4f} | {de_fmt(r.e_method - e0)} "
             f"| {_cell(r.e2, lambda x: f'{x * 1e3:+.4f} / {x * EH_EV:+.4f}')} "
             f"| {_cell(e_tot, lambda x: f'{x:.4f}')} "
             f"| {_cell(None if e_tot is None else e_tot - e0, de_fmt)} |")
+    if marked:                    # the legend of the markers the table carries
+        out += [""] + [f"`{m}` -- {NOTES[m]}." for m in sorted(marked)]
     TABLE.write_text("\n".join(out) + "\n")

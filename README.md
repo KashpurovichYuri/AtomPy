@@ -193,6 +193,11 @@ a key outside the declared table is refused):
   the constrained rows carry the window as solved.
 - **Dashes** in ⟨L²⟩, E(2) or E_tot — a cell withdrawn pending
   re-measurement; the row's other cells stand.
+- **Rule rows and marks** — `===` separates method classes, `---` the
+  plain / `@r1` / `m` window families inside a class (neither is
+  data); `**` after ⟨L²⟩ marks a row averaging 17 of ⁷M°'s 19
+  components — an incomplete term in a slightly anisotropic window, not
+  a term energy (map F13).
 
 What several rows measure, read from the sweep and the probes
 (`wayfinder/map.md`, Issues, carries the measurements):
