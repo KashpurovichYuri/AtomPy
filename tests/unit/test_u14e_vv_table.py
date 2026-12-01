@@ -49,20 +49,29 @@ def _cells(line):
 def test_the_keys_are_the_keep_set_in_display_order():
     keys = table.table_keys()
     assert keys[:2] == ("rohf|-|-", "uhf|-|-")
-    assert len(keys) == len(set(keys)) == 98
+    assert len(keys) == len(set(keys)) == 100
     assert "sa-casscf|free@pur|(4,12)" in keys
     assert "sa-casscf|pinned@pur|(4,12)@r1" in keys
     assert "casci|pinned@pur|(4,12)" not in keys       # not a kept route
     assert keys.index("sa-casscf|free@pur|(6,13)@r1") < \
         keys.index("sa-casscf|pinned@pur|(4,12)")       # free rows first
     assert [r.value for r in Route] == ["-", "free@pur", "pinned@pur",
-                                        "radial@pur"]
+                                        "radial@pur", "held@pur"]
     # each route's column covers its ladder groups: the free routes every
     # window, the pinned SA the key windows, the constrained SA the
-    # minimal family -- and the constrained block comes last
+    # minimal family, the held section the six-electron window's two
+    # terms -- and the constrained block comes last
     count = {r.value: sum(f"|{r.value}|" in k for k in keys)
              for r in Route if r is not Route.REFERENCE}
-    assert count == {"free@pur": 72, "pinned@pur": 9, "radial@pur": 15}
+    assert count == {"free@pur": 72, "pinned@pur": 9, "radial@pur": 15,
+                     "held@pur": 2}
+    # the held section stands between the free and the pinned columns:
+    # the two ⁷M° rows of the free column and the two term-resolved
+    # rows next to them, the parent first
+    assert (keys.index("sa-casscf|free@pur|(4,26)m+f+d+2s")
+            < keys.index("sa-casscf|held@pur|(6,13)m ⁵L°")
+            < keys.index("sa-casscf|held@pur|(6,13)m ⁷M°")
+            < keys.index("sa-casscf|pinned@pur|(4,12)"))
     assert keys.index("sa-casscf|pinned@pur|(6,13)@r1") < \
         keys.index("sa-casscf|radial@pur|(4,12)m")
 
@@ -125,7 +134,7 @@ def test_a_record_predating_the_optional_fields_still_loads():
 
 def test_an_undeclared_marker_is_refused():
     with pytest.raises(ValueError, match="not declared"):
-        replace(_row("casci", Route.FREE, "(4,12)"), note="†")
+        replace(_row("casci", Route.FREE, "(4,12)"), note="‡")
 
 
 # ----------------------------------------------------------- the store + table
@@ -262,3 +271,21 @@ def test_an_unnoted_store_renders_no_legend(store):
     table.drop_row(_row("sa-casscf", Route.FREE, "(6,13)"))
     lines = (store / "table.md").read_text().splitlines()
     assert "**" not in "".join(lines) and len(lines) == 5
+
+
+def test_the_held_section_is_one_rule_between_the_free_and_pinned_rows(store):
+    # a section of its own inside the state-averaged class: opened and
+    # closed by the family rule, its rows marked with the m-tied foot
+    for cas, note in (("(6,13)", "**"), ("(6,13)@r1", "**"),
+                      ("(6,13)m ⁵L°", "†"), ("(6,13)m ⁷M°", "†")):
+        table.drop_row(replace(_row("sa-casscf", Route.FREE, "(6,13)"),
+                               cas=cas, route=(Route.HELD if "†" in note
+                                               else Route.FREE), note=note))
+    table.drop_row(_row("sa-casscf", Route.PINNED, "(6,13)"))
+    body = _body(store)
+    held = [i for i, r in enumerate(body) if "held@pur" in r]
+    assert len(held) == 2 and held[1] == held[0] + 1
+    assert " --- " in body[held[0] - 1] and " --- " in body[held[-1] + 1]
+    assert [_cells(body[i])[1] for i in held] == ["(6,13)m ⁵L°", "(6,13)m ⁷M°"]
+    text = (store / "table.md").read_text()
+    assert "`**` -- " in text and "`†` -- " in text      # both legends

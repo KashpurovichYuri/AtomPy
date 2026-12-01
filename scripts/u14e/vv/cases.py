@@ -53,7 +53,7 @@ from atomterm.windows import build_full_mo, l_per_row, occupied_core_idx
 from vv.channels import CHANNELS, channel_block
 from vv.reference import Substrate
 from vv.routes import free_sa
-from vv.table import LADDER_MIN
+from vv.table import LADDER_MIN, Route
 from vv.windows import (ActiveSpace, Built, composition_lines,
                         orthogonalize, pair_mo, window_6_13_r1,
                         window_from_key, window_from_shells,
@@ -103,6 +103,17 @@ class Case:
     ``casscf_cycles`` -- the single-root free CASSCF's macro-cycle
         budget (None: the library's); a case whose single-root run
         goes to the cap declares a shorter one.
+    ``radial_nroots`` / ``radial_spin`` / ``radial_strict`` /
+    ``radial_tie`` -- the constrained route's knobs beyond its term:
+        the tracked term's components in the sector (None: the
+        declared term's), its spin held against the sector's other
+        spins (None: no hold), whether the tracked level must be the
+        window's lowest, the m-tied radial parameterization.
+    ``radial_parity`` -- the parity every constrained root must carry
+        (None: no gate); ``radial_foreign`` -- how many other-spin
+        roots lie under the tracked level (None: no gate).
+    ``table_route`` -- the table's column the constrained row enters
+        (None: the route's own).
     """
 
     tag: str
@@ -121,6 +132,13 @@ class Case:
     pinned: bool = True
     start_closed: bool = True
     casscf_cycles: int | None = None
+    radial_nroots: int | None = None
+    radial_spin: int | None = None
+    radial_strict: bool = True
+    radial_tie: bool = False
+    radial_parity: float | None = None
+    radial_foreign: int | None = None
+    table_route: Route | None = None
 
 
 # ------------------------------------------------------------ the windows
@@ -309,6 +327,19 @@ CASES: dict[str, Case] = {c.tag: c for c in (
     Case("(4,21)@r1", partial(window_6p_r1, k=3)),
     Case("(6,13)@r1", partial(window_6_13_r1, address=ADDR["(6,13)@r1"]),
          frozen=(L2_TERM, S2_QUINTET), s_pair=True, frozen_below=400.0),
+    # the six-electron window beside the 7s pair: the term-resolved
+    # rows of the held section (map F15) -- the ground term's parent
+    # held by its spin above the septet (19 other-spin roots below);
+    # the septet itself, complete (19 roots) at its own optimum
+    Case("(6,13)m ⁵L°", window_6_13_m, radial=True,
+         radial_term=(L2_TERM, S2_QUINTET, -1.0), radial_nroots=17,
+         radial_spin=2, radial_strict=False, radial_tie=True,
+         radial_parity=-1.0, radial_foreign=19, pinned=False,
+         start_closed=False, table_route=Route.HELD),
+    Case("(6,13)m ⁷M°", window_6_13_m, radial=True,
+         radial_term=(L2_L9, S2_SEPTET, -1.0), radial_nroots=19,
+         radial_tie=True, radial_parity=-1.0, pinned=False,
+         start_closed=False, table_route=Route.HELD),
     # the minimal family: the ground term is the frozen ground, the
     # constrained state average keeps it, the ensemble is 5f^3 6d^1;
     # its single-root free CASSCF runs to the cap (observed 200 cycles

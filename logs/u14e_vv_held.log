@@ -1,0 +1,169 @@
+===== the ladder: 2 case(s); routes radial; 1 job(s) x 32 threads =====
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+/home/kashpur/pylibgrpp/test/AtomTerm/src/atomterm/core.py:114: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mf.mo_coeff[:, occupied_core_idx(mf, ncore)])
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/windows.py:596: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mo = build_full_mo(sub.mf, occupied_core_idx(sub.mf, nc), act,
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/cases.py:268: UserWarning: core block is not the first 5 MOs (closed at [22, 61, 88, 120, 143]); folding the occupied block
+  mo = build_full_mo(sub.mf, occupied_core_idx(sub.mf, st.ncore),
+/home/kashpur/pylibgrpp/test/AtomTerm/src/atomterm/core.py:114: UserWarning: core block is not the first 4 MOs (closed at [22, 61, 88, 120]); folding the occupied block
+  mf.mo_coeff[:, occupied_core_idx(mf, ncore)])
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/windows.py:670: UserWarning: core block is not the first 4 MOs (closed at [22, 61, 88, 120]); folding the occupied block
+  core = set(occupied_core_idx(mf, ncore))
+/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/vv/cases.py:208: UserWarning: core block is not the first 4 MOs (closed at [22, 61, 88, 120]); folding the occupied block
+  mo = build_full_mo(mf, occupied_core_idx(mf, ncore),
+===== (6,13)m ⁵L° =====
+  [window] prior 5f: k=1 of 3 bands, discarded 0.0000, capture 0.9328-0.9420; 6d: k=1 of 3 bands, discarded 0.0004, capture 0.9828-0.9828
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  s channel: the reference's closed s pair (occupied column 143, occ 2.0), its pure-s sector (the pair keeps 0.987327 of its S-norm there); the base's 12 columns beside it; 4 core pairs
+  [note] (6,13)m ⁵L°: the start window's rotation closure: 13 active columns on 4 core pairs, sector (5, 1); max|C^T S C - I| 2.6e-11; ||[P,Lz]|| 4.08e-04, ||[P,Lperp]|| 6.83e-04 (the free optimizer's residual; not a constructed window)
+  [radial-sa] 675.1 s | conv 1.5e-09/5 | certificate: orbitals 2.7e-12, eigenpairs 1.1e-11, core leak 5.1e-16, next level 10.94 mEh, window closure 3.8e-13
+    root 0: e_ref -50.43478812, E(2) -334.3960 mEh, <L2> 72.000000, <S2> 6.000000
+    root 1: e_ref -50.43478812, E(2) -334.3946 mEh, <L2> 72.000000, <S2> 6.000000
+    root 2: e_ref -50.43478812, E(2) -334.3906 mEh, <L2> 72.000000, <S2> 6.000000
+    root 3: e_ref -50.43478812, E(2) -334.4143 mEh, <L2> 72.000000, <S2> 6.000000
+    root 4: e_ref -50.43478812, E(2) -334.3850 mEh, <L2> 72.000000, <S2> 6.000000
+    root 5: e_ref -50.43478812, E(2) -334.3853 mEh, <L2> 72.000000, <S2> 6.000000
+    root 6: e_ref -50.43478812, E(2) -334.3824 mEh, <L2> 72.000000, <S2> 6.000000
+    root 7: e_ref -50.43478812, E(2) -334.3863 mEh, <L2> 72.000000, <S2> 6.000000
+    root 8: e_ref -50.43478812, E(2) -334.3840 mEh, <L2> 72.000000, <S2> 6.000000
+    root 9: e_ref -50.43478812, E(2) -334.4011 mEh, <L2> 72.000000, <S2> 6.000000
+    root 10: e_ref -50.43478812, E(2) -334.3868 mEh, <L2> 72.000000, <S2> 6.000000
+    root 11: e_ref -50.43478812, E(2) -334.3941 mEh, <L2> 72.000000, <S2> 6.000000
+    root 12: e_ref -50.43478812, E(2) -334.3827 mEh, <L2> 72.000000, <S2> 6.000000
+    root 13: e_ref -50.43478812, E(2) -334.4071 mEh, <L2> 72.000000, <S2> 6.000000
+    root 14: e_ref -50.43478812, E(2) -334.4076 mEh, <L2> 72.000000, <S2> 6.000000
+    root 15: e_ref -50.43478812, E(2) -334.4180 mEh, <L2> 72.000000, <S2> 6.000000
+    root 16: e_ref -50.43478812, E(2) -334.4196 mEh, <L2> 72.000000, <S2> 6.000000
+    E(2) over 17 roots: mean -334.3962 mEh, spread 0.0372 mEh
+    ensemble -50.43478812
+  [PASS] (6,13)m ⁵L°: every constrained-SA root carries the term: 17 roots, max dev 9.19e-08 (band 1e-05); the route's trap check: an excited level -- the roots below it are disclosed, the other-spin ones counted
+  [PASS] (6,13)m ⁵L°: the constrained state average converged (no cycle cap): conv 1.5e-09/5
+  [PASS] (6,13)m ⁵L°: every constrained root carries the declared parity: (-0.9999999999999972, -0.9999999999992699) (declared -1, band +-1e-08)
+  [PASS] (6,13)m ⁵L°: the other-spin roots under the level are the declared count: (count, gap mEh) (19, 13.588250496709975); declared 19
+  [PASS] (6,13)m ⁵L°: the held roots are pure (the variances of L^2 and S^2): var L^2 1.5e-06, var S^2 6.5e-11 (band 0.0001)
+  [PASS] (6,13)m ⁵L°: the m-tied window is rotation-closed: largest closure meter 3.8e-13 (band 1e-10); radial anisotropy 3.1313255527949835e-16
+  [note] (6,13)m ⁵L°: the constrained state average's converged window: the next level 10.94 mEh above the term; largest closure meter 3.8e-13; core leak 5.1e-16; the tracked roots' worst eigenvector residual 5.8e-06
+  ledger (static / E(2) / total against ROHF):
+    sa-casscf held: -52.94 mEh / -1.4405 eV | -334.40 mEh / -9.0994 eV | -387.33 mEh / -10.5398 eV
+===== (6,13)m ⁷M° =====
+  base: the free state average's converged (4,12)@r1 active block on its purified core (ensemble -50.42381003, 1.6e-08/8)
+  s channel: the reference's closed s pair (occupied column 143, occ 2.0), its pure-s sector (the pair keeps 0.987327 of its S-norm there); the base's 12 columns beside it; 4 core pairs
+  [note] (6,13)m ⁷M°: the start window's rotation closure: 13 active columns on 4 core pairs, sector (5, 1); max|C^T S C - I| 2.6e-11; ||[P,Lz]|| 4.08e-04, ||[P,Lperp]|| 6.83e-04 (the free optimizer's residual; not a constructed window)
+  [radial-sa] 445.9 s | conv 5.9e-08/3 | certificate: orbitals 4.0e-12, eigenpairs 6.2e-15, core leak 5.4e-16, next level 20.97 mEh, window closure 3.7e-13
+    root 0: e_ref -50.45199893, E(2) -283.2557 mEh, <L2> 90.000000, <S2> 12.000000
+    root 1: e_ref -50.45199893, E(2) -283.2496 mEh, <L2> 90.000000, <S2> 12.000000
+    root 2: e_ref -50.45199893, E(2) -283.2597 mEh, <L2> 90.000000, <S2> 12.000000
+    root 3: e_ref -50.45199893, E(2) -283.2602 mEh, <L2> 90.000000, <S2> 12.000000
+    root 4: e_ref -50.45199893, E(2) -283.2503 mEh, <L2> 90.000000, <S2> 12.000000
+    root 5: e_ref -50.45199893, E(2) -283.2620 mEh, <L2> 90.000000, <S2> 12.000000
+    root 6: e_ref -50.45199893, E(2) -283.2621 mEh, <L2> 90.000000, <S2> 12.000000
+    root 7: e_ref -50.45199893, E(2) -283.2620 mEh, <L2> 90.000000, <S2> 12.000000
+    root 8: e_ref -50.45199893, E(2) -283.2571 mEh, <L2> 90.000000, <S2> 12.000000
+    root 9: e_ref -50.45199893, E(2) -283.2601 mEh, <L2> 90.000000, <S2> 12.000000
+    root 10: e_ref -50.45199893, E(2) -283.2448 mEh, <L2> 90.000000, <S2> 12.000000
+    root 11: e_ref -50.45199893, E(2) -283.2615 mEh, <L2> 90.000000, <S2> 12.000000
+    root 12: e_ref -50.45199893, E(2) -283.2604 mEh, <L2> 90.000000, <S2> 12.000000
+    root 13: e_ref -50.45199893, E(2) -283.2627 mEh, <L2> 90.000000, <S2> 12.000000
+    root 14: e_ref -50.45199893, E(2) -283.2520 mEh, <L2> 90.000000, <S2> 12.000000
+    root 15: e_ref -50.45199893, E(2) -283.2584 mEh, <L2> 90.000000, <S2> 12.000000
+    root 16: e_ref -50.45199893, E(2) -283.2623 mEh, <L2> 90.000000, <S2> 12.000000
+    root 17: e_ref -50.45199893, E(2) -283.2561 mEh, <L2> 90.000000, <S2> 12.000000
+    root 18: e_ref -50.45199893, E(2) -283.2497 mEh, <L2> 90.000000, <S2> 12.000000
+    E(2) over 19 roots: mean -283.2572 mEh, spread 0.0179 mEh
+    ensemble -50.45199893
+  [PASS] (6,13)m ⁷M°: every constrained-SA root carries the term: 19 roots, max dev 1.25e-09 (band 1e-05); the route's trap check: the tracked roots are the converged window's lowest level
+  [PASS] (6,13)m ⁷M°: the constrained state average converged (no cycle cap): conv 5.9e-08/3
+  [PASS] (6,13)m ⁷M°: every constrained root carries the declared parity: (-0.9999999999976956, -0.9999999999892065) (declared -1, band +-1e-08)
+  [PASS] (6,13)m ⁷M°: the m-tied window is rotation-closed: largest closure meter 3.7e-13 (band 1e-10); radial anisotropy 2.3686966391350444e-16
+  [note] (6,13)m ⁷M°: the constrained state average's converged window: the next level 20.97 mEh above the term; largest closure meter 3.7e-13; core leak 5.4e-16; the tracked roots' worst eigenvector residual 3.7e-06
+  ledger (static / E(2) / total against ROHF):
+    sa-casscf held: -70.15 mEh / -1.9088 eV | -283.26 mEh / -7.7078 eV | -353.40 mEh / -9.6166 eV
+
+===== the ledger (1204 s) =====
+
+  --- the minimal family on radial@pur: static / E(2) / total against ROHF, then the increments against the size before ---
+    (4,12)m            -41.894  -342.718  -384.613 mEh    -1.1400  -9.3258 -10.4658 eV
+    (4,13)m+s          -41.894  -342.689  -384.583 mEh    -1.1400  -9.3250 -10.4650 eV   |   -0.000   +0.029   +0.029   | -0.0000 +0.0008 +0.0008
+    (4,14)m+2s         -41.894  -342.676  -384.570 mEh    -1.1400  -9.3247 -10.4647 eV   |   -0.000   +0.013   +0.013   | -0.0000 +0.0004 +0.0004
+    (4,15)m+p          -42.543  -343.854  -386.397 mEh    -1.1576  -9.3568 -10.5144 eV   |   -0.648   -1.178   -1.827   | -0.0176 -0.0321 -0.0497
+    (4,16)m+p+s        -42.543  -343.769  -386.311 mEh    -1.1576  -9.3544 -10.5121 eV   |   -0.000   +0.086   +0.086   | -0.0000 +0.0023 +0.0023
+    (4,17)m+d          -43.827  -317.499  -361.325 mEh    -1.1926  -8.6396  -9.8322 eV   |   -1.284  +26.270  +24.986   | -0.0349 +0.7148 +0.6799
+    (4,18)m+d+s        -43.827  -317.443  -361.269 mEh    -1.1926  -8.6381  -9.8306 eV   |   -0.000   +0.056   +0.056   | -0.0000 +0.0015 +0.0015
+    (4,19)m+f          -47.827  -330.359  -378.186 mEh    -1.3015  -8.9895 -10.2910 eV   |   -4.001  -12.916  -16.917   | -0.1089 -0.3515 -0.4603
+    (4,20)m+f+s        -47.829  -330.017  -377.846 mEh    -1.3015  -8.9802 -10.2817 eV   |   -0.001   +0.342   +0.340   | -0.0000 +0.0093 +0.0093
+    (4,21)m+f+2s       -47.829  -329.769  -377.598 mEh    -1.3015  -8.9735 -10.2750 eV   |   -0.000   +0.248   +0.247   | -0.0000 +0.0067 +0.0067
+    (4,22)m+f+p        -48.555  -328.198  -376.753 mEh    -1.3213  -8.9307 -10.2520 eV   |   -0.726   +1.571   +0.845   | -0.0198 +0.0428 +0.0230
+    (4,23)m+f+p+s      -48.556  -327.440  -375.996 mEh    -1.3213  -8.9101 -10.2314 eV   |   -0.001   +0.758   +0.757   | -0.0000 +0.0206 +0.0206
+    (4,24)m+f+d        -52.979  -312.082  -365.061 mEh    -1.4416  -8.4922  -9.9338 eV   |   -4.423  +15.358  +10.935   | -0.1204 +0.4179 +0.2975
+    (4,25)m+f+d+s      -52.981  -311.505  -364.486 mEh    -1.4417  -8.4765  -9.9182 eV   |   -0.001   +0.577   +0.575   | -0.0000 +0.0157 +0.0157
+    (4,26)m+f+d+2s     -52.981  -311.447  -364.428 mEh    -1.4417  -8.4749  -9.9166 eV   |   -0.000   +0.058   +0.058   | -0.0000 +0.0016 +0.0016
+
+  --- the minimal family on free@pur: static / E(2) / total against ROHF, then the increments against the size before ---
+    (4,12)m            -41.965  -341.658  -383.623 mEh    -1.1419  -9.2970 -10.4389 eV
+    (4,13)m+s          -42.540  -340.016  -382.556 mEh    -1.1576  -9.2523 -10.4099 eV   |   -0.575   +1.642   +1.067   | -0.0157 +0.0447 +0.0290
+    (4,14)m+2s         -43.322  -338.088  -381.411 mEh    -1.1789  -9.1998 -10.3787 eV   |   -0.782   +1.928   +1.146   | -0.0213 +0.0525 +0.0312
+    (4,15)m+p          -44.526  -336.029  -380.555 mEh    -1.2116  -9.1438 -10.3554 eV   |   -1.203   +2.059   +0.856   | -0.0327 +0.0560 +0.0233
+    (4,16)m+p+s        -45.223  -334.446  -379.668 mEh    -1.2306  -9.1007 -10.3313 eV   |   -0.697   +1.583   +0.886   | -0.0190 +0.0431 +0.0241
+    (4,17)m+d          -46.646  -332.129  -378.774 mEh    -1.2693  -9.0377 -10.3070 eV   |   -1.423   +2.317   +0.894   | -0.0387 +0.0631 +0.0243
+    (4,18)m+d+s        -47.694  -330.359  -378.054 mEh    -1.2978  -8.9895 -10.2874 eV   |   -1.049   +1.769   +0.721   | -0.0285 +0.0481 +0.0196
+    (4,19)m+f          -47.878  -329.514  -377.392 mEh    -1.3028  -8.9665 -10.2694 eV   |   -0.184   +0.845   +0.662   | -0.0050 +0.0230 +0.0180
+    (4,20)m+f+s        -50.131  -325.911  -376.041 mEh    -1.3641  -8.8685 -10.2326 eV   |   -2.253   +3.604   +1.351   | -0.0613 +0.0981 +0.0368
+    (4,21)m+f+2s       -52.551  -322.676  -375.227 mEh    -1.4300  -8.7805 -10.2105 eV   |   -2.420   +3.234   +0.814   | -0.0658 +0.0880 +0.0222
+    (4,22)m+f+p        -51.572  -319.055  -370.626 mEh    -1.4033  -8.6819 -10.0853 eV   |   +0.979   +3.622   +4.601   | +0.0266 +0.0986 +0.1252
+    (4,23)m+f+p+s      -53.268  -315.248  -368.516 mEh    -1.4495  -8.5783 -10.0278 eV   |   -1.697   +3.807   +2.110   | -0.0462 +0.1036 +0.0574
+    (4,24)m+f+d        -53.017  -311.274  -364.291 mEh    -1.4427  -8.4702  -9.9129 eV   |   +0.251   +3.974   +4.225   | +0.0068 +0.1081 +0.1150
+    (4,25)m+f+d+s      -53.323  -310.120  -363.443 mEh    -1.4510  -8.4388  -9.8898 eV   |   -0.306   +1.154   +0.848   | -0.0083 +0.0314 +0.0231
+    (4,26)m+f+d+2s     -53.618  -311.627  -365.246 mEh    -1.4590  -8.4798  -9.9388 eV   |   -0.295   -1.507   -1.803   | -0.0080 -0.0410 -0.0491
+Traceback (most recent call last):
+  File "/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/u14e_vv_ladder.py", line 734, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/u14e_vv_ladder.py", line 706, in main
+    _term_deltas()
+  File "/home/kashpur/pylibgrpp/test/AtomTerm/scripts/u14e/u14e_vv_ladder.py", line 535, in _term_deltas
+    for tag in ladder.LADDER_613)
+               ^^^^^^^^^^^^^^^^^
+AttributeError: module 'vv.cases' has no attribute 'LADDER_613'. Did you mean: 'LADDER_MIN'?
+
+  [the closing ledger, re-run from the store after the AttributeError above]
+===== the ledger =====
+
+  --- the minimal family on radial@pur: static / E(2) / total against ROHF, then the increments against the size before ---
+    (4,12)m            -41.894  -342.718  -384.613 mEh    -1.1400  -9.3258 -10.4658 eV
+    (4,13)m+s          -41.894  -342.689  -384.583 mEh    -1.1400  -9.3250 -10.4650 eV   |   -0.000   +0.029   +0.029   | -0.0000 +0.0008 +0.0008
+    (4,14)m+2s         -41.894  -342.676  -384.570 mEh    -1.1400  -9.3247 -10.4647 eV   |   -0.000   +0.013   +0.013   | -0.0000 +0.0004 +0.0004
+    (4,15)m+p          -42.543  -343.854  -386.397 mEh    -1.1576  -9.3568 -10.5144 eV   |   -0.648   -1.178   -1.827   | -0.0176 -0.0321 -0.0497
+    (4,16)m+p+s        -42.543  -343.769  -386.311 mEh    -1.1576  -9.3544 -10.5121 eV   |   -0.000   +0.086   +0.086   | -0.0000 +0.0023 +0.0023
+    (4,17)m+d          -43.827  -317.499  -361.325 mEh    -1.1926  -8.6396  -9.8322 eV   |   -1.284  +26.270  +24.986   | -0.0349 +0.7148 +0.6799
+    (4,18)m+d+s        -43.827  -317.443  -361.269 mEh    -1.1926  -8.6381  -9.8306 eV   |   -0.000   +0.056   +0.056   | -0.0000 +0.0015 +0.0015
+    (4,19)m+f          -47.827  -330.359  -378.186 mEh    -1.3015  -8.9895 -10.2910 eV   |   -4.001  -12.916  -16.917   | -0.1089 -0.3515 -0.4603
+    (4,20)m+f+s        -47.829  -330.017  -377.846 mEh    -1.3015  -8.9802 -10.2817 eV   |   -0.001   +0.342   +0.340   | -0.0000 +0.0093 +0.0093
+    (4,21)m+f+2s       -47.829  -329.769  -377.598 mEh    -1.3015  -8.9735 -10.2750 eV   |   -0.000   +0.248   +0.247   | -0.0000 +0.0067 +0.0067
+    (4,22)m+f+p        -48.555  -328.198  -376.753 mEh    -1.3213  -8.9307 -10.2520 eV   |   -0.726   +1.571   +0.845   | -0.0198 +0.0428 +0.0230
+    (4,23)m+f+p+s      -48.556  -327.440  -375.996 mEh    -1.3213  -8.9101 -10.2314 eV   |   -0.001   +0.758   +0.757   | -0.0000 +0.0206 +0.0206
+    (4,24)m+f+d        -52.979  -312.082  -365.061 mEh    -1.4416  -8.4922  -9.9338 eV   |   -4.423  +15.358  +10.935   | -0.1204 +0.4179 +0.2975
+    (4,25)m+f+d+s      -52.981  -311.505  -364.486 mEh    -1.4417  -8.4765  -9.9182 eV   |   -0.001   +0.577   +0.575   | -0.0000 +0.0157 +0.0157
+    (4,26)m+f+d+2s     -52.981  -311.447  -364.428 mEh    -1.4417  -8.4749  -9.9166 eV   |   -0.000   +0.058   +0.058   | -0.0000 +0.0016 +0.0016
+
+  --- the minimal family on free@pur: static / E(2) / total against ROHF, then the increments against the size before ---
+    (4,12)m            -41.965  -341.658  -383.623 mEh    -1.1419  -9.2970 -10.4389 eV
+    (4,13)m+s          -42.540  -340.016  -382.556 mEh    -1.1576  -9.2523 -10.4099 eV   |   -0.575   +1.642   +1.067   | -0.0157 +0.0447 +0.0290
+    (4,14)m+2s         -43.322  -338.088  -381.411 mEh    -1.1789  -9.1998 -10.3787 eV   |   -0.782   +1.928   +1.146   | -0.0213 +0.0525 +0.0312
+    (4,15)m+p          -44.526  -336.029  -380.555 mEh    -1.2116  -9.1438 -10.3554 eV   |   -1.203   +2.059   +0.856   | -0.0327 +0.0560 +0.0233
+    (4,16)m+p+s        -45.223  -334.446  -379.668 mEh    -1.2306  -9.1007 -10.3313 eV   |   -0.697   +1.583   +0.886   | -0.0190 +0.0431 +0.0241
+    (4,17)m+d          -46.646  -332.129  -378.774 mEh    -1.2693  -9.0377 -10.3070 eV   |   -1.423   +2.317   +0.894   | -0.0387 +0.0631 +0.0243
+    (4,18)m+d+s        -47.694  -330.359  -378.054 mEh    -1.2978  -8.9895 -10.2874 eV   |   -1.049   +1.769   +0.721   | -0.0285 +0.0481 +0.0196
+    (4,19)m+f          -47.878  -329.514  -377.392 mEh    -1.3028  -8.9665 -10.2694 eV   |   -0.184   +0.845   +0.662   | -0.0050 +0.0230 +0.0180
+    (4,20)m+f+s        -50.131  -325.911  -376.041 mEh    -1.3641  -8.8685 -10.2326 eV   |   -2.253   +3.604   +1.351   | -0.0613 +0.0981 +0.0368
+    (4,21)m+f+2s       -52.551  -322.676  -375.227 mEh    -1.4300  -8.7805 -10.2105 eV   |   -2.420   +3.234   +0.814   | -0.0658 +0.0880 +0.0222
+    (4,22)m+f+p        -51.572  -319.055  -370.626 mEh    -1.4033  -8.6819 -10.0853 eV   |   +0.979   +3.622   +4.601   | +0.0266 +0.0986 +0.1252
+    (4,23)m+f+p+s      -53.268  -315.248  -368.516 mEh    -1.4495  -8.5783 -10.0278 eV   |   -1.697   +3.807   +2.110   | -0.0462 +0.1036 +0.0574
+    (4,24)m+f+d        -53.017  -311.274  -364.291 mEh    -1.4427  -8.4702  -9.9129 eV   |   +0.251   +3.974   +4.225   | +0.0068 +0.1081 +0.1150
+    (4,25)m+f+d+s      -53.323  -310.120  -363.443 mEh    -1.4510  -8.4388  -9.8898 eV   |   -0.306   +1.154   +0.848   | -0.0083 +0.0314 +0.0231
+    (4,26)m+f+d+2s     -53.618  -311.627  -365.246 mEh    -1.4590  -8.4798  -9.9388 eV   |   -0.295   -1.507   -1.803   | -0.0080 -0.0410 -0.0491
+
+  --- the (6,13)m terms side by side: static / E(2) / total against ROHF, then the septet minus the parent ---
+    (6,13)m ⁵L°    -52.936  -334.396  -387.332 mEh    -1.4405  -9.0994 -10.5398 eV
+    (6,13)m ⁷M°    -70.147  -283.256  -353.402 mEh    -1.9088  -7.7078  -9.6166 eV
+    7M - 5L        -17.211   +51.140   +33.930 mEh    -0.4683  +1.3916  +0.9233 eV

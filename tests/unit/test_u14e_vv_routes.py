@@ -720,3 +720,18 @@ def test_the_tied_parameterization_is_the_free_one_on_a_complete_ensemble(
     assert tied.ensemble == plain.ensemble                      # observed identical
     assert plain.certificate["anisotropy"] < 1e-12                # observed 3.2e-16
     assert tied.certificate["anisotropy"] < 1e-12                 # observed 0.0
+
+
+
+def test_a_row_takes_its_marker_and_may_be_filed_under_another_column(
+        vv_substrate, space):
+    # the term-resolved solutions of the constrained route enter the
+    # held section with the m-tied marker; the pinned convention is
+    # kept for a pinned row whatever its column
+    priced = free_casci(vv_substrate, space).price()
+    row = priced.row("(6,13)m ⁵L°", note="†", route=Route.HELD)
+    assert row.route is Route.HELD and row.note == "†"
+    assert (row.e_method, row.e2) == (priced.states[0].state.e_ref,
+                                      priced.states[0].e2)     # root 0
+    plain = priced.row("(4,12)")
+    assert plain.route is Route.FREE and plain.note == ""

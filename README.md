@@ -175,7 +175,10 @@ a key outside the declared table is refused):
   purified core; `pinned@pur`: the wfnsym-pinned state average, started
   on the same core (PySCF's optimizer lets the core relax; every
   solution's certificate reads how far it moved); `radial@pur`: the
-  constrained state average (the composition held, the core frozen).
+  constrained state average (the composition held, the core frozen);
+  `held@pur`: its term-resolved form (the term keyed with its parity
+  on m-tied radials, the spin held where a lower state of another
+  spin exists).
   One optimizer class per block; inside a block the plain windows come
   first, then the `@r1` windows, then the minimal family `m`.
 - **CAS column** — `m` marks the minimal family, `(4,N)m+<channels>`:
@@ -201,7 +204,7 @@ a key outside the declared table is refused):
   plain / `@r1` / `m` window families inside a class (neither is
   data); `**` after ⟨L²⟩ marks a row averaging 17 of ⁷M°'s 19
   components — an incomplete term in a slightly anisotropic window, not
-  a term energy (map F13).
+  a term energy (map F13); `†` marks the m-tied rows.
 
 What several rows measure, read from the sweep and the probes
 (`wayfinder/map.md`, Issues, carries the measurements):
@@ -243,18 +246,10 @@ What several rows measure, read from the sweep and the probes
   record (each term's own optimum, E(2) inside one window, what the
   tracking holds) is `wayfinder/map.md` F13; logs
   `logs/probe_u14e_terms_6_13_{terms,path,ground}.log`.
-- **The ground term's parent has its own optimum** (map F15): ⁵L°
-  held by its spin at CAS(6,13) (`vv.routes.radial_sa(spin=2)`, the
-  term keyed with its parity) sits at −52.94 mEh from four agreeing
-  runs — 15 % of the term is 7s→6d promoted (configuration weight
-  0.846 on 5f³6d7s²) — while the ⁷M° the free optimizer slides into
-  is a different state, 17.2 mEh lower statically; at the own optima
-  NEVPT2 puts the parent 34 mEh below it.  A term is certified by
-  ⟨L̂²⟩, ⟨Ŝ²⟩, their variances (the purity) and the parity; the
-  m-tied radial parameterization (`tie=True`) closes the window
-  exactly where the per-(l, m) mask leaves 1e-4.  The term-resolved
-  correlation read under one NEVPT2 policy at a time:
-  `elements/U14e/TERM_CORRELATION.md`.
+- **The ground term's parent and the ⁷M° septet** have their own
+  optima and a term-resolved correlation read: `scripts/u14e/README.md`
+  (what is clear and what is not), the `held@pur` rows of
+  `scripts/u14e/VV.md`, map F15–F16.
 
 ## Analysis (PT2)
 

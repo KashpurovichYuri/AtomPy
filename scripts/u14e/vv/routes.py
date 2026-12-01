@@ -324,21 +324,30 @@ class Priced:
         every priced partition is the solved window)."""
         return max((s.resorted for s in self.states), default=0)
 
-    def row(self, cas: str) -> Row:
+    def row(self, cas: str, note: str = "", route: Route | None = None) -> Row:
         """The table row, in the route's own convention: a free row
         carries the first priced root; a pinned row carries the mean
         over the term's component blocks (E_method: the optimizer's
-        ensemble energy)."""
+        ensemble energy).
+
+        Parameters
+        ----------
+        note : the row's footnote marker (``vv.table.NOTES``).
+        route : the table column the row enters (default: the
+            solution's own route -- a term-resolved solution of the
+            constrained route may be filed under ``held@pur``).
+        """
         sol = self.solution
+        route = route or sol.route
         cells = (fmt_range(self.l2), f"{max(self.s2):.4f}")
         if sol.route is not Route.PINNED:
             first = self.states[0]
-            return Row(sol.method, sol.route, cas, first.state.e_ref,
-                       first.e2, *cells, sol.conv)
+            return Row(sol.method, route, cas, first.state.e_ref,
+                       first.e2, *cells, sol.conv, note)
         e_method = (sol.ensemble if sol.ensemble is not None
                     else float(np.mean([s.state.e_ref for s in self.states])))
-        return Row(sol.method, sol.route, cas, e_method,
-                   float(np.mean(self.e2)), *cells, sol.conv)
+        return Row(sol.method, route, cas, e_method,
+                   float(np.mean(self.e2)), *cells, sol.conv, note)
 
 
 _PRICERS = {Route.FREE: price_pyscf, Route.PINNED: price_classes,

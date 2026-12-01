@@ -711,6 +711,28 @@
   "s2": "6.0000",
   "conv": "9.8e-09/17"
  },
+ "sa-casscf|held@pur|(6,13)m \u2075L\u00b0": {
+  "method": "sa-casscf",
+  "route": "held@pur",
+  "cas": "(6,13)m \u2075L\u00b0",
+  "e_method": -50.43478811689007,
+  "e2": -0.33439603533429363,
+  "l2": "72.0000",
+  "s2": "6.0000",
+  "conv": "1.5e-09/5",
+  "note": "\u2020"
+ },
+ "sa-casscf|held@pur|(6,13)m \u2077M\u00b0": {
+  "method": "sa-casscf",
+  "route": "held@pur",
+  "cas": "(6,13)m \u2077M\u00b0",
+  "e_method": -50.451998926039714,
+  "e2": -0.2832556725238485,
+  "l2": "90.0000",
+  "s2": "12.0000",
+  "conv": "5.9e-08/3",
+  "note": "\u2020"
+ },
  "sa-casscf|pinned@pur|(4,12)": {
   "method": "sa-casscf",
   "route": "pinned@pur",

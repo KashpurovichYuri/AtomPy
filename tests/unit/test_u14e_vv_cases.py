@@ -10,24 +10,28 @@ configuration."""
 import pytest
 
 from vv import cases
-from vv.table import Route, table_keys
+from vv.table import LADDER_613, Route, table_keys
 
 pytestmark = pytest.mark.fast
 
 
 def test_every_case_is_a_declared_tag_and_every_ladder_tag_has_a_case():
     tags = {k.split("|")[2] for k in table_keys()} - {"-"}
-    assert set(cases.CASES) == tags and len(cases.CASES) == 24
+    assert set(cases.CASES) == tags and len(cases.CASES) == 26
     for tag, case in cases.CASES.items():
         assert case.tag == tag
+        held = case.table_route is Route.HELD
         for method in ("casci", "casscf", "sa-casscf"):
-            # the free routes run on every window
-            assert f"{method}|{Route.FREE.value}|{tag}" in table_keys()
-        # the pinned and the constrained columns carry only the cases
-        # that run them
+            # the free routes run on every window but the held section's
+            free = f"{method}|{Route.FREE.value}|{tag}" in table_keys()
+            assert free is not held
+        # the pinned, the constrained and the held columns carry only
+        # the cases that run them
         pinned = f"sa-casscf|{Route.PINNED.value}|{tag}" in table_keys()
         radial = f"sa-casscf|{Route.RADIAL.value}|{tag}" in table_keys()
-        assert pinned is case.pinned and radial is case.radial
+        section = f"sa-casscf|{Route.HELD.value}|{tag}" in table_keys()
+        assert pinned is case.pinned and radial is (case.radial and not held)
+        assert section is held
 
 
 def test_selection_follows_the_table_order():
@@ -35,7 +39,8 @@ def test_selection_follows_the_table_order():
     assert order[:4] == ["(4,12)", "(4,15)", "(4,16)", "(6,13)"]
     assert order[4:9] == ["(4,12)@r1", "(4,15)@r1", "(4,16)@r1", "(4,21)@r1",
                           "(6,13)@r1"]
-    assert order[9:] == list(cases.LADDER_MIN)       # the minimal family, by size
+    assert order[9:24] == list(cases.LADDER_MIN)     # the minimal family, by size
+    assert order[24:] == list(LADDER_613)            # then the held section
     assert [c.tag for c in cases.select_cases(["(6,13)", "(4,12)"])] == \
         ["(6,13)", "(4,12)"]
     assert [c.tag for c in cases.select_cases(["(4,12)", "(4,12)"])] == ["(4,12)"]
@@ -100,7 +105,27 @@ def test_the_minimal_family_declares_the_ground_term_and_its_configuration():
         assert not case.pinned and not case.start_closed
         assert case.casscf_cycles == 50       # its single root runs to the cap
         assert case.sa_term is None            # the free SA converts s/p/d
-    others = [c for t, c in cases.CASES.items() if t not in cases.LADDER_MIN]
+    others = [c for t, c in cases.CASES.items()
+              if t not in cases.LADDER_MIN and t not in LADDER_613]
     assert all(not c.radial and c.pinned and c.start_closed
                and c.ground_config is None and c.casscf_cycles is None
                for c in others)
+
+
+
+def test_the_held_section_declares_its_terms_and_gates():
+    parent, septet = (cases.CASES[t] for t in LADDER_613)
+    assert LADDER_613 == ("(6,13)m ⁵L°", "(6,13)m ⁷M°")
+    for case in (parent, septet):
+        assert case.radial and not case.pinned and not case.start_closed
+        assert case.table_route is Route.HELD and case.radial_tie
+        assert case.radial_term[2] == case.radial_parity == -1.0   # odd
+    # the parent: keyed (72, 6, -1), 17 roots, its spin held above the
+    # septet's 19 roots; the septet: (90, 12, -1), 19 roots, no hold,
+    # the window's lowest level
+    assert (parent.radial_term, parent.radial_nroots, parent.radial_spin) == \
+        ((72.0, 6.0, -1.0), 17, 2)
+    assert not parent.radial_strict and parent.radial_foreign == 19
+    assert (septet.radial_term, septet.radial_nroots, septet.radial_spin) == \
+        ((90.0, 12.0, -1.0), 19, None)
+    assert septet.radial_strict and septet.radial_foreign is None

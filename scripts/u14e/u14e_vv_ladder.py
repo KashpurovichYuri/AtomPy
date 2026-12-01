@@ -100,7 +100,7 @@ from vv.reference import Substrate, anchor, rohf_energy  # noqa: E402
 from vv.routes import (BUDGET, free_casci, free_casscf,  # noqa: E402
                        free_sa, pinned_casci, pinned_sa, radial_sa)
 from vv.symmetry import symmetrize_columns  # noqa: E402
-from vv.table import EH_EV, Route, drop_row, load_rows  # noqa: E402
+from vv.table import EH_EV, LADDER_613, Route, drop_row, load_rows  # noqa: E402
 from vv.verdict import Verdict  # noqa: E402
 from vv.windows import s_column  # noqa: E402
 
@@ -128,6 +128,10 @@ BAND = dict(
                     # at an active-MO index, logs/u14e_review_s_pair_reread.log)
     spin=1e-6,      # Eh-free: PySCF's spin_square against the meters
                     # (observed <= 1e-8)
+    parity=1e-8,     # a constrained root's distance to the declared parity
+                    # (observed 6e-13 on the m-tied held rows)
+    purity=1e-4,     # the held roots' variances of L^2 and S^2 (observed
+                    # 1.5e-06 / 6.4e-11: the readout's Davidson floor)
     wrapper=1e-9,   # Eh: the window's ERIs on the D2h wrapper against
                     # the C1 molecule's (observed 0.0)
     pure=1e-6,      # the active columns' irrep impurity on the wrapper
@@ -431,8 +435,11 @@ def _expectations(v, case, sub, space, sols) -> None:
             v.check(f"{case.tag}: every constrained-SA root carries the term",
                     dev <= BAND["l2"],
                     f"{len(r.solution.states)} roots, max dev {dev:.2e} (band "
-                    f"{BAND['l2']:g}); the route's trap check: the tracked "
-                    f"roots are the converged window's lowest level")
+                    f"{BAND['l2']:g}); the route's trap check: "
+                    + ("the tracked roots are the converged window's "
+                       "lowest level" if case.radial_strict else
+                       "an excited level -- the roots below it are "
+                       "disclosed, the other-spin ones counted"))
         if case.ground_config is not None:
             pops = _electrons(list(r.solution.states), _BASE_EDGES)
             dev = max(abs(pops[k] - case.ground_config[k]) for k in range(2))
@@ -442,11 +449,42 @@ def _expectations(v, case, sub, space, sols) -> None:
                     f"{pops[0]:.3f} / {pops[1]:.3f} electrons in the f / d "
                     f"block (declared {case.ground_config[0]:g} / "
                     f"{case.ground_config[1]:g}; band +-{BAND['config']:g})")
+        v.check(f"{case.tag}: the constrained state average converged "
+                "(no cycle cap)", not str(r.solution.conv).endswith("*"),
+                f"conv {r.solution.conv}")
+        if case.radial_parity is not None:
+            par = c.get("parity")
+            v.check(f"{case.tag}: every constrained root carries the "
+                    "declared parity",
+                    par is not None and max(abs(x - case.radial_parity)
+                                            for x in par) <= BAND["parity"],
+                    f"{par} (declared {case.radial_parity:+g}, band "
+                    f"+-{BAND['parity']:g})")
+        if case.radial_foreign is not None:
+            fb = c.get("foreign_below")
+            v.check(f"{case.tag}: the other-spin roots under the level "
+                    "are the declared count",
+                    fb is not None and fb[0] == case.radial_foreign,
+                    f"(count, gap mEh) {fb}; declared {case.radial_foreign}")
+        if case.radial_spin is not None:
+            pur = c.get("purity")
+            v.check(f"{case.tag}: the held roots are pure (the variances "
+                    "of L^2 and S^2)",
+                    pur is not None and max(pur) <= BAND["purity"],
+                    f"var L^2 {pur[0]:.1e}, var S^2 {pur[1]:.1e} (band "
+                    f"{BAND['purity']:g})")
+        if case.radial_tie:
+            v.check(f"{case.tag}: the m-tied window is rotation-closed",
+                    c["closure"] <= BAND["closure"],
+                    f"largest closure meter {c['closure']:.1e} (band "
+                    f"{BAND['closure']:g}); radial anisotropy "
+                    f"{c.get('anisotropy')}")
         v.note(f"{case.tag}: the constrained state average's converged "
                "window",
                f"the next level {c['level_gap']:.2f} mEh above the term; "
                f"largest closure meter {c['closure']:.1e}; core leak "
-               f"{c['core_leak']:.1e}")
+               f"{c['core_leak']:.1e}; the tracked roots' worst "
+               f"eigenvector residual {c['eigvec']:.1e}")
 
 
 _BASE_EDGES = [0, ladder.F_BLOCK, ladder.F_BLOCK + ladder.D_BLOCK]
@@ -462,7 +500,8 @@ def _ledger(tag) -> str:
         if r.cas == tag and not r.reference and not r.withdrawn:
             parts.append(
                 f"{r.method}{' pinned' if r.route is Route.PINNED else ''}"
-                f"{' radial' if r.route is Route.RADIAL else ''}: "
+                f"{' radial' if r.route is Route.RADIAL else ''}"
+                f"{' held' if r.route is Route.HELD else ''}: "
                 f"{_delta(r.e_method - e0)} | {_delta(r.e2)} | "
                 f"{_delta(r.e_total - e0)}")
     return "\n    ".join(parts) if parts else "no rows"
@@ -485,6 +524,34 @@ def _increments(base) -> None:
                 print(f"    {r.cas:16s} {_delta(r.e_method - b.e_method)} | "
                       f"{_delta(r.e2 - b.e2)} | "
                       f"{_delta(r.e_total - b.e_total)}", flush=True)
+
+
+def _term_deltas() -> None:
+    """The six-electron window's two terms side by side (the held
+    section): static / E(2) / total against ROHF, then the septet
+    minus the parent, in mEh / eV."""
+    rows = load_rows()
+    have = [rows[k] for k in (f"sa-casscf|{Route.HELD.value}|{tag}"
+                              for tag in LADDER_613)
+            if k in rows and not rows[k].withdrawn]
+    if len(have) < 2:
+        return
+    e0 = rohf_energy()
+    print("\n  --- the (6,13)m terms side by side: static / E(2) / total "
+          "against ROHF, then the septet minus the parent ---", flush=True)
+    vals = []
+    for r in have:
+        s, d, t = ((r.e_method - e0) * 1e3, r.e2 * 1e3,
+                   (r.e_total - e0) * 1e3)
+        vals.append((s, d, t))
+        print(f"    {r.cas:12s} {s:+9.3f} {d:+9.3f} {t:+9.3f} mEh   "
+              f"{s * EH_EV / 1e3:+8.4f} {d * EH_EV / 1e3:+8.4f} "
+              f"{t * EH_EV / 1e3:+8.4f} eV", flush=True)
+    gap = [b - a for a, b in zip(*vals)]
+    print(f"    {'7M - 5L':12s} {gap[0]:+9.3f} {gap[1]:+9.3f} "
+          f"{gap[2]:+9.3f} mEh   {gap[0] * EH_EV / 1e3:+8.4f} "
+          f"{gap[1] * EH_EV / 1e3:+8.4f} {gap[2] * EH_EV / 1e3:+8.4f} eV",
+          flush=True)
 
 
 def _ladder_deltas() -> None:
@@ -573,11 +640,17 @@ def _one_case(task) -> dict:
                 sols["radial"] = _run(
                     "radial-sa",
                     lambda: radial_sa(sub, space, case.radial_term,
-                                      ladder.NROOTS),
+                                      case.radial_nroots or ladder.NROOTS,
+                                      spin=case.radial_spin,
+                                      strict=case.radial_strict,
+                                      tie=case.radial_tie),
                     roots=[0] if ground_only else None, as_solved=True)
             _expectations(v, case, sub, space, sols)
-    rows = [(name, sols[name].row(case.tag)) for name in ROUTES
-            if name in sols]
+    rows = [(name, sols[name].row(
+        case.tag,
+        note="†" if (name == "radial" and case.radial_tie) else "",
+        route=case.table_route if name == "radial" else None))
+        for name in ROUTES if name in sols]
     return {"tag": case.tag, "text": out.getvalue(), "rows": rows,
             "verdict": v.rows}
 
@@ -630,6 +703,7 @@ def main(argv=None) -> int:
             pool.join()
     print(f"\n===== the ledger ({time.time() - t0:.0f} s) =====", flush=True)
     _ladder_deltas()
+    _term_deltas()
     if args.base:
         print()
         _increments(args.base)

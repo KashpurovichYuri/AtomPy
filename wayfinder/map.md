@@ -513,18 +513,18 @@ configuration-inert).
        CORE (m-mixed gauge) -- restart through the active block (F13
        iv); the anisotropy meter reads the active block directly.
   F16 (MEASURED 2026-12-01; logs/u14e_correlation.log;
-       elements/U14e/TERM_CORRELATION.{md,csv,svg} +
+       scripts/u14e/TERM_CORRELATION.{md,csv} +
        term_correlation.json; `u14e_correlation.py --tie`) THE
        TERM-RESOLVED CORRELATION READ on m-tied windows (closure
-       4e-13), SC-NEVPT2, mEh vs ROHF -- E_CAS / E2 (the term mean
-       over the components, spread <= 0.14) / total, root 0's classes:
+       4e-13), SC-NEVPT2 with the window as solved, mEh vs ROHF --
+       E_CAS / E2 (the term mean over the components, spread <= 0.14) /
+       total, root 0's classes:
        5L° at (4,12)m -41.894 / -342.740 / -384.646; 5L° at (6,13),
        held: -52.936 / -334.398 / -387.345; 7M° at (6,13) -70.147 /
        -283.257 / -353.402; the even 5L at (6,13)@r1 -11.944 /
-       -327.671 / -339.617.  THE POLICIES AGREE EXACTLY (resorted 0
-       on every record: no empty active orbital, so PySCF's prelude
-       and the window as solved are ONE partition here); every class
-       sum reproduces the kernel to 4e-08 mEh.  THE SAME TERM ALONG
+       -327.671 / -339.617.  One partition (the prelude would move
+       nothing: resorted 0); every class sum reproduces the kernel to
+       4e-08 mEh.  THE SAME TERM ALONG
        THE PAIR'S RELEASE: dE_CAS -11.042, dE2 +8.342, d_total -2.700
        mEh.  TERM GAPS AT OWN OPTIMA: 5L° minus 7M° = +17.211 static,
        -51.141 in E2, -33.930 total (experiment: 7M° 26.7 above 5L°,

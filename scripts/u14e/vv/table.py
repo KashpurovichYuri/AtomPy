@@ -36,7 +36,12 @@ class Route(Enum):
     the purified core.  ``RADIAL`` (``radial@pur``): the state
     average constrained to the window's composition (the core stays
     frozen on a rotation-closed span) -- the table's last block, for
-    the minimal-window family only.  ``REFERENCE`` (``-``): the
+    the minimal-window family only.  ``HELD`` (``held@pur``): the
+    TERM-RESOLVED constrained state average -- the tracked term keyed
+    (<L^2>, <S^2>, parity) on m-tied radials, its spin held where the
+    window holds a lower state of another spin (the ground term's
+    parent beside the septet); the hold is void where the term is the
+    window's lowest (the septet itself).  ``REFERENCE`` (``-``): the
     reference rows, which no route produced.
     """
 
@@ -44,6 +49,7 @@ class Route(Enum):
     FREE = "free@pur"
     PINNED = "pinned@pur"
     RADIAL = "radial@pur"
+    HELD = "held@pur"
 
 
 # the CAS ladder: the PLAIN windows first (the incumbent sources,
@@ -61,13 +67,18 @@ LADDER_MIN = ("(4,12)m", "(4,13)m+s", "(4,14)m+2s", "(4,15)m+p",
               "(4,20)m+f+s", "(4,21)m+f+2s", "(4,22)m+f+p",
               "(4,23)m+f+p+s", "(4,24)m+f+d", "(4,25)m+f+d+s",
               "(4,26)m+f+d+2s")
+# the six-electron window beside the 7s pair: the term-resolved rows
+# of the held section (the tag names the tracked term; map F15)
+LADDER_613 = ("(6,13)m ⁵L°", "(6,13)m ⁷M°")
 GROUPS = (LADDER_PLAIN, LADDER_R1, LADDER_MIN)
 # which ladder groups each route's columns carry: the free routes run
 # on every window, the pinned state average on the key windows, the
-# constrained one on the minimal family -- every declared key fills
+# constrained one on the minimal family, the held one on the
+# six-electron window -- every declared key fills
 COVERS = {Route.FREE: GROUPS,
           Route.PINNED: (LADDER_PLAIN, LADDER_R1),
-          Route.RADIAL: (LADDER_MIN,)}
+          Route.RADIAL: (LADDER_MIN,),
+          Route.HELD: (LADDER_613,)}
 # the method classes in display order, each with its (method, route)
 # columns in display order; a rule row stands between two classes
 BLOCKS = (
@@ -75,6 +86,7 @@ BLOCKS = (
     ("casci", (("casci", Route.FREE),)),
     ("casscf", (("casscf", Route.FREE),)),
     ("sa-casscf", (("sa-casscf", Route.FREE),
+                   ("sa-casscf", Route.HELD),
                    ("sa-casscf", Route.PINNED))),
     ("sa-casscf-radial", (("sa-casscf", Route.RADIAL),)),
 )
@@ -83,9 +95,11 @@ BLOCKS = (
 def table_keys() -> tuple[str, ...]:
     """Every key the table may carry, in display order: the
     references, then each method class column by column -- for each,
-    the plain ladder, the @r1 rows, the minimal family.  ``===`` is a
-    method-class divider, while ``---`` separates routes and window
-    construction families within a class."""
+    the plain ladder, the @r1 rows, the minimal family; in the
+    state-averaged class the held section stands between the free and
+    the pinned columns.  ``===`` is a method-class divider, while
+    ``---`` separates routes and window construction families within
+    a class."""
     keys = []
     for _cls, columns in BLOCKS:
         for method, route in columns:
@@ -121,6 +135,10 @@ NOTES = {
     "**": "the row averages 17 of ⁷M°'s 19 components: an incomplete "
           "term in a slightly anisotropic window, not a term energy "
           "(map F13)",
+    "†": "the m-tied radial parameterization (one rotation per l): "
+         "the window is rotation-closed by construction; the other "
+         "constrained rows carry the per-(l, m) mask's residual "
+         "(map F15)",
 }
 
 
