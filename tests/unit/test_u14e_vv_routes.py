@@ -22,15 +22,17 @@ import scipy.linalg
 from pyscf import fci
 
 from atomterm.operators import build_operators
-from atomterm.operators import ci_in_detbasis_order
+from atomterm.operators import ci_in_detbasis_order, parity_operator
 from atomterm.windows import lowdin, shell_weights
 
 from vv import cases as ladder
 from vv.channels import Channel, channel_block, virtual_spectrum
+from vv.meters import Meters
 from vv.pricing import price_classes, price_pyscf
-from vv.routes import (State, assert_consistent, energy_expectation,
-                       free_casci, free_casscf, free_sa, pinned_casci,
-                       pinned_sa, radial_sa, term_levels, term_seed)
+from vv.routes import (SPIN_SHIFT, State, assert_consistent,
+                       energy_expectation, free_casci, free_casscf, free_sa,
+                       held_solver, pinned_casci, pinned_sa, radial_sa,
+                       term_levels, term_seed)
 from vv.table import Route
 from vv.windows import window_from_shells, window_with_channels
 
@@ -476,9 +478,9 @@ def test_the_seed_deepens_until_the_level_is_complete(vv_substrate,
     calls = []
     real = routes._cold
 
-    def spy(sub, space, mo, nroots):
+    def spy(sub, space, mo, nroots, **kw):
         calls.append(nroots)
-        return real(sub, space, mo, nroots)
+        return real(sub, space, mo, nroots, **kw)
 
     monkeypatch.setattr(routes, "_cold", spy)
     seed = term_seed(vv_substrate, d_window, EXPECT, nroots=3, level=2,
@@ -556,3 +558,122 @@ def test_the_excited_form_refuses_what_it_should(vv_substrate, d_window):
     below, above, which, picture = routes._tracked_level(
         vv_substrate, d_window, mo, EXPECT, 3, e[2], strict=False)
     assert which == 2 and below > 0.0
+
+
+# ------------------------------------------- the spin hold, the parity, the purity
+
+SINGLET = (6.0, 0.0)     # the 1D term of the 2p^2 window: (<L^2>, <S^2>)
+TRIPLET = (2.0, 2.0)
+
+
+@pytest.fixture(scope="module")
+def space11(vv_substrate):
+    """The 2p window in the (1, 1) sector -- 9 determinants: 3P (3
+    roots) the ground, 1D (5 roots) and 1S (1 root) above."""
+    return ladder.visible_window(vv_substrate, SHELLS, (1, 1)).space
+
+
+def _level(states, meters, term):
+    hit = [st.e_ref for st, m in zip(states, meters)
+           if routes._dev(m, term) <= routes.SEED_DEV]
+    return float(np.mean(hit)), len(hit)
+
+
+def test_the_hold_tracks_a_term_above_another_spin(vv_substrate, space11):
+    # 1D is held over the triplet by its spin: every root reads (6, 0)
+    # at one energy -- the 1D level of the CONVERGED window (the trap
+    # check's certificate), variational against the start window's
+    # (observed 281 mEh lower: the constrained radial relaxation);
+    # the triplet below is named
+    states, meters = routes._cold(vv_substrate, space11, space11.mo, 9)
+    e_frozen, n = _level(states, meters, SINGLET)
+    assert n == 5
+    sol = radial_sa(vv_substrate, space11, SINGLET, nroots=5, spin=0)
+    assert sol.certificate["spin"] == 0 and sol.nroots == 5
+    assert all(abs(l2 - 6.0) < 1e-9 and abs(s2) < 1e-9
+               for l2, s2 in sol.meters())
+    assert sol.ensemble <= e_frozen + routes.TRAP_TOL
+    assert abs(sol.ensemble
+               - np.mean([s.e_ref for s in sol.states])) < 1e-12
+    count, gap = sol.certificate["foreign_below"]
+    assert count == 3                                # the triplet
+    assert abs(gap - 57.398) < 1e-2                  # observed 57.398 mEh
+    assert np.isnan(sol.certificate["level_below"])     # no singlet below
+    assert abs(sol.certificate["level_gap"] - 86.097) < 1e-2   # the 1S, observed
+    assert sol.certificate["level_tracked"] == 0
+    assert sol.certificate["closure"] < 1e-12            # observed 1.3e-15
+
+
+def test_the_held_states_are_plain(vv_substrate, space11):
+    # born on a plain CASCI object: the plain expectation is the stored
+    # energy, no solver of the states carries the penalty, the pricers
+    # agree on them
+    sol = radial_sa(vv_substrate, space11, SINGLET, nroots=5, spin=0)
+    for st in sol.states:
+        assert not isinstance(st.mc.fcisolver, fci.addons.SpinPenaltyFCISolver)
+        assert abs(energy_expectation(st.mol, st.mf, st.active, st.core,
+                                      st.nelecas, st.ci) - st.e_cas) < 1e-12
+        assert abs(price_pyscf(st) - price_classes(st).e_corr) < 1e-9
+    assert sol.certificate["residual"] < 1e-12
+    assert sol.certificate["purity"][0] < 1e-10     # observed 0.0
+    assert sol.certificate["purity"][1] < 1e-10     # observed 4.8e-29
+
+
+def test_the_hold_refuses_what_it_should(vv_substrate, space11):
+    with pytest.raises(ValueError, match="the term's key reads"):
+        radial_sa(vv_substrate, space11, TRIPLET, nroots=3, spin=0)
+    with pytest.raises(ValueError, match="not the sector's lowest spin"):
+        radial_sa(vv_substrate, space11, TRIPLET, nroots=3, spin=1)
+    with pytest.raises(ValueError, match="S = Ms only"):
+        held_solver(vv_substrate.mol, (1, 1), 1)
+    assert abs(SPIN_SHIFT * (2.0 - 0.0) - 2.0) < 1e-12   # the triplet's seat, Eh
+
+
+def test_with_nothing_to_hold_the_hold_is_the_plain_route(vv_substrate,
+                                                          space):
+    # the (2, 0) sector holds S = 1 only: the penalty is identically 0
+    plain = radial_sa(vv_substrate, space, EXPECT, nroots=3)
+    held = radial_sa(vv_substrate, space, EXPECT, nroots=3, spin=1)
+    assert held.ensemble == plain.ensemble             # observed identical
+    count, gap = held.certificate["foreign_below"]
+    assert count == 0 and np.isnan(gap)             # the sector's only spin
+    assert not isinstance(held.states[0].mc.fcisolver,
+                          fci.addons.SpinPenaltyFCISolver)
+
+
+def test_the_parity_meter_is_the_dense_operator_s_diagonal(vv_substrate,
+                                                           d_window):
+    # on an l-pure window (p odd, d even: both signs present) the
+    # diagonal rule equals <D|Lambda^N(Pi)|D> of the dense operator,
+    # root by root
+    states, meters = routes._cold(vv_substrate, d_window, d_window.mo, 9,
+                                  parity=True)
+    dense = parity_operator(vv_substrate.mol, d_window.active, *SECTOR)
+    assert np.allclose(np.diag(dense), np.round(np.diag(dense)))
+    assert set(np.round(np.diag(dense))) == {-1.0, 1.0}
+    for st, m in zip(states, meters):
+        w = ci_in_detbasis_order(st.ci.ravel(), d_window.ncas, *SECTOR)
+        assert abs(m[2] - w @ dense @ w) < 1e-10
+        assert abs(abs(m[2]) - 1.0) < 1e-6              # a closed window
+    mixed = np.array(d_window.active)             # a column half p, half d
+    mixed[:, 0] = (mixed[:, 0] + mixed[:, 3]) / np.sqrt(2.0)
+    with pytest.raises(ValueError, match=r"column\(s\) \[0\] lie outside"):
+        routes._column_ls(vv_substrate.mol, vv_substrate.mf.get_ovlp(), mixed)
+
+
+def test_the_purity_separates_a_component_from_a_mixture(vv_substrate,
+                                                         d_window):
+    # a converged root carries no variance; a mixture of two terms can
+    # read a THIRD term's <L^2> exactly (here 6.0 = L(L+1) of L = 2)
+    # and still shows its variance -- the expectation alone cannot
+    mol = vv_substrate.mol
+    states, meters = routes._cold(vv_substrate, d_window, d_window.mo, 28)
+    m = Meters(mol, d_window.active, SECTOR)
+    assert all(max(m.purity(st.ci)) < 1e-10 for st in states)   # observed 0.0
+    by_l2 = {round(x[0], 6): st for st, x in zip(states, meters)}
+    p, f = by_l2[2.0], by_l2[12.0]                  # the 3P and the 3F
+    mix = np.sqrt(0.6) * p.ci.ravel() + np.sqrt(0.4) * f.ci.ravel()
+    assert abs(m.of(mix)[0] - 6.0) < 1e-9           # it reads "L = 2"
+    var_l2, var_s2 = m.purity(mix)
+    assert abs(var_l2 - (0.6 * 4.0 + 0.4 * 144.0 - 36.0)) < 1e-8   # 16.8
+    assert var_s2 < 1e-10                           # both S = 1

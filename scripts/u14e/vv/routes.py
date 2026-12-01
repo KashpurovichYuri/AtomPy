@@ -51,20 +51,42 @@ seed's level is where the tracking starts; a fresh solve of the
 converged window reports the term's roots at the tracked energy and
 the index of the complete level among them, if the tracked roots are
 one (another configuration of the term may have overtaken them; a
-split or a mixed level is reported as such).  A term is identified by its
-(<L^2>, <S^2>) alone -- two configurations of one term are two levels
-of it, told apart by their energies (:func:`term_levels`).
+split or a mixed level is reported as such).  A term is identified by
+its (<L^2>, <S^2>) or -- where two configurations of one term share
+them -- by (<L^2>, <S^2>, parity): the three-key form meters the
+parity of every root the cold solves read (two levels of one term are
+then two TERMS, and the seed picks the right one).
+
+THE HELD ROUTE (``spin=`` on :func:`radial_sa`): a term that is not
+the lowest of its window -- another SPIN lies below -- is held by its
+spin.  The state average is solved with PySCF's spin-penalized FCI
+(``fci.addons.fix_spin``): the other spins sit
+``SPIN_SHIFT * (S'(S'+1) - S(S+1))`` Eh up, and since ``[H, S^2] = 0``
+the held vectors are eigenstates of the PLAIN Hamiltonian too (the
+penalty contributes exactly 0 to an S-pure root, so the ensemble
+energy is the plain one).  The readout runs with the same held solver
+-- a plain warm start would follow a lower level within reach -- and
+the states are then REBOUND onto a plain CASCI object: the birth
+certificate (:func:`assert_consistent`, the plain expectation) is the
+plainness proof, and NEVPT2 prices the plain object only.  The trap
+check counts BELOW only the roots of the term's own spin; the
+other-spin roots under the tracked level are disclosed as
+``foreign_below``.  The hold is declared for the sector's LOWEST spin
+(``S = Ms``) only: there PySCF's linear penalty is exact (every other
+spin of the sector sits above the target); below another target the
+sector would hold lower spins, which the linear form pushes DOWN.
 
 Layering
 --------
 :class:`State` / :class:`Solution` / :class:`PricedState` /
 :class:`Priced` -- the vocabulary; :func:`assert_consistent` -- the
 birth certificate; ``free_*`` / ``pinned_*`` / :func:`radial_sa` --
-the routes; ``_optimize`` / ``_readout`` / ``_born`` /
-``_pinned_states`` / ``_cold`` -- the births and the seeds'
-instrument; :func:`term_levels` / ``_term_spectrum`` /
-:func:`term_seed` -- the levels of a term in a solved window;
-``_tracked_level`` -- the trap check.
+the routes; :func:`held_solver` -- the spin hold; ``_optimize`` /
+``_readout`` / ``_born`` / ``_pinned_states`` / ``_cold`` -- the
+births and the seeds' instrument; :func:`term_levels` /
+``_term_spectrum`` / :func:`term_seed` -- the levels of a term in a
+solved window; ``_cold_enough`` / ``_trap`` / ``_tracked_level`` --
+the trap check.
 """
 
 from dataclasses import dataclass, replace
@@ -83,7 +105,7 @@ from atomterm.windows import mask_radial_rotations
 
 from vv.meters import Meters
 from vv.pricing import price_classes, price_pyscf, resorted
-from vv.windows import ActiveSpace, lm_basis, orthonormalize
+from vv.windows import ActiveSpace, lm_basis, lm_labels, orthonormalize
 from vv.table import Route, Row, conv_of, fmt_range
 
 # the optimizer budget (the user's directive: "enable even 200 iters")
@@ -108,6 +130,11 @@ FULL_DIM = 20000    # determinants: up to this sector size a cold solve is
                      # in its P-space; ncas 27 in the (4, 0) sector) --
                      # above it a Davidson again, which may miss a
                      # component of an exactly degenerate term
+
+
+SPIN_SHIFT = 1.0    # Eh per unit of S^2 - S(S+1): the held solver's
+                   # penalty -- in the (5, 1) sector the septet sits
+                   # 1.0 * (12 - 6) = 6 Eh above the held quintet
 
 
 # ------------------------------------------------------------ the vocabulary
@@ -465,7 +492,8 @@ def _optimize(mf, space, budget, weights=None) -> tuple:
     return mc, conv_of(trace["de"], trace["imacro"], bool(mc.converged))
 
 
-def _readout(mf, space, mo_coeff, nroots, ci0=None, exact=False):
+def _readout(mf, space, mo_coeff, nroots, ci0=None, exact=False,
+             fcisolver=None):
     """PySCF's multi-root CASCI on the given orbitals -- the
     readout of an optimized state-averaged wavefunction
     (``examples/mrpt/41-for_state_average.py``), optionally seeded
@@ -476,10 +504,15 @@ def _readout(mf, space, mo_coeff, nroots, ci0=None, exact=False):
     PySCF diagonalizes its P-space Hamiltonian when the P-space holds
     every determinant of the sector, so the solver's ``pspace_size``
     is set to the sector's dimension (no guess, no missed root), and
-    its dense eigensolver is numpy's (:func:`_dense_eigh`)."""
+    its dense eigensolver is numpy's (:func:`_dense_eigh`).
+
+    ``fcisolver`` -- a ready solver object replacing CASCI's own (the
+    held route's penalized one; default: PySCF's)."""
     cas = mcscf.CASCI(mf, space.ncas, space.sector)
     cas.mo_coeff = mo_coeff
     cas.canonicalization = False
+    if fcisolver is not None:
+        cas.fcisolver = fcisolver
     cas.fcisolver.nroots = nroots
     if exact:
         cas.fcisolver.pspace_size = sector_dimension(space.ncas, *space.sector)
@@ -541,31 +574,55 @@ def free_casscf(sub, space, budget=BUDGET) -> Solution:
     return _born(Route.FREE, "casscf", space, [State(cas, 0)], conv)
 
 
-def _cold(sub, space, mo, nroots) -> tuple[list, list]:
+def _column_ls(mol, s, cols) -> list[int]:
+    """The angular momentum of each active column -- the parity
+    meter's input.
+
+    Raises
+    ------
+    ValueError : a column lies outside one (l, m) sector (a block
+        with a mixed column has no sharp parity to read).
+    """
+    labels = lm_labels(mol, s, cols)
+    mixed = [k for k, lab in enumerate(labels) if lab is None]
+    if mixed:
+        raise ValueError(
+            f"active column(s) {mixed} lie outside one (l, m) sector: "
+            f"the parity meter reads l-pure blocks only")
+    return [lab[0] for lab in labels]
+
+
+def _cold(sub, space, mo, nroots, parity=False) -> tuple[list, list]:
     """A cold multi-root readout of ``min(nroots, the sector's
     dimension)`` roots in the window whose [core | active] is
     ``mo``'s: (the roots as uncategorized states, their (<L^2>,
-    <S^2>)) -- the seeds' and the trap check's instrument.  Exact up
-    to ``FULL_DIM`` determinants (the module docstring's first
-    warning)."""
+    <S^2>[, parity])) -- the seeds' and the trap check's instrument.
+    Exact up to ``FULL_DIM`` determinants (the module docstring's first
+    warning).  ``parity`` appends each root's parity (a three-key
+    term's reads)."""
     dim = sector_dimension(space.ncas, *space.sector)
     nroots = min(nroots, dim)
     mo = orthonormalize(mo, sub.mf.get_ovlp(), space.ncore, space.ncas)
     win = ActiveSpace(mo, space.ncore, space.ncas, space.sector)
     cas = _readout(sub.mf, win, mo, nroots, exact=dim <= FULL_DIM)
     states = [State(cas, k) for k in range(nroots)]
-    m = Meters(sub.mol, win.active, win.sector)
-    return states, [m.of(st.ci) for st in states]
+    m = Meters(sub.mol, win.active, win.sector,
+               ls=_column_ls(sub.mol, sub.mf.get_ovlp(), win.active)
+               if parity else None)
+    if not parity:
+        return states, [m.of(st.ci) for st in states]
+    return states, [m.of(st.ci) + (m.parity(st.ci),) for st in states]
 
 
 def _dev(meter, term) -> float:
-    """One root's distance from the term's (<L^2>, <S^2>)."""
-    return max(abs(meter[0] - term[0]), abs(meter[1] - term[1]))
+    """One root's distance from the term's key: the largest gap over
+    the key's components ((<L^2>, <S^2>) or with the parity)."""
+    return max(abs(a - b) for a, b in zip(meter, term))
 
 
 def term_levels(states, meters, term, nroots) -> list:
     """The solved roots that carry the term, clustered into LEVELS:
-    every root within ``SEED_DEV`` of the term's (<L^2>, <S^2>),
+    every root within ``SEED_DEV`` of the term's key,
     ordered by energy and cut wherever neighbours lie farther apart
     than ``LEVEL_TOL``.  Each entry is one level's root indices; a
     COMPLETE level counts ``nroots`` (a shorter one is cut by the
@@ -596,8 +653,9 @@ def _term_spectrum(sub, space, mo, term, nroots, count, margin=SEED_MARGIN):
     term's levels as :func:`term_levels` clusters them)."""
     dim = sector_dimension(space.ncas, *space.sector)
     want = min(nroots + margin, dim)
+    parity = len(term) == 3
     while True:
-        states, meters = _cold(sub, space, mo, want)
+        states, meters = _cold(sub, space, mo, want, parity=parity)
         levels = term_levels(states, meters, term, nroots)
         if (sum(len(c) == nroots for c in levels) >= count
                 or len(states) >= dim):
@@ -614,7 +672,8 @@ def term_seed(sub, space, term, nroots, margin=SEED_MARGIN, level=0) -> list:
 
     Parameters
     ----------
-    term : (L(L+1), S(S+1)) every component carries.
+    term : the key every component carries -- (L(L+1), S(S+1)) or
+        with the parity as a third component.
     nroots : the term's components in this sector (its M_L set).
     level : which level of the term, from below.
     margin : the extra roots of the first solve beside the term.
@@ -636,64 +695,102 @@ def term_seed(sub, space, term, nroots, margin=SEED_MARGIN, level=0) -> list:
     return [states[k].ci for k in complete[level]]
 
 
-def _tracked_level(sub, space, mo, term, nroots, tracked, strict=True) -> tuple:
-    """The TRAP CHECK of a state average: in a fresh, wider cold solve
-    of the window whose [core | active] is ``mo``'s, the tracked roots
-    must be ONE complete level of ``term`` -- ``nroots`` degenerate
-    roots -- lying at the tracked ensemble energy (``TRAP_TOL``).
-    ``strict``: that level must be the window's LOWEST (no state below
-    it -- the ground-term tracking of the table's rows); any clause
-    failing refuses.  Otherwise the solve deepens only until it
-    reaches the tracked energy, and what lies there is RETURNED: the
-    term's roots within ``NEAR_TOL`` of it (the picture), and the
-    index of the complete level among the term's that carries the
-    tracked energy -- None when the tracked roots are not one (a split
-    or a mixed level: disclosed, never refused).  The seed's level is
-    where the tracking starts; the converged window's is where it ends.
-
-    Returns
-    -------
-    ``(below, above, which, picture)`` -- under ``strict`` ``(NaN, the
-    gap above the level, 0, ())``; otherwise the picture as
-    ``((dE mEh, <L^2>, <S^2>) per root, lowest first)``, ``which`` as
-    above, and the gaps in mEh from the picture's roots to the nearest
-    other root below and above them (NaN where the solve holds none;
-    all NaN and an empty picture when no root of the term lies at the
-    tracked energy).
+def _cold_enough(sub, space, mo, term, nroots, tracked, strict, spin):
+    """The fresh solve the trap check reads, deepened until it holds
+    what the check needs: under ``strict`` the window's lowest roots;
+    an excited term: every root up to the tracked energy; a held
+    spin: ``nroots`` roots of that spin.  Exact up to ``FULL_DIM``
+    determinants (there the whole sector is one dense
+    diagonalization, so depth is free).  Returns (the states, their
+    meters).
 
     Raises
     ------
-    ValueError : under ``strict`` any clause fails (the message names
-        the reading); the fresh solve of the whole sector does not
-        reach the tracked energy.
+    ValueError : the fresh solve of the whole sector does not reach
+        the tracked energy (an excited term); or the sector holds
+        fewer than ``nroots`` roots of the held spin.
     """
-    states, meters = _cold(sub, space, mo, nroots + SEED_MARGIN)
+    parity = len(term) == 3
+    dim = sector_dimension(space.ncas, *space.sector)
+    ss = None if spin is None else spin * (spin + 1)
+    want = nroots + SEED_MARGIN
+
+    def enough(states, meters):
+        if not strict and states[-1].e_ref < tracked and len(states) < dim:
+            return False
+        if ss is None or len(states) >= dim:
+            return True
+        return sum(abs(m[1] - ss) <= SEED_DEV for m in meters) >= nroots
+
+    states, meters = _cold(sub, space, mo, want, parity=parity)
+    while not enough(states, meters):
+        want = min(2 * want, dim)
+        states, meters = _cold(sub, space, mo, want, parity=parity)
+    if not strict and states[-1].e_ref < tracked:
+        raise ValueError(
+            "the fresh solve of the whole sector ("
+            f"{len(states)} roots) does not reach the tracked ensemble "
+            f"energy {tracked:.8f} Eh")
+    if ss is not None and sum(abs(m[1] - ss) <= SEED_DEV
+                              for m in meters) < nroots:
+        raise ValueError(
+            f"the sector holds fewer than {nroots} roots of spin "
+            f"{spin} (S^2 = {ss:g}) among its {len(states)} roots")
+    return states, meters
+
+
+def _trap(states, meters, term, nroots, tracked, strict, spin) -> dict:
+    """The TRAP CHECK on a fresh solve (:func:`_cold_enough`): the
+    tracked roots must be ONE complete level of the term -- ``nroots``
+    degenerate roots -- lying at the tracked energy (``TRAP_TOL``).
+    ``strict``: that level is the window's LOWEST -- of the term's own
+    spin where one is held, of the whole window otherwise; any clause
+    failing refuses.  Otherwise the term's roots within ``NEAR_TOL``
+    of the tracked energy are the picture, and the index of the
+    complete level carrying it is reported (None when the tracked
+    roots are not one: a split or a mixed level -- disclosed, never
+    refused).  The seed's level is where the tracking starts; the
+    converged window's is where it ends.
+
+    Returns
+    -------
+    ``{"below", "above", "which", "picture"}`` -- the gaps in mEh from
+    the tracked roots to the nearest other root below and above (NaN
+    where the solve holds none; all NaN and an empty picture when no
+    root of the term lies at the tracked energy), ``which`` (0 under
+    ``strict``), the picture as ``((dE mEh, <L^2>, <S^2>) per root,
+    lowest first)`` -- and ``"foreign_below"``: ``(count, gap mEh)``
+    of the roots of ANOTHER spin under the tracked level (None
+    without a held spin).
+
+    Raises
+    ------
+    ValueError : under ``strict`` a clause fails (the message names the
+        reading).
+    """
     if strict:
-        e = [st.e_ref for st in states[:nroots]]
+        if spin is None:
+            chosen = list(range(nroots))
+        else:
+            ss = spin * (spin + 1)
+            chosen = [k for k, m in enumerate(meters)
+                      if abs(m[1] - ss) <= SEED_DEV][:nroots]
+        e = [states[k].e_ref for k in chosen]
         spread = (max(e) - min(e)) * 1e3
-        dev = max(_dev(meter, term) for meter in meters[:nroots])
+        dev = max(_dev(meters[k], term) for k in chosen)
+        whose = f"lowest {nroots}" if spin is None else \
+            f"lowest {nroots} of spin {spin}"
         if (spread > LEVEL_TOL or dev > SEED_DEV
                 or abs(float(np.mean(e)) - tracked) > TRAP_TOL):
             raise ValueError(
                 "the state average's tracked roots are not the converged "
-                f"window's lowest {nroots}: a fresh solve reads a lowest "
+                f"window's {whose}: a fresh solve reads a lowest "
                 f"level of spread {spread:.4f} mEh (band {LEVEL_TOL:g}) at "
                 f"max term deviation {dev:.1e} (band {SEED_DEV:g}), "
                 f"{float(np.mean(e)) - tracked:+.2e} Eh from the tracked "
                 f"ensemble (band {TRAP_TOL:g})")
-        chosen = list(range(nroots))
         which, picture = 0, ()
     else:
-        dim = sector_dimension(space.ncas, *space.sector)
-        want = len(states)
-        while states[-1].e_ref < tracked and len(states) < dim:
-            want = min(2 * want, dim)
-            states, meters = _cold(sub, space, mo, want)
-        if states[-1].e_ref < tracked:
-            raise ValueError(
-                "the fresh solve of the whole sector ("
-                f"{len(states)} roots) does not reach the tracked ensemble "
-                f"energy {tracked:.8f} Eh")
         chosen = [k for k, meter in enumerate(meters)
                   if _dev(meter, term) <= SEED_DEV
                   and abs(states[k].e_ref - tracked) * 1e3 <= NEAR_TOL]
@@ -707,79 +804,208 @@ def _tracked_level(sub, space, mo, term, nroots, tracked, strict=True) -> tuple:
                       - tracked) <= TRAP_TOL]
         which = hit[0] if hit else None
     if not chosen:            # an energy no root of the term carries
-        return float("nan"), float("nan"), None, ()
+        return {"below": float("nan"), "above": float("nan"),
+                "which": None, "picture": (), "foreign_below": None}
     e = [states[k].e_ref for k in chosen]
-    others = [st.e_ref for k, st in enumerate(states) if k not in chosen]
-    lower = [x for x in others if x < min(e)]
-    higher = [x for x in others if x > max(e)]
-    below = (min(e) - max(lower)) * 1e3 if lower else float("nan")
-    above = (min(higher) - max(e)) * 1e3 if higher else float("nan")
-    return below, above, which, picture
+    others = [(k, st.e_ref) for k, st in enumerate(states) if k not in chosen]
+    ss = None if spin is None else spin * (spin + 1)
+    own_spin = [k for k, _x in others
+                if ss is None or abs(meters[k][1] - ss) <= SEED_DEV]
+    # BELOW counts the term's own spin where one is held; the other
+    # spins under the level are the foreign reading
+    lower = [x for k, x in others if x < min(e) and k in own_spin]
+    higher = [x for _k, x in others if x > max(e)]
+    foreign = None
+    if spin is not None:
+        other = [x for k, x in others if x < min(e) and k not in own_spin]
+        foreign = (len(other),
+                   (min(e) - max(other)) * 1e3 if other else float("nan"))
+    return {"below": (min(e) - max(lower)) * 1e3 if lower else float("nan"),
+            "above": (min(higher) - max(e)) * 1e3 if higher else float("nan"),
+            "which": which, "picture": picture, "foreign_below": foreign}
 
+
+def _tracked_level(sub, space, mo, term, nroots, tracked, strict=True) -> tuple:
+    """The TRAP CHECK of a state average without a held spin, in its
+    four-reading form: a fresh, wider cold solve of the window whose
+    [core | active] is ``mo``'s (:func:`_cold_enough`), checked by
+    :func:`_trap`.
+
+    Returns
+    -------
+    ``(below, above, which, picture)`` -- under ``strict`` ``(NaN, the
+    gap above the level, 0, ())``; otherwise the picture as
+    ``((dE mEh, <L^2>, <S^2>) per root, lowest first)``, ``which`` as
+    :func:`_trap` gives it, and the gaps in mEh from the picture's
+    roots to the nearest other root below and above them (NaN where
+    the solve holds none; all NaN and an empty picture when no root of
+    the term lies at the tracked energy).
+    """
+    states, meters = _cold_enough(sub, space, mo, term, nroots, tracked,
+                                  strict, None)
+    t = _trap(states, meters, term, nroots, tracked, strict, None)
+    return t["below"], t["above"], t["which"], t["picture"]
+
+
+# ------------------------------------------------------------- the spin hold
+
+def held_solver(mol, sector, spin, shift=SPIN_SHIFT):
+    """PySCF's spin-penalized FCI solver holding the spin ``S = spin``
+    in the sector: ``H + shift * (S^2 - S(S+1))`` in its LINEAR form,
+    the one PySCF takes when ``S(S+1) < Ms(Ms+1) + 0.1`` -- every
+    other spin of the sector then sits ABOVE the target (``S = Ms``,
+    the sector's lowest spin; the sector's higher spins go up by
+    ``shift * (S'(S'+1) - S(S+1))``).
+
+    Returns
+    -------
+    A solver object (Davidson-only, by PySCF's design) whose
+    ``contract_2e`` carries the penalty.
+
+    Raises
+    ------
+    ValueError : ``spin`` is not the sector's lowest spin -- a lower
+        one would be pushed DOWN.
+    """
+    sz = abs(sector[0] - sector[1]) / 2
+    if abs(spin - sz) > 1e-12:
+        raise ValueError(
+            f"spin = {spin} is not the sector's lowest spin (Ms = {sz:g}): "
+            f"the linear penalty pushes a LOWER spin down -- the hold is "
+            f"declared for S = Ms only")
+    return fci.addons.fix_spin(fci.direct_spin1.FCISolver(mol), shift,
+                               spin * (spin + 1))
+
+
+def _plain_twin(cas) -> object:
+    """A PLAIN CASCI object carrying a held readout's own vectors and
+    energies -- the object the states are born from and NEVPT prices.
+    The energies are the plain ones (the penalty is 0 on an S-pure
+    root); the birth certificate re-derives them from the plain
+    Hamiltonian."""
+    plain = mcscf.CASCI(cas._scf, cas.ncas, cas.nelecas)
+    plain.mo_coeff = cas.mo_coeff
+    plain.canonicalization = False
+    plain.fcisolver.nroots = int(np.atleast_1d(np.asarray(cas.e_cas)).size)
+    plain.ci = cas.ci
+    plain.e_cas = cas.e_cas
+    plain.e_tot = cas.e_tot
+    plain.converged = cas.converged
+    return plain
+
+
+# ------------------------------------------------------------------ the routes
 
 def radial_sa(sub, space, term, nroots, budget=BUDGET, level=0,
-              strict=True) -> Solution:
+              strict=True, spin=None) -> Solution:
     """The state average CONSTRAINED to the window's composition (the
-    module docstring's radial route): the production driver on the
-    lm-pure sector basis under the radial mask, seeded with the term's
-    components, its readout seeded from the optimizer's own vectors.
+    module docstring's radial route), the spin-held form included
+    (``spin``): the production driver on the lm-pure sector basis
+    under the radial mask, seeded with the term's components, its
+    readout seeded from the optimizer's own vectors.
 
     Parameters
     ----------
-    term : (L(L+1), S(S+1)) -- the expectations every root carries.
+    term : the key every root carries -- (L(L+1), S(S+1)) or, where
+        configurations of one term share those, with the parity as a
+        third component.
     nroots : the term's components in this sector (its M_L set).
     level : which level of the term seeds the tracking, from below (0:
         its lowest) -- where the tracking starts, not where it ends.
     strict : the tracked level must be the window's lowest -- the
         ground-term tracking (False: an excited term; the states
         below it are disclosed, and the level the tracking ends on is
-        reported).
+        reported).  With ``spin``: lowest among the roots of that
+        spin.
+    spin : the term's spin S, held against the sector's other spins
+        (THE HELD ROUTE, the module docstring; default None: the plain
+        solver, the window's lowest roots).
 
     Returns
     -------
     The solution (``Route.RADIAL``); its certificate carries the
     birth readings; ``level_gap`` (the gap above the tracked level)
     and ``level_below`` (the gap below it; NaN where the fresh solve
-    holds no root there -- always so under ``strict``);
-    ``level_tracked`` (the tracked level's index among the term's
-    complete levels in the converged window, 0 under ``strict``; None
-    when the tracked roots are not one complete level there) and
-    ``level_picture`` (the term's roots of the fresh solve around the
-    tracked energy, as :func:`_tracked_level` returns them; empty
-    under ``strict``) -- all from :func:`_tracked_level` -- and
-    ``closure`` (the converged window's largest closure meter).
+    holds no root there -- always so under ``strict`` without a held
+    spin); ``level_tracked`` (the tracked level's index among the
+    term's complete levels in the converged window, 0 under
+    ``strict``; None when the tracked roots are not one complete
+    level there) and ``level_picture`` (the term's roots of the fresh
+    solve around the tracked energy, as :func:`_trap` returns them;
+    empty under ``strict``) -- all from :func:`_trap`` -- and
+    ``closure`` (the converged window's largest closure meter); with
+    ``spin``: ``spin`` and ``foreign_below`` ((count, gap mEh) of the
+    other-spin roots under the tracked level); with a three-key term:
+    ``parity`` ((min, max) over the tracked roots); with ``spin``:
+    ``purity`` ((max var L^2, max var S^2) over the tracked roots).
 
     Raises
     ------
-    ValueError : the window is not lm-pure; the seed is refused; or
-        the trap check (:func:`_tracked_level`) fails -- in a fresh
-        solve of the converged window the tracked roots are not one
-        degenerate level of the term at the tracked energy (under
-        ``strict``: not its lowest ``nroots``).
+    ValueError : the term's key disagrees with the spin, or the hold
+        is asked for a spin that is not the sector's lowest; the
+        window is not lm-pure; the seed is refused; or the trap check
+        (:func:`_trap`) fails -- in a fresh solve of the converged
+        window the tracked roots are not one degenerate level of the
+        term at the tracked energy (under ``strict``: not its lowest
+        ``nroots``).
     """
+    parity = len(term) == 3
     _certify_free(sub, space)
+    if spin is not None:
+        ss = spin * (spin + 1)
+        if abs(term[1] - ss) > SEED_DEV:
+            raise ValueError(
+                f"spin = {spin} holds S(S+1) = {ss:g}; the term's key "
+                f"reads {term[1]:g}")
+        if abs((space.sector[0] - space.sector[1]) / 2 - spin) > 1e-12:
+            raise ValueError(
+                f"spin = {spin} is not the sector's lowest spin: the hold "
+                f"is declared for S = Ms only (vv.routes.held_solver)")
     mol, mf = sub.mol, sub.mf
     mo, labels = lm_basis(sub, space)
     mask = mask_radial_rotations(labels, space.ncore, space.ncas)
     seed = term_seed(sub, space, term, nroots, level=level)
+    mc_opts = {**budget, "ci": seed}
+    readout_solver = None
+    if spin is not None:
+        # two instances: the optimizer's and the readout's own
+        mc_opts["fcisolver"] = held_solver(mol, space.sector, spin)
+        readout_solver = held_solver(mol, space.sector, spin)
     out = constrained_casscf(mf, space.ncas, space.sector, None, mo_full=mo,
                              mask=mask, weights=[1.0 / nroots] * nroots,
-                             mc_opts={**budget, "ci": seed})
-    cas = _readout(mf, space, np.asarray(out.mo_coeff), nroots,
-                   ci0=list(out.ci))
+                             mc_opts=mc_opts)
+    mo_out = np.asarray(out.mo_coeff)
+    cas = _readout(mf, space, mo_out, nroots, ci0=list(out.ci),
+                   fcisolver=readout_solver)
+    if spin is not None:
+        cas = _plain_twin(cas)      # the states are born PLAIN
     conv = conv_of(out.conv_dE, out.cycles, bool(out.mc.converged))
     sol = replace(_born(Route.RADIAL, "sa-casscf", space,
                         [State(cas, k) for k in range(nroots)], conv),
                   ensemble=float(out.mc.e_tot))
-    below, above, which, picture = _tracked_level(
-        sub, space, np.asarray(out.mo_coeff), term, nroots,
-        float(np.mean([st.e_ref for st in sol.states])), strict=strict)
-    sol.certificate["level_gap"] = above
-    sol.certificate["level_below"] = below
-    sol.certificate["level_tracked"] = which
-    sol.certificate["level_picture"] = picture
+    tracked = float(np.mean([st.e_ref for st in sol.states]))
+    states, meters = _cold_enough(sub, space, mo_out, term, nroots, tracked,
+                                  strict, spin)
+    t = _trap(states, meters, term, nroots, tracked, strict, spin)
+    sol.certificate["level_gap"] = t["above"]
+    sol.certificate["level_below"] = t["below"]
+    sol.certificate["level_tracked"] = t["which"]
+    sol.certificate["level_picture"] = t["picture"]
+    if spin is not None:
+        sol.certificate["spin"] = spin
+        sol.certificate["foreign_below"] = t["foreign_below"]
     sol.certificate["closure"] = max(window_closure(
         mol, sol.states[0].active).values())
+    if parity or spin is not None:
+        m = Meters(mol, sol.states[0].active, sol.states[0].nelecas,
+                   ls=_column_ls(mol, mf.get_ovlp(), sol.states[0].active))
+        if parity:
+            p = [m.parity(st.ci) for st in sol.states]
+            sol.certificate["parity"] = (min(p), max(p))
+        if spin is not None:
+            v = [m.purity(st.ci) for st in sol.states]
+            sol.certificate["purity"] = (max(a for a, _b in v),
+                                         max(b for _a, b in v))
     return sol
 
 
@@ -906,7 +1132,8 @@ def _pinned_states(sub, space, mo, term, roots, conv_tol) -> list:
     return states
 
 
-__all__ = ["BUDGET", "Priced", "PricedState", "Solution", "State",
-           "assert_consistent", "cas_hamiltonian", "energy_expectation",
-           "free_casci", "free_casscf", "free_sa", "pinned_casci",
-           "pinned_sa", "radial_sa", "term_levels", "term_seed"]
+__all__ = ["BUDGET", "Priced", "PricedState", "SPIN_SHIFT", "Solution",
+           "State", "assert_consistent", "cas_hamiltonian",
+           "energy_expectation", "free_casci", "free_casscf", "free_sa",
+           "held_solver", "pinned_casci", "pinned_sa", "radial_sa",
+           "term_levels", "term_seed"]
