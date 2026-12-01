@@ -195,7 +195,7 @@ def _probe(atom: str) -> None:
     passes = out.count("PASS")
     verdicts = [ln for ln in out.splitlines()
                 if ln.startswith("VERDICT")]
-    # the per-L rule (README . Analysis): L <= 1 requires the clean or
+    # the per-L rule (METHOD.md · Analysis): L <= 1 requires the clean or
     # small verdicts (a LARGE spread is the transitivity defect); L >=
     # 2 admits LARGE as the DECLARED disclosure (rotation orbits do
     # not cover the block -- the canonical gauge stays the primary

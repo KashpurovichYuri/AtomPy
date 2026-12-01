@@ -197,7 +197,7 @@ def render_atom(atom: str, workdir: str = "elements") -> None:
         f"pyscf {prov['pyscf_version']}; payload collected "
         f"{prov['collected']}.",
         "",
-        "Reading key: README · Analysis (the reference-class axis, "
+        "Reading key: METHOD.md · Analysis (the reference-class axis, "
         "the gauge-spread disclosure, the basis-thinness caveat). "
         "E_ref within its own partition (kernel totals only); "
         "E_PT2 = E_ref + E(2).  The row reads the GROUND root; the "

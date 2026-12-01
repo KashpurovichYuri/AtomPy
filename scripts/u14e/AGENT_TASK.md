@@ -1,6 +1,6 @@
 # Coding-agent brief: U14e correlation and term identity (current)
 
-> **Status in this repository (2026-12-01).** The external review's SECOND brief (the focused review, `AtomPy_U14e_focused_review.zip`), received verbatim below; it supersedes the first brief (git history, 5d5f633). Its Task 0 -- Phase A of `REVIEW_AND_PLAN.md` -- is done except the rerun: the checks and the code fixes are recorded in map F17 (`wayfinder/map.md`) and `logs/u14e_certify.log`. Tasks 1-4 wait for the user's call; nothing was calculated beyond re-metering the archived wavefunctions as stored.
+> **Status in this repository (2026-12-01).** The external review's SECOND brief (the focused review, `AtomPy_U14e_focused_review.zip`), received verbatim below; it supersedes the first brief (git history, 5d5f633). Its Task 0 is done except the certified rerun (the brief's "Gate A": is the archived read reproducible and certifiable by committed code?) -- the checks, the code fixes and their two-axis review are map F17-F18 (`wayfinder/map.md`) and `logs/u14e_certify.log`; the rerun is ticket 50, the user's call. Tasks 1-4 wait for it; nothing was calculated beyond re-metering the archived wavefunctions as stored.
 
 **Read first:** `README.md`, `scripts/u14e/README.md`,
 `REVIEW_AND_PLAN.md`, `CORRELATION_ANALYSIS.md`,

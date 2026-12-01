@@ -861,7 +861,7 @@ def core_shells(name: str, open_d: str | None = None) -> tuple[str, ...]:
     """The shells of a named core -- the closed-core partition an atom
     is split by (the window is what remains).
 
-    Three rule classes (README · Fold notation is the user-facing
+    Three rule classes (METHOD.md · Fold notation is the user-facing
     statement of the SAME rule):
 
     * a noble-gas name (``"ar"``): that noble gas's closed-shell

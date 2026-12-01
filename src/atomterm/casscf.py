@@ -29,7 +29,7 @@ Conventions
   ``virtmix``, ``radial``) are DATA identifiers, not names -- their
   mapping to these masks is stated once at the data layer (the cells
   docstring). The treatment-purpose prose (core relaxation, virtual
-  mixing) belongs to docstrings and README, anchored to these names.
+  mixing) belongs to docstrings and METHOD.md, anchored to these names.
 """
 
 from __future__ import annotations

@@ -1,5 +1,5 @@
 """The step-3 probes on one stored C SA cell: NEVPT2 rows for the 3P
-block, then the block's gauge structure measured (README · Analysis).
+block, then the block's gauge structure measured (METHOD.md · Analysis).
 
 Probe A (gauge redraw) -- random unitaries inside the exactly
 degenerate block; E, <L^2> the controls; the E(2) spread the read.
@@ -189,7 +189,7 @@ def main() -> None:
           f"{spread_b * 1e3:.3e} mEh ({spread_b * EH_EV:.3e} eV) "
           f"over {labels}")
 
-    # ---- verdicts (the outcome map, README · Analysis) -------------
+    # ---- verdicts (the outcome map, METHOD.md · Analysis) -------------
     for name, spread in (("A (gauge redraw)", spread_a),
                          ("B (pure M_L)", spread_b)):
         if spread <= TOL_WOBBLE:

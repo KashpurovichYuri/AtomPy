@@ -467,7 +467,7 @@ def test_void_reason_voids_the_u14e_optimizer_class():
 
 @fast
 def test_spine_keys_contract():
-    """The spine = README · Methods verbatim: the three cores; frozen x
+    """The spine = METHOD.md · Methods verbatim: the three cores; frozen x
     purified under both objectives (the certified class); one free row
     per substrate (the basin detectors)."""
     keys = spine_keys("Ti", "3d4s", (3, 1))

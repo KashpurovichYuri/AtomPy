@@ -20,7 +20,7 @@ Conventions
 - The reconstruction (``eigvalsh(H) + core_energy``) is the ANALYSIS
   ruler: meters, labels, and window facts are computed on it, while the
   tables' E columns carry the run's own totals -- the two are never
-  compared in a table (README · Partition bookkeeping).
+  compared in a table (METHOD.md · Partition bookkeeping).
 """
 
 from __future__ import annotations

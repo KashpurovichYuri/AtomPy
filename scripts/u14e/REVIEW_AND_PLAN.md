@@ -1,6 +1,6 @@
 # U14e: independent code review and staged research plan
 
-> **Status in this repository (2026-12-01).** The external review's second pass, written without PySCF or the rungs; received verbatim below (it supersedes the first review, git history 5d5f633). Verified here -- map F17: Phase A's checks (the rung, the basis and the ECP hashed against the store; the three commands in the PySCF environment; the archived wavefunctions re-metered through the new gate, 4 of 4 clean, `logs/u14e_certify.log`), its two P0 and its P1 fixes with regression tests. NOT done: Gate A's rerun and Phases B-E, the user's call.
+> **Status in this repository (2026-12-01).** The external review's second pass, written without PySCF or the rungs; received verbatim below (it supersedes the first review, git history 5d5f633). Verified here -- map F17, F18: Phase A's checks (the rung, the basis and the ECP hashed against the store; the three commands in the PySCF environment; the archived wavefunctions re-metered through the term gate, 4 of 4 clean, `logs/u14e_certify.log`), its P0 and P1 fixes with regression tests, then the two-axis review of that code and its simplification. NOT done: the certified rerun (the plan's "Gate A") and Phases B-E -- the user's call (ticket 50).
 
 **Review:** 2026-12-01, based on the uploaded `AtomPy-u14e-pure-5L.zip` snapshot.  
 **Primary evidence:** `scripts/u14e/term_correlation.json` (19 records),

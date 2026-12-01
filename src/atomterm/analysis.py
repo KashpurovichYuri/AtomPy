@@ -110,7 +110,7 @@ class StateSummary:
     term : the term symbol string.
     lz : ``<L_z>`` of the root (the M_L label).
     lz2 : ``<L_z^2>`` of the root: M_L^2 on broken cores, gauge on
-        isotropic ones (README, the <Lz^2> note).
+        isotropic ones (METHOD.md, the <Lz^2> note).
     """
 
     index: int

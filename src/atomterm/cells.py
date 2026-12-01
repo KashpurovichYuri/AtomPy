@@ -1849,12 +1849,12 @@ def readout_lane(key: CellKey, mol, mf, shell_bands: dict | None = None,
 # the declared key-sets ----------------------------------------------
 
 def spine_keys(atom: str, window: str, sector: tuple[int, int]) -> list[CellKey]:
-    """The default cell subset per atom (README · Methods, "the spine"):
+    """The default cell subset per atom (METHOD.md · Methods, "the spine"):
     the three cores; frozen x purified under both objectives (the
     certified class); one free row per substrate (the basin detectors).
     Diagnostics beyond these run as needed. A SUBSET view of the grid
     (every spine key is in :func:`window_grid`'s product); pinned here
-    because README quotes it verbatim.
+    because METHOD.md quotes it verbatim.
     """
     sec = tuple(sector)
     return [

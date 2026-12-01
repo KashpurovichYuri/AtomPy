@@ -1,4 +1,9 @@
-# AtomTerm
+# AtomTerm — the method and the reading keys
+
+The entry point is [`README.md`](README.md); this file is the method,
+the reading keys of the per-atom tables and the measured peculiarities.
+The code's docstrings cite its sections as `METHOD.md · <section>`, so
+the section names are load-bearing.
 
 Atomic term-symbol analysis on top of [PySCF](https://pyscf.org): the
 pipeline runs ROHF → CASCI/CASSCF/SA-CASSCF, then classifies every
@@ -10,18 +15,9 @@ Atoms covered: **C** (2p²), **Si** (3p²), **Sc** (3d¹4s²), **Ti**
 (f³d¹; ECP) — the uranium ground term's parent ⁵L certified at
 machine-precision closure.
 
-## Quick start
-
-```bash
-conda activate pyscf    # PySCF 2.13; bare shell: source <conda-root>/etc/profile.d/conda.sh first
-pytest -m fast          # 378 tests, seconds — the per-commit gate's base
-python scripts/run.py C # term tables -> elements/C/
-python scripts/regen_cells.py Ti --method sa-casscf   # one slice of the methods grid
-```
-
-Run from the repo root — `pyproject.toml` preconfigures
-`pythonpath = src`; no install step. Everything human-readable lands
-committed in `elements/<Atom>/`.
+How to run things: `README.md` and `AGENTS.md`. Run from the repo root —
+`pyproject.toml` preconfigures `pythonpath = src`; no install step.
+Everything human-readable lands committed in `elements/<Atom>/`.
 
 ## What it is
 
@@ -167,7 +163,8 @@ review of 2026-12-01 is kept under `scripts/u14e/` — `README.md` (the
 routes and labels), `REVIEW_AND_PLAN.md`, `CORRELATION_ANALYSIS.md`
 (the correlation records' naming discipline), `AGENT_TASK.md` (its
 second pass), each behind a status banner, and the offline class audit
-`CORRELATION_AUDIT.md`; what was verified is `wayfinder/map.md` F14, F17.
+`CORRELATION_AUDIT.md`; what was verified is `wayfinder/map.md` F14,
+F17, F18.
 
 Reading `scripts/u14e/VV.md` (its row store is `scripts/u14e/vv.json`;
 a key outside the declared table is refused):
@@ -250,7 +247,7 @@ What several rows measure, read from the sweep and the probes
 - **The ground term's parent and the ⁷M° septet** have their own
   optima and a term-resolved correlation read: `scripts/u14e/README.md`
   (what is clear and what is not), the `held@pur` rows of
-  `scripts/u14e/VV.md`, map F15–F17.
+  `scripts/u14e/VV.md`, map F15–F18.
 
 ## Analysis (PT2)
 

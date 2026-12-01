@@ -9,7 +9,7 @@ BOUNDARY: it rebuilds the multi-root CASCI readout on the supplied
 orbitals, refuses any drift from the stored solution (the bit-exact
 assertion), and renders per-root, per-Koopmans-class rows.  The
 reading discipline -- the gauge ledger, the two probes, the per-L
-expectations -- lives in README ("Analysis"); the wave contract in
+expectations -- lives in METHOD.md ("Analysis"); the wave contract in
 ``wayfinder/specs/pt2-perturbation.md``.
 
 Conventions

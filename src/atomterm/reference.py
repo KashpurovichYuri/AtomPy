@@ -6,7 +6,7 @@ PURPOSE
 -------
 Every downstream stage consumes one (mol, mf) pair produced here, and
 the reference's honesty bounds every window statement made on it.
-Improper SCF convergence has two measured faces (README · Methods):
+Improper SCF convergence has two measured faces (METHOD.md · Methods):
 the wrong configuration (the aufbau runaway) and a metastable basin at
 fixed occupations. The toolbox, escalating: character-forced filling
 (S-projector weights, never energy order -- :func:`run_rohf`), the
@@ -1146,7 +1146,7 @@ def run_frac_occ(cfg, chkfile: str, nelec_open: int, n_open: int,
     which makes the converged Fock exactly spherical -- the scalar-core
     reference that density averaging reproduces, but a DIFFERENT
     physical reference from ROHF (smeared vs localized valence
-    exchange; the measured energy relation: README · Motivation).
+    exchange; the measured energy relation: METHOD.md · Motivation).
 
     Parameters
     ----------

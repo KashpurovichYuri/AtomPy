@@ -11,7 +11,7 @@ rebuilt in block form as
 
 -- one shared radial set E_l (n_r columns) replicated on all M = 2l+1
 members. The closure theorem (E ⊗ members is L-invariant for ANY
-radial subspace E; README · Methods) then applies to the core itself:
+radial subspace E; METHOD.md · Methods) then applies to the core itself:
 every window orthogonalized against the core -- the (1 - P_core)
 projection -- inherits EXACT closure, and the core field is
 scalar by construction (its density is exactly m-symmetric).

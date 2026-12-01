@@ -19,10 +19,15 @@ delivery chain.
 - [46 — the TABLE.md physics pass](tickets/46-table-physics-pass.md):
   DESIGN-FIRST, user-gated — the render-level significance policy
   (the stores keep everything; the table keeps the physics).
-- [50 — Gate A's rerun and the 7s occupation sectors](tickets/50-gate-a-rerun-and-7s-sectors.md):
+- [50 — The certified rerun, then the 7s occupation sectors](tickets/50-the-certified-rerun-and-the-7s-sectors.md):
   the focused review's next session, WAITING FOR THE USER — Stage A's
-  checks and fixes are done (F17); the rerun is a calculation, then
-  Stage B off the certified CI vectors.
+  checks, fixes and review are done (F17, F18): is the archived read
+  reproducible and certifiable by committed code (about an hour's
+  calculation), and is the departure from 7s² in ⁵L° a single or a
+  double promotion (read-only on the certified dumps)?
+- [51 — Decompose the term-resolved read](tickets/51-decompose-the-term-resolved-read.md):
+  AFTER ticket 50's experiments (the user's order) — one file of 1593
+  lines split along its seams, every function carrying its contract.
 Resolved (git history the archive): 47 the spin-held route and 49
 the review wave (the pure ⁵L° at CAS(6,13), the meters, the m-tied
 radials, the term-resolved correlation read), DONE 2026-12-01 (map
@@ -42,7 +47,7 @@ worsens −50.7655 → −50.7624) + the seam's measured bands
 (`readout_mc(ci0=)`, e_noise 1e-6, p_tol 1e-4 — the per-atom tail
 sweep Si 2.2e-7 / Ti 3.9e-6 / Ti-unc 5.0e-5; the meters matrix-free
 — the dense build hit ~1.35 TB on the M-shell pol twins) + the
-wave's reading discipline in README · Analysis.  THE WAVE'S ANSWER:
+wave's reading discipline in METHOD.md · Analysis.  THE WAVE'S ANSWER:
 the optimized ladder SATURATES (the optimizer repairs the poverty
 class; the thin spans fuel and PT2 does not repair them — the
 remainder is static); E(2) is orbital-sensitive,
@@ -113,7 +118,7 @@ future perspective — the EXPLICIT first-order wavefunction
 wavefunction-level analyzation if the probes demand it. Architecture
 now: PySCF owns the PT2 algebra (`mrpt.NEVPT` per root on the stored
 roots — the bit-exact readout precedent); we own the adapter + the
-meters + the probes + the render (README's Analysis chapter, 1adb82a,
+meters + the probes + the render (the Analysis chapter, METHOD.md's since 2026-12-01, 1adb82a,
 is the reading discipline: the gauge ledger, the two probes, the
 per-L expectations). Step 0 anchors: O2/6-31G CASCI(6,8) NEVPT
 −0.169785475 (vs the example's retained −0.169785157, 3.2e-7), C2
@@ -122,7 +127,7 @@ Counts 372/278 → 352/258.  43 the validation script (2026-11-18;
 the artifacts deleted at the 2026-11-19 replan — this record
 describes the DELETED chain, git history the archive; its three
 findings carry: the ruler + the gauge class (now formalized in
-README · Analysis) + the reach class):
+METHOD.md · Analysis) + the reach class):
 `scripts/validate_perturb.py` — the run instrument (the run.py
 precedent), the three-layer chain printed as certificate lines on the
 declared C/Si SA scope (grid + planned, ao start, free-route: 14+18
@@ -172,12 +177,12 @@ deliverable — RETIRED UNEXECUTED 2026-11-18 (the user's call); the
 idea stays specified: per-atom Readings sections with (1) the
 m-symmetric θ-grid (θ | ΔE | ‖[H,Lz]‖), (2) the member-tilt ladder
 exposing the ±pair blind spots (descend-with-zero-commutator = the
-directions the sector commutator cannot see), (3) one README reading
+directions the sector commutator cannot see), (3) one METHOD.md reading
 key; everything regenerable from `scans.py`, verification = renderer
 pins. Would have delivered: the explanatory record behind the
 disclosure columns. Unneeded now: the verdicts it would visualize
 already live in the map's settled facts, the element files, and the
-README rules. Revival = re-open a ticket citing this entry (shape
+METHOD.md rules. Revival = re-open a ticket citing this entry (shape
 decisions recorded: descent ladder ~10 rows over the full 31-subset
 map; per-atom Readings; the Readings grammar home); 29 the Ti-first protocol; 30 the
 module walk; 31 the ECP wave; 32 the symmetry lane (C/Si/Sc/Ti one
@@ -373,7 +378,7 @@ configuration-inert).
      d'-type" was read in an ad-hoc run whose output was never
      committed (the cited log carries class totals only) -- certify it
      by a probe (per-virtual resolution of Sr/Srs by l) or drop it;
-     until then the README states the logged classes only.
+     until then METHOD.md states the logged classes only.
      CONSEQUENCES (the user's call): NEVPT2
      totals cannot rank windows that differ by an empty active orbital
      -- the state-averaged energy can; the table's "static/dynamic
@@ -620,6 +625,80 @@ configuration-inert).
        settings field on each record -- the held spin is a declared
        field of the state, and the literal settings are the code
        digest's.
+  F18 (VERIFIED 2026-12-01; the two-axis review of Stage A and its
+       simplification; the archived wavefunctions copied aside; the
+       second review's READMEs adopted) THE REVIEW (the code-review
+       skill over bc7f9b8..7634ba1; spec = REVIEW_AND_PLAN.md Phase A
+       + AGENT_TASK.md Task 0; standards = AGENTS.md).  STANDARDS
+       FOUND: contracts missing on most new functions; "a frozen level"
+       derived three ways; the chk path built three times; a gate
+       clause selected by matching an error message; a fabricated
+       convergence cell; a missing chk dying as a TypeError; lockstep
+       gaps (test_perturb's "compression meter", routes.__all__
+       without SEED_DEV / LEVEL_TOL); multi-invariant tests; unreached
+       branches; a validator docstring claiming more than it checked.
+       SPEC FOUND: "record a failure separately" not implemented; no
+       instrument for the rerun's question; THE STORE GUARD PROTECTED
+       ONE STEM (--output-prefix scripts/u14e/TERM_CORRELATION or
+       .../vv would have overwritten committed files);
+       --output-prefix DID NOT DIVERT THE DUMPS (a probe would have
+       overwritten review_*.chk -- gitignored, the only copy); frozen
+       levels published with no readings; the PySCF version recorded
+       but not compared.  ALL FIXED.  THE READ NOW
+       (u14e_correlation.py): no module globals (one Identity passed
+       to the records); no --tie (the read is defined on m-tied
+       windows); Run as the one record source; the gate's clauses in
+       two pure functions read by the gate, the validator and
+       --certify; a prefixed run writes only files that are new or
+       untracked and dumps beside its prefix; a refusal is recorded as
+       <stem>.refused.json and stops the campaign; frozen levels carry
+       their level's identity readings; comparisons are a view, never
+       stored; --render refuses the archived store; --compare +
+       reproduction = the certified rerun's instrument (E_CAS to
+       1e-07 Eh; E(2) and the totals to the 0.1 mEh floor; the
+       electrons per l to 1e-04; the classes reported, not banded; the
+       archived schema-1 store READ, never rendered).  THE ARCHIVED
+       TABLES stay as committed at 246d5b7 -- the last render of the
+       archived store by a committed renderer -- until a certified
+       store replaces it.  SIZE, HONESTLY: code 686 -> 798 lines,
+       docstrings 281 -> 647 (1593 in one file): the logic per function
+       is simpler and every function carries its contract, but the
+       four things the review required (the instrument, the refusal
+       record, the store guard, the levels' readings) outweigh the
+       legacy code removed -- hence ticket 51 (decompose; the user's
+       note of 2026-12-01).  THE AUDIT (correlation_audit.py,
+       dependency-free): contracts; a pure reader of both schemas; the
+       PySCF version in its compatibility check; its columns renamed
+       (norm_term_meh / ratio_term_meh -- "due to" claimed a causality
+       its own docstring disclaimed); its one hand-written conclusion
+       made data-driven, and CORRECTED: the norm term carries the
+       larger part of the class difference in SIX classes (Sr, Si,
+       Sijrs, Sijr, Sij, Sir), not in the two the archived report
+       named (the ratio term: Srsi, Srs).  THE WAVEFUNCTIONS: the four
+       archived review_*.chk copied -- hashes equal, mtimes kept -- to
+       elements/U14e/rungs/term_correlation_2026-12-01/ (gitignored)
+       before any prefixed run could touch them.  THE READMES: the
+       archive's two adopted (the root one verbatim + one paragraph of
+       pointers; the U14e one verbatim + its command block and a note
+       on the archived store); the long root README MOVED to
+       METHOD.md, its section names kept -- the code's docstrings cite
+       them -- and 34 pointers repointed in the same change (11 src
+       docstrings, docstring-only certified; 6 scripts; a test
+       docstring; 2 in the spec; 3 in AGENTS.md; 11 here), the seven
+       PERTURBATION_TABLE.md re-rendered by their reading-key line
+       alone (QC-free).  F14's "the root README's replacement NOT
+       ADOPTED" is thereby REVERSED by the user's decision of
+       2026-12-01.  NAMING (the user's): "Gate A" appears only inside
+       the reviewer's verbatim text; our own text names the experiment
+       by its question -- the certified rerun (ticket 50).  GATE: fast
+       tier 486/486, offline 15/15 under unittest, compileall clean --
+       in the tree.  IN A FRESH WORKTREE 12 fast tests of
+       test_reference_{seeded,subspace}.py fail with
+       FileNotFoundError: they WRITE under
+       elements/{Sc-unc,Ti-unc}/rungs/, directories that exist only
+       where the gitignored rungs live -- PRE-EXISTING (verified at
+       bc7f9b8), a clone-safety gap of the suite, not of this change;
+       the candidate fix is those tests creating their directory.
   THE HF-VIRTUAL CHANNEL SCREEN -- MEASURED 2026-11-27
   (`u14e_vv_screen.py` + logs/u14e_vv_screen.log,
   logs/u14e_vv_screen_spectrum.log; the inventory `vv.channels`):
@@ -673,9 +752,9 @@ configuration-inert).
   subset has no declared expectation) -- no failed check; the leg
   now dumps such a ledger (Verdict.gated).  E(2) of sizes >= 20 no
   longer waits on anything.  (b) DECIDED: the existing rows stay
-  (certified for their objects); what they measure is in the README's
+  (certified for their objects); what they measure is in METHOD.md's
   reading notes (F9-F11, F5, the (6,13) partition).  THE READING
-  (README . Analysis): the constrained rows' TOTALS against the
+  (METHOD.md · Analysis): the constrained rows' TOTALS against the
   base -- p -1.78, d +23.29, f +6.43, f+d +19.55 mEh, against static
   gains -0.65, -1.93, -5.93, -11.09: the static column ranks the
   family, the total column follows the pricing partition.  PASS 1'S
@@ -740,7 +819,7 @@ configuration-inert).
   Loewdin would mix the pure columns across irrep blocks; per-group
   treatment preserves purity at 2.2e-16).  FINDING: the (6,13)
   class is lane-construction-dependent (the counterweight in the
-  lane-retirement decision).  README carries the
+  lane-retirement decision).  METHOD.md carries the
   window-composition review table + the <L2>-expectation ladder
   (closure buys exactness; the window's economics buy the value).
   THE CONVERGENCE ROUND (the user's review, 2026-11-23): the table's
@@ -962,7 +1041,7 @@ configuration-inert).
   band-identity 5f6d holds the compact radial, poverty is radial not
   symmetry (pur payload: exact closure + exact ⟨L²⟩ at +923.1), and
   the class is the normal CASCI shape campaign-wide (C/Si/Sc rows at
-  +180…+615 with exact certificates); fixed by the README ΔE rule
+  +180…+615 with exact certificates); fixed by METHOD.md's ΔE rule
   (the partition's mean-field price) + the D-window band clause.
   (2) the reference-echo roots (ΔE ≡ 0: the reference determinant's
   singles Brillouin-dead, the CI reads the mean field back) are
@@ -1095,7 +1174,7 @@ configuration-inert).
   declare "6s2 6p6 7s2 closed, 5f3 6d1 open" for this valence.  The
   D2h framework keeps its value as the pinned routes' readout
   wrapper only.  The irrep roles themselves (the four jobs + the
-  decoded PySCF example) are documented in README.
+  decoded PySCF example) are documented in METHOD.md.
 - **The pinned@pur E(2) "blow-up" — RESOLVED 2026-11-27: an instrument
   defect, not physics** (`probe_u14e_pt2_autopsy.py` + log;
   `logs/u14e_vv_ladder_pinned.log`).  Six pinned@pur SA rows once

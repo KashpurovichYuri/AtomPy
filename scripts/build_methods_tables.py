@@ -16,11 +16,11 @@ methods rows.  The PLANNED windows follow as pointers when gated
 (declared, not yet run -- one regen away).
 
 No verdict column: the classes and their row-level discriminators
-are the reading key in README -- the one home.
+are the reading key in METHOD.md -- the one home.
 
 Notes
 -----
-Column conventions and the reading key live in README (Methods and
+Column conventions and the reading key live in METHOD.md (Methods and
 Results) -- the one home; this renderer formats, it does not
 re-state them. Two operational rules it does own:
 

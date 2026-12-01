@@ -60,7 +60,7 @@ ERIS).
 **The meters** (replacing EN's floor/w_ref, which died with EN):
 per-class norms/energies; the effective per-class denominator
 (energy/norm — the compression meter, SC's softened intruder read);
-and the SYMMETRY PROBES (README · Analysis):
+and the SYMMETRY PROBES (METHOD.md · Analysis):
 
 - **gauge redraw** — random unitary inside an exactly degenerate
   block; E_CAS/⟨L²⟩ as controls; E(2) spread = the disclosure. Per-L
@@ -90,7 +90,7 @@ variant, per-class pairs, meters, full provenance) →
 `elements/<Atom>/PERTURBATION_TABLE.md` + CSV mirror (ONE table
 between markers; the generator refuses stale provenance — the
 stale-render precedent) → the gate `scripts/validate_pt2.py` (the
-certificate chain, green output committed to `logs/`) → README's
+certificate chain, green output committed to `logs/`) → METHOD.md's
 Analysis chapter is the reading discipline (landed 1adb82a). Commit +
 push per batch; handoff at ticket boundaries.
 
