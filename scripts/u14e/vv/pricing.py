@@ -53,7 +53,14 @@ def partition_as_solved():
     re-partitioning of empty active orbitals is suspended, and every
     solved active orbital -- occupied or empty -- takes the Dyall
     partition.  The twin of the default reading (:func:`resorted`
-    says when they differ)."""
+    says when they differ).
+
+    Notes
+    -----
+    The threshold is a module global of PySCF: the suspension is
+    process-wide while the block is open, so pricing is SEQUENTIAL --
+    never from two threads at once.
+    """
     saved = _pyscf_casci.FRAC_OCC_THRESHOLD
     _pyscf_casci.FRAC_OCC_THRESHOLD = 0.0
     try:

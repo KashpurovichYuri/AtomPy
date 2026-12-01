@@ -13,16 +13,20 @@ average on CAS(6,13) follows ⁷M°, not ⁵L°.
 | to read | where |
 |---|---|
 | every route on every window | [VV.md](VV.md), rendered from [vv.json](vv.json) |
-| the terms at their own optima, the E(2) classes | [TERM_CORRELATION.md](TERM_CORRELATION.md) (and `.csv`), rendered from [term_correlation.json](term_correlation.json) |
-| the measured record | `wayfinder/map.md` F9–F16; the logs under `logs/` |
-| the external review of 2026-12-01 | [REVIEW_AND_PLAN.md](REVIEW_AND_PLAN.md), [CORRELATION_ANALYSIS.md](CORRELATION_ANALYSIS.md), [AGENT_TASK.md](AGENT_TASK.md) |
+| the terms at their own optima, the E(2) classes | [TERM_CORRELATION.md](TERM_CORRELATION.md) (and `.csv`), rendered from [term_correlation.json](term_correlation.json); each readout convention its own column (root 0 / term mean) |
+| how the E(2) classes differ between the terms; the 7s probability bound | [CORRELATION_AUDIT.md](CORRELATION_AUDIT.md) (and `NEVPT_CLASS_DELTAS.csv`), rendered offline by `correlation_audit.py` from the same store |
+| the measured record | `wayfinder/map.md` F9–F17; the logs under `logs/` |
+| the external review of 2026-12-01 | [REVIEW_AND_PLAN.md](REVIEW_AND_PLAN.md), [CORRELATION_ANALYSIS.md](CORRELATION_ANALYSIS.md), [AGENT_TASK.md](AGENT_TASK.md) -- the second pass, behind status banners |
 
 ```bash
 pytest -m fast                                                   # the gate
 python scripts/u14e/u14e_vv_ladder.py --routes casci,sa           # the table's one writer (VV.md)
 python scripts/u14e/u14e_vv_variants.py --summary --from logs/u14e_vv_variants.log
 python scripts/probes/probe_u14e_terms_6_13.py --sections spectrum|held|tied
-python scripts/u14e/u14e_correlation.py --tie     # the term-resolved read;  --render redraws from the store
+python scripts/u14e/u14e_correlation.py --tie     # the term-resolved read: the canonical store, its records certified before they are written
+python scripts/u14e/u14e_correlation.py --tie --states 5Lo@6-13 --output-prefix <stem>   # a probe: <stem>.json/.md/.csv, never the canonical files
+python scripts/u14e/u14e_correlation.py --render  # the tables from the store;  --certify re-meters the dumped wavefunctions (no calculation)
+python scripts/u14e/correlation_audit.py --write  # the offline class audit (no PySCF)
 python scripts/u14e/summarize_historical_classes.py --log logs/probe_u14e_e2_radials.log
 ```
 
@@ -93,10 +97,12 @@ At their own optima, m-tied windows (mEh / eV against ROHF):
 
 | term | configuration | E_CAS | E2 | total |
 |---|---|---:|---:|---:|
-| ⁵L° | 5f³6d7s² (7s: 1.82 electrons; the 7s→6d promotion has weight 0.15) | −52.936 / −1.4405 | −334.398 / −9.0994 | −387.334 / −10.5399 |
+| ⁵L° | 5f³6d7s² (7s: 1.82 electrons; the leading configuration's weight is 0.846 in the probe's cold spectrum, map F15 -- a configuration weight, not yet a measured 7s sector probability) | −52.936 / −1.4405 | −334.398 / −9.0994 | −387.334 / −10.5399 |
 | ⁷M° | 5f³6d²7s (six parallel electrons) | −70.147 / −1.9088 | −283.257 / −7.7078 | −353.404 / −9.6166 |
-| ⁷M° − ⁵L° | | +17.211 / +0.468 | −51.141 / −1.392 | −33.930 / −0.923 |
+| ⁵L° − ⁷M° | | +17.211 / +0.468 | −51.141 / −1.392 | −33.930 / −0.923 |
 
+The totals of this table are the archived convention (root-0 E_CAS plus
+the term-mean E2); the root-0 totals differ by at most 0.012 mEh.
 CAS puts the septet 0.47 eV below; with E(2) the parent is 0.92 eV
 below.  Experiment: ⁷M° 0.73 eV above the ground term (26.7 mEh, the
 centroid by the Landé rule).  The difference sits in the classes that
@@ -111,6 +117,11 @@ the parent); the two core–core classes are the same for both terms.
   from four runs agreeing to 1.4e‑7 Eh, 17 components, parity −1,
   variances ≤ 1e‑5.  Releasing 7s² changes the term itself (11.0 mEh
   of E_CAS inside the same term); the slide into ⁷M° is another state.
+- The archived wavefunctions re-meter through the term gate (map F17,
+  `logs/u14e_certify.log`): 4 of 4 states clean, every reading the
+  store carries reproduced to its printed digits.  A state is now
+  certified before it is dumped or recorded, and a subset of the
+  states never writes the canonical store.
 - The ⁵L°–⁷M° order is decided by the external correlation.  Frozen in
   each of three windows the E2 difference between them is −34 to
   −50 mEh, against static differences of −14 to +4 mEh (17 mEh the own

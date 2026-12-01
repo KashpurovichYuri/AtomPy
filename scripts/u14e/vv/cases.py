@@ -222,7 +222,7 @@ F_BLOCK, D_BLOCK = 7, 5     # the base's columns: one 5f radial, one 6d radial
 MIN_TOKENS = {"s": ("8s",), "2s": ("8s", "9s"), "p": ("7p",),
               "d": ("7d",), "f": ("5f",)}
 _BASE_TAG = "(4,12)@r1"
-_BASE: dict = {}            # the converged base, per substrate (in-process)
+_BASE: dict = {}            # id(sub) -> (the substrate, its converged base)
 
 
 def channels_of(tag: str) -> tuple[str, ...]:
@@ -254,7 +254,9 @@ def converged_base(sub: Substrate) -> Built:
     """The minimal family's base: the free state average's CONVERGED
     ``(4,12)@r1`` active block, assembled on the key window's
     purified core (the module docstring) -- computed once per
-    substrate.
+    substrate, for the life of the process: the cache holds the
+    substrate itself, so its key (``id``) is never recycled under a
+    later one.
 
     Raises
     ------
@@ -267,12 +269,12 @@ def converged_base(sub: Substrate) -> Built:
         st = sol.states[0]
         mo = build_full_mo(sub.mf, occupied_core_idx(sub.mf, st.ncore),
                            np.array(st.active), c_core=frozen.space.core)
-        _BASE[key] = Built(
+        _BASE[key] = (sub, Built(
             ActiveSpace(mo, st.ncore, st.ncas, st.nelecas),
             (f"base: the free state average's converged {_BASE_TAG} active "
              f"block on its purified core (ensemble {sol.ensemble:.8f}, "
-             f"{sol.conv})",))
-    return _BASE[key]
+             f"{sol.conv})",)))
+    return _BASE[key][1]
 
 
 def minimal_window(sub: Substrate, channels) -> Built:

@@ -1,12 +1,12 @@
 # U14e: offline correlation audit
 
 Source: `term_correlation.json`, SHA-256 `c8b0521bea477e9a359cdfcce6d688f47eea41ffa399bdcc111dac6911e54fa5`.
-Archived run: `278737016461a2544d58d0069b7ca31c2aabb1ef7d2df06786f51d916fcb4fd8` (PySCF 2.13.1).
+Run: `278737016461a2544d58d0069b7ca31c2aabb1ef7d2df06786f51d916fcb4fd8` (PySCF 2.13.1).
 **Historical data only; no new CASSCF/NEVPT2 calculation.**
 
 ## Two comparisons with different meanings
 
-All values in mEh relative to the same ROHF reference; `E2` below is the **term mean**.
+All values in mEh relative to the same ROHF reference; `E2` below is the **term mean**; Δtotal = root-0 E_CAS + term-mean E2 (the archived convention).
 
 | Δ (to − from) | ΔE_CAS | ΔE2 (term mean) | Δtotal |
 |---|---:|---:|---:|

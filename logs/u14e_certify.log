@@ -1,0 +1,20 @@
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+===== 5Lo@4-12m: 17 components, re-metered from review_5Lo_4-12m.chk | level verdict not stored (the run predates the gate)
+  L^2 (71.99999964152433, 71.99999999992941), S^2 (5.999999999999993, 6.000000000000005), parity (-0.999999999994885, -0.9999999999681197)
+  var L^2 5.9e-06, var S^2 3.6e-14, spread 2.30e-07 mEh | closure 3.8e-13, eigvec residual 2.5e-06
+  as stored: parity [-0.999999999994885, -0.9999999999681197], purity [5.925981895416044e-06, 3.552713678800501e-14], closure 3.7786183880394236e-13, eigvec 2.4695940102074376e-06
+===== 5Lo@6-13: 17 components, re-metered from review_5Lo_6-13.chk | level verdict not stored (the run predates the gate)
+  L^2 (71.9999999078262, 71.99999998660728), S^2 (6.000000000003526, 6.000000000010671), parity (-0.999999999999994, -0.9999999999994797)
+  var L^2 1.5e-06, var S^2 6.4e-11, spread 6.71e-07 mEh | closure 3.8e-13, eigvec residual 5.8e-06
+  as stored: parity [-0.9999999999999938, -0.9999999999994796], purity [1.5418845578096807e-06, 6.400568963726982e-11], closure 3.754798304774315e-13, eigvec 5.750755621504797e-06
+===== 7Mo@6-13: 19 components, re-metered from review_7Mo_6-13.chk | level verdict not stored (the run predates the gate)
+  L^2 (89.99999999874592, 89.9999999994373), S^2 (11.999999999909162, 11.99999999995552), parity (-0.9999999999976937, -0.9999999999892072)
+  var L^2 8.8e-08, var S^2 5.4e-10, spread 6.96e-08 mEh | closure 3.7e-13, eigvec residual 3.7e-06
+  as stored: parity [-0.9999999999976937, -0.9999999999892072], purity None, closure 3.7030764535613844e-13, eigvec 3.707603334809777e-06
+===== 5Le@6-13: 17 components, re-metered from review_5Le_6-13.chk | level verdict not stored (the run predates the gate)
+  L^2 (71.99999966560333, 71.99999998273968), S^2 (6.00000206568332, 6.000004872522504), parity (0.9999999999999994, 1.000000000000001)
+  var L^2 1.1e-05, var S^2 2.9e-05, spread 3.40e-06 mEh | closure 3.7e-13, eigvec residual 1.9e-05
+  as stored: parity [0.9999999999999994, 1.0000000000000013], purity None, closure 3.733695254654031e-13, eigvec 1.8839694396193964e-05
+
+  4 of 4 states clean on every clause the stored wavefunctions can show
+wall 106.60s, maxrss 17444924KB

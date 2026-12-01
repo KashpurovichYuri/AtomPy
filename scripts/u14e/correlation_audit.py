@@ -19,10 +19,26 @@ CLASSES = ("Sr", "Si", "Sijrs", "Sijr", "Srsi", "Srs", "Sij", "Sir")
 NO_HOLE = {"Sr", "Srs"}
 
 
+def _readouts(r):
+    """Read a record of either store schema under the schema-1 names.
+
+    Schema 2 names its energies by readout convention: ``e_cas_root0_meh``
+    and ``total_term_mean_meh`` (the mean of the per-root totals).  Schema 1
+    (the archived store) carries ``e_cas_meh`` (root 0) and a
+    ``total_term_meh`` formed as root-0 E_CAS plus the term-mean E2 -- the
+    report says which convention it shows.
+    """
+    if "e_cas_root0_meh" in r:
+        r["e_cas_meh"] = r["e_cas_root0_meh"]
+        r["total_term_meh"] = r.get("total_term_mean_meh")
+
+
 def load_checked(path=STORE):
     """Reject damaged class sums, energy totals, missing data and mixed policies."""
     path = Path(path)
     store = json.loads(path.read_text(encoding="utf-8"))
+    for r in store["records"]:
+        _readouts(r)
     by_state = {r["state"]: r for r in store["records"]}
     if len(by_state) != len(store["records"]):
         raise ValueError("duplicate state key")
@@ -40,8 +56,11 @@ def load_checked(path=STORE):
                - r["total_root0_meh"]) > 1e-4:
             raise ValueError(f"root-0 total-energy mismatch: {r['state']}")
         if r["e2_term_mean_meh"] is not None:
-            if abs(r["e_cas_meh"] + r["e2_term_mean_meh"]
-                   - r["total_term_meh"]) > 1e-4:
+            # schema 2: the mean of the per-root totals; schema 1: root-0
+            # E_CAS + term-mean E2 (they differ by the term's E_CAS spread)
+            total = ((r["e_cas_term_mean_meh"] if "e_cas_term_mean_meh" in r
+                      else r["e_cas_meh"]) + r["e2_term_mean_meh"])
+            if abs(total - r["total_term_meh"]) > 1e-4:
                 raise ValueError(f"term total-energy mismatch: {r['state']}")
         if any(n < 0 for n in r["class_norms"].values()):
             raise ValueError(f"negative class norm: {r['state']}")
@@ -50,10 +69,13 @@ def load_checked(path=STORE):
             # This store contains either four or six explicitly active electrons.
             raise ValueError(f"active-electron population mismatch: {r['state']}")
     a, b, small = [by_state[x] for x in ("5Lo@6-13", "7Mo@6-13", "5Lo@4-12m")]
-    for key in ("reference_hash", "basis_hash", "ecp_hash", "partition_policy",
-                "route", "tie"):
-        if len({a[key], b[key], small[key]}) != 1:
+    for key in ("reference_hash", "basis_hash", "ecp_hash", "hamiltonian",
+                "partition_policy", "route", "tie"):
+        if len({a.get(key), b.get(key), small.get(key)}) != 1:
             raise ValueError(f"incompatible runs for comparison: {key}")
+    codes = {r.get("code_digest") for r in (a, b, small)}
+    if len(codes) > 1:      # two codes, or one record that names its code
+        raise ValueError("incompatible runs for comparison: code_digest")
     if any(str(r["conv"]).endswith("*") for r in (a, b, small)):
         raise ValueError("nonconverged source in comparison")
     return store, by_state, hashlib.sha256(path.read_bytes()).hexdigest()
@@ -97,15 +119,20 @@ def render(store, by_state, digest):
     s = a["electrons_per_l"]["0"]
     lo, hi = bounds_from_mean(s)
     e4 = small["e_cas_meh"]
+    # the archived store formed its total as root-0 E_CAS + term-mean E2;
+    # schema 2 stores the mean of the per-root totals
+    total_note = ("Δtotal = root-0 E_CAS + term-mean E2 (the archived convention)"
+                  if "e_cas_root0_meh" not in a else
+                  "Δtotal = the term mean of the per-root totals")
     def d(x):
         return f"{x:+.3f}"
     lines = [
         "# U14e: offline correlation audit", "",
         f"Source: `term_correlation.json`, SHA-256 `{digest}`.",
-        f"Archived run: `{store['meta']['run_hash']}` (PySCF {store['meta']['pyscf']}).",
+        f"Run: `{store['meta'].get('run_digest') or store['meta'].get('run_hash')}` (PySCF {store['meta']['pyscf']}).",
         "**Historical data only; no new CASSCF/NEVPT2 calculation.**", "",
         "## Two comparisons with different meanings", "",
-        "All values in mEh relative to the same ROHF reference; `E2` below is the **term mean**.", "",
+        f"All values in mEh relative to the same ROHF reference; `E2` below is the **term mean**; {total_note}.", "",
         "| Δ (to − from) | ΔE_CAS | ΔE2 (term mean) | Δtotal |",
         "|---|---:|---:|---:|",
         f"| ⁵L° CAS(6,13) − ⁵L° CAS(4,12) | {d(a['e_cas_meh']-e4)} | {d(a['e2_term_mean_meh']-small['e2_term_mean_meh'])} | {d(a['total_term_meh']-small['total_term_meh'])} |",
