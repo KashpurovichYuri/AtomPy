@@ -936,8 +936,10 @@ def radial_sa(sub, space, term, nroots, budget=BUDGET, level=0,
     ``closure`` (the converged window's largest closure meter); with
     ``spin``: ``spin`` and ``foreign_below`` ((count, gap mEh) of the
     other-spin roots under the tracked level); with a three-key term:
-    ``parity`` ((min, max) over the tracked roots); with ``spin``:
-    ``purity`` ((max var L^2, max var S^2) over the tracked roots).
+    ``parity`` ((min, max) over the tracked roots) and ``seed_parity``
+    (False: the start window was not l-pure, so the seed read the
+    term's two-key level); with ``spin``: ``purity`` ((max var L^2,
+    max var S^2) over the tracked roots).
 
     Raises
     ------
@@ -964,7 +966,14 @@ def radial_sa(sub, space, term, nroots, budget=BUDGET, level=0,
     mol, mf = sub.mol, sub.mf
     mo, labels = lm_basis(sub, space)
     mask = mask_radial_rotations(labels, space.ncore, space.ncas)
-    seed = term_seed(sub, space, term, nroots, level=level)
+    # the parity key seeds only where the start window is l-pure: a
+    # free optimizer's residual block has no sharp parity to read, and
+    # there the term's two-key level seeds (disclosed)
+    l_pure = parity and all(
+        lab is not None for lab in lm_labels(
+            mol, mf.get_ovlp(), space.active, pure=1.0 - SEED_DEV))
+    seed = term_seed(sub, space, term if l_pure else term[:2], nroots,
+                     level=level)
     mc_opts = {**budget, "ci": seed}
     readout_solver = None
     if spin is not None:
@@ -994,6 +1003,8 @@ def radial_sa(sub, space, term, nroots, budget=BUDGET, level=0,
     if spin is not None:
         sol.certificate["spin"] = spin
         sol.certificate["foreign_below"] = t["foreign_below"]
+    if parity:
+        sol.certificate["seed_parity"] = bool(l_pure)
     sol.certificate["closure"] = max(window_closure(
         mol, sol.states[0].active).values())
     if parity or spin is not None:

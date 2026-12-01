@@ -1,6 +1,6 @@
 """The term-resolved (6,13) question: 5L (the atom's ground term)
 against the L = 9 septet (7M) that the table's 17-root rows average --
-three sections, ``--sections`` choosing them.  Printed only (no store
+five sections, ``--sections`` choosing them.  Printed only (no store
 writes).
 
 ``survey`` The start windows built and certified (composition, closure,
@@ -25,6 +25,27 @@ writes).
            of the lowest 17 roots and the single root, metered at the
            end of every macro cycle; each converged window's
            composition and its own frozen spectrum.
+``spectrum`` The four start windows frozen -- (4,12)m, (6,13)m,
+            (6,13)@r1 and the as-built (6,13) -- each solved COLD over
+            its whole sector (a dense diagonalization; no warm start,
+            no penalty): per level E, spread, count, <L^2>, <S^2>, the
+            variances of both, the parity, the electrons per l and the
+            leading configuration's weight -- the independent spectrum
+            the held runs are certified against.
+``held``    The ground term's parent, 5L of 5f^3 6d 7s^2, held by its
+            SPIN at its own orbital optimum in the six-electron window
+            (``radial_sa(spin=2)``, keyed (72, 6, -1)): first the base
+            ``(4,12)m`` (nothing to hold: it must reproduce the
+            table's row); then the parent from three windows --
+            ``(6,13)m``, 7M's own and the even 5L's (each rebuilt by
+            its own constrained run and restarted through the active
+            block) -- and one repeat of the first (the run-to-run
+            wobble).  Per run: the ensemble, closure, spread, the
+            tracked roots' meters, parity and purity, the electrons
+            per l, ``foreign_below`` (the other-spin roots under the
+            level), root 0 priced as solved and in PySCF's partition;
+            last, every complete declared level of the parent's own
+            window priced inside it.
 ``ground`` The ground term's parent, 5L of 5f^3 6d 7s^2, from the one
            window where it is the lowest level -- the converged window
            of the 5f^2 6d^2 7s^2 5L: a start that needs no excited-level
@@ -53,6 +74,15 @@ solution is kept.
 In sector (5,1) (Ms = 2) a term has its 2L+1 M_L components and only
 S >= 2 terms appear.
 
+A level's name in ``spectrum`` and ``held`` is read off its meters:
+<L^2> -> L, <S^2> -> 2S+1, the parity -> the degree sign (odd).  The
+variances are 0 for a pure component and positive for a mixture -- the
+expectations alone can be hit exactly by one (5L of 5f^2 6d^2 7s^2 and
+5L of 5f^3 6d 7s^2 share (72, 6): the parity tells them apart).  The
+leading configuration is the electrons-per-l sector (n_f, n_d, n_s)
+carrying the most weight; its weight is summed over that sector's
+determinants.
+
 Run from the repo root -- one section per process, each to its own log:
     OMP_NUM_THREADS=32 python scripts/probes/probe_u14e_terms_6_13.py --sections terms \\\\
         | tee logs/probe_u14e_terms_6_13_terms.log
@@ -77,7 +107,8 @@ from pyscf import fci, mcscf  # noqa: E402
 from pyscf.fci import cistring  # noqa: E402
 
 from atomterm.core import purified_core_orbitals  # noqa: E402
-from atomterm.detbasis import sector_dimension  # noqa: E402
+from atomterm.detbasis import determinant_basis, sector_dimension  # noqa: E402
+from atomterm.operators import ci_in_detbasis_order  # noqa: E402
 from atomterm.windows import (build_full_mo, lm_sectors, occupied_core_idx,  # noqa: E402
                               shell_weights)
 
@@ -231,7 +262,7 @@ def phases() -> None:
     """Print the duration of every step of a constrained state average
     (the route's own steps, timed here)."""
     for name in ("lm_basis", "term_seed", "constrained_casscf", "_readout",
-                 "_tracked_level"):
+                 "_cold_enough", "_trap"):
         real = getattr(routes, name)
 
         def timed(*a, _real=real, _name=name, **k):
@@ -258,9 +289,10 @@ def capped(cap=DEPTH_CAP, wide=None):
     window's solves is rescaled to start at ``width`` roots -- its
     spectrum was read there -- (``width``, ``2 width``, ...), the
     library's doubling otherwise."""
-    real_cold, real_trap = routes._cold, routes._tracked_level
+    real_cold = routes._cold
+    real_enough, real_trap = routes._cold_enough, routes._trap
 
-    def cold(sub, sp, mo, nroots):
+    def cold(sub, sp, mo, nroots, parity=False):
         if wide is not None and mo is wide[0].mo:
             # the library's schedule n0, 2 n0, ... (n0 = the term's roots
             # + its margin) becomes width, 2 width, ...
@@ -268,26 +300,33 @@ def capped(cap=DEPTH_CAP, wide=None):
         if nroots > cap:
             raise DepthCap(f"a cold solve of {nroots} roots is beyond the "
                            f"depth cap of {cap}")
-        return real_cold(sub, sp, mo, nroots)
+        return real_cold(sub, sp, mo, nroots, parity=parity)
 
-    def trap(*a, **k):
+    def enough(*a, **k):
         try:
-            return real_trap(*a, **k)
+            return real_enough(*a, **k)
         except DepthCap as err:
             DEPTH["hit"] = str(err)
-            return float("nan"), float("nan"), None, ()
+            return [], []                 # the trap check has nothing to read
 
-    routes._cold, routes._tracked_level = cold, trap
+    def trap(states, *a, **k):
+        if not states:
+            return {"below": float("nan"), "above": float("nan"),
+                    "which": None, "picture": (), "foreign_below": None}
+        return real_trap(states, *a, **k)
+
+    routes._cold, routes._cold_enough, routes._trap = cold, enough, trap
     try:
         yield
     finally:
-        routes._cold, routes._tracked_level = real_cold, real_trap
+        routes._cold, routes._cold_enough, routes._trap = (
+            real_cold, real_enough, real_trap)
 
 
 # ------------------------------------------------------------ the terms
 
 def run_term(name, term, nroots, level, space, budget=BUDGET,
-             own=OWN) -> object:
+             own=OWN, spin=None, certified=False) -> object:
     """One constrained state average, seeded on the term's ``level``-th
     level of the frozen window; its record, or None when the route
     refuses it.  The record: the term, the seed level, the conv cell,
@@ -297,7 +336,7 @@ def run_term(name, term, nroots, level, space, budget=BUDGET,
     DEPTH["hit"] = None
     try:
         sol = radial_sa(_SUB, space, term, nroots, budget=budget, level=level,
-                        strict=False)
+                        strict=False, spin=spin)
     except ValueError as err:
         print(f"  [refused] {name}, level {level}: {err}", flush=True)
         return None
@@ -332,11 +371,24 @@ def run_term(name, term, nroots, level, space, budget=BUDGET,
           f"closure {c['closure']:.1e}; core leak {c['core_leak']:.1e}; "
           f"orbitals {c['ortho']:.1e}; eigenpairs {c['residual']:.1e}",
           flush=True)
+    for key, text in (("foreign_below", "the other-spin roots under the level"),
+                      ("parity", "the tracked roots' parity"),
+                      ("purity", "the tracked roots' max variances (L^2, S^2)"),
+                      ("seed_parity", "the seed read the parity key")):
+        if key in c:
+            print(f"      {text}: {c[key]}", flush=True)
     cfg = state_populations(list(sol.states), s, rows)
     print(f"      the ensemble's electrons: {config_text(cfg)}", flush=True)
-    _states, _meters, own_meters = spectrum(
-        _SUB, space, sol.states[0].mo_coeff, own,
-        "the converged window's own frozen spectrum", tracked=list(sol.states))
+    if certified:
+        certified_spectrum(_SUB, space, sol.states[0].mo_coeff, own,
+                           "the converged window's own frozen spectrum",
+                           first=16)
+        own_meters = meter(_SUB.mol, sol.states[0].active, space.sector,
+                           [st.ci for st in sol.states])
+    else:
+        _states, _meters, own_meters = spectrum(
+            _SUB, space, sol.states[0].mo_coeff, own,
+            "the converged window's own frozen spectrum", tracked=list(sol.states))
     print(f"      the tracked roots' own meters in it: {hist_text(own_meters)}",
           flush=True)
     e2 = None
@@ -359,7 +411,7 @@ def run_term(name, term, nroots, level, space, budget=BUDGET,
     except Exception:                      # reported, never masked
         print(f"      [pricing failed]\n{traceback.format_exc()}", flush=True)
     return {"term": name, "level": level, "conv": sol.conv, "dE": d_e,
-            "config": cfg, "ended": code, "e2": e2,
+            "config": cfg, "ended": code, "e2": e2, "sol": sol,
             "active": np.array(st0.active)}
 
 
@@ -746,18 +798,226 @@ def ground_section(sub) -> None:
                          "the 7M window")
 
 
+# ------------------------------------------------- the certified cold spectra
+
+PARENT = (72.0, 6.0, -1.0)      # 5L of 5f^3 6d 7s^2: (<L^2>, <S^2>, parity)
+EVEN5 = (72.0, 6.0, 1.0)        # 5L of 5f^2 6d^2 7s^2 (the other configuration)
+SEPTET = (90.0, 12.0, -1.0)     # 7M of 5f^3 6d^2 7s
+QUINTET_K = (56.0, 6.0, -1.0)   # 5K of 5f^3 6d 7s^2
+LETTERS = "SPDFGHIKLMNOQR"      # L = 0, 1, 2, ...
+DECLARED = {                    # the terms a six-electron window's levels name
+    "5L odd": ("5L of 5f^3 6d 7s^2", PARENT, 17),
+    "5L even": ("5L of 5f^2 6d^2 7s^2", EVEN5, 17),
+    "7M odd": ("7M of 5f^3 6d^2 7s", SEPTET, 19),
+    "5K odd": ("5K of 5f^3 6d 7s^2", QUINTET_K, 15),
+}
+
+
+def term_symbol(l2, s2, parity) -> str:
+    """The term a level's meters name: ``<L^2>`` -> L, ``<S^2>`` ->
+    2S+1, the parity -> ``-`` (odd) or ``+`` (even); ``?`` where the
+    expectations are no eigenvalues."""
+    big_l = (np.sqrt(1.0 + 4.0 * l2) - 1.0) / 2.0
+    spin = (np.sqrt(1.0 + 4.0 * s2) - 1.0) / 2.0
+    if (abs(big_l - round(big_l)) > 1e-3 or abs(spin - round(spin)) > 1e-3
+            or round(big_l) >= len(LETTERS)):
+        return "?"
+    return (f"{2 * int(round(spin)) + 1}{LETTERS[int(round(big_l))]}"
+            + ("-" if parity < 0 else "+"))
+
+
+def _configs(norb, na, nb, ls) -> list:
+    """Each determinant's electrons-per-l configuration (a sorted tuple
+    of (l, n)), in the determinant order the meters read."""
+    out = []
+    for det in determinant_basis(norb, na, nb):
+        n = {}
+        for j in det:
+            l = ls[j % norb]
+            n[l] = n.get(l, 0) + 1
+        out.append(tuple(sorted(n.items())))
+    return out
+
+
+def _leading(ci, ncas, sector, configs) -> str:
+    """The configuration sector carrying the most weight of one root,
+    and that weight."""
+    w = ci_in_detbasis_order(np.asarray(ci).ravel(), ncas, *sector)
+    weight = {}
+    for x, cfg in zip(np.real(w) ** 2, configs):
+        weight[cfg] = weight.get(cfg, 0.0) + x
+    cfg, top = max(weight.items(), key=lambda kv: kv[1])
+    return " ".join(f"{'spdfgh'[l]}{n}" for l, n in cfg) + f" {top:.3f}"
+
+
+def certified_spectrum(sub, space, mo, nroots, title, first=FIRST) -> tuple:
+    """One fresh exact solve of the sector in the window whose [core |
+    active] is ``mo``'s -- no warm start, no penalty -- with EVERY
+    meter per root: (<L^2>, <S^2>, parity, var L^2, var S^2).  The
+    levels (neighbours within ``CLUSTER``) are printed with their
+    term symbol; the first ``first`` of them.  Returns ``(states,
+    reads)``."""
+    mol, mf = sub.mol, sub.mf
+    dim = sector_dimension(space.ncas, *space.sector)
+    nroots = min(nroots, dim)
+    t0 = time.time()
+    s = mf.get_ovlp()
+    mo = orthonormalize(mo, s, space.ncore, space.ncas)
+    win = ActiveSpace(mo, space.ncore, space.ncas, space.sector)
+    cas = routes._readout(mf, win, mo, nroots, exact=True)
+    states = [routes.State(cas, k) for k in range(nroots)]
+    ls = routes._column_ls(mol, s, win.active)
+    m = Meters(mol, win.active, win.sector, ls=ls)
+    reads = [m.of(st.ci) + (m.parity(st.ci),) + m.purity(st.ci)
+             for st in states]
+    configs = _configs(space.ncas, *space.sector, ls)
+    leading = [_leading(st.ci, space.ncas, space.sector, configs)
+               for st in states]
+    print(f"  {title} ({len(states)} roots of {dim} determinants, "
+          f"{time.time() - t0:.0f} s):", flush=True)
+    rows = shell_rows(mol)
+    groups = []
+    for k, st in enumerate(states):
+        if groups and (st.e_ref - states[groups[-1][-1]].e_ref) * 1e3 <= CLUSTER:
+            groups[-1].append(k)
+        else:
+            groups.append([k])
+    for j, g in enumerate(groups[:first]):
+        e = np.array([states[k].e_ref for k in g])
+        r0 = reads[g[0]]
+        same = all(max(abs(a - b) for a, b in zip(reads[k][:3], r0[:3]))
+                   <= 1e-3 for k in g)
+        l2 = [reads[k][0] for k in g]
+        s2 = [reads[k][1] for k in g]
+        par = [reads[k][2] for k in g]
+        name = term_symbol(*r0[:3]) if same else "mixed"
+        print(f"    level {j:4d}, roots {g[0]:4d}..{g[-1]:4d} ({len(g):2d}) "
+              f"{name:>7s}: {(e.mean() - E_ROHF) * 1e3:+9.3f} mEh  spread "
+              f"{(e.max() - e.min()) * 1e3:.4f} | <L2> {min(l2):8.4f}"
+              f"..{max(l2):8.4f} var {max(reads[k][3] for k in g):.1e} | "
+              f"<S2> {min(s2):.1f}..{max(s2):.1f} var "
+              f"{max(reads[k][4] for k in g):.1e} | parity {min(par):+.4f}"
+              f"..{max(par):+.4f} | "
+              f"{config_text(state_populations([states[k] for k in g], s, rows))}"
+              f" | leading {leading[g[0]]}", flush=True)
+    if len(groups) > first:
+        print(f"    ({len(groups) - first} further level(s) not printed)",
+              flush=True)
+    return states, reads
+
+
+def spectrum_section(sub) -> None:
+    """The four start windows frozen, each its whole-sector cold
+    spectrum with every meter."""
+    print("\n===== the start windows, frozen: the independent cold "
+          "spectra =====", flush=True)
+    base = ladder.CASES["(4,12)m"].window(sub).space
+    certified_spectrum(
+        sub, base, base.mo, sector_dimension(base.ncas, *base.sector),
+        "the base (4,12)m [5f, 6d; the 7s^2 pair in the frozen core]",
+        first=30)
+    for wname, build, _plan in STARTS:
+        space = build(sub).space
+        certified_spectrum(sub, space, space.mo, SPECTRUM,
+                           f"the start {wname}", first=FIRST)
+
+
+# ------------------------------------------------------------- the held parent
+
+NAME_P = "5L of 5f^3 6d 7s^2 (L = 8, S = 2, odd)"
+
+
+def price_certified(sub, space, mo, title) -> None:
+    """Root 0 of every complete declared level in a converged window,
+    priced in PySCF's partition and with the window as solved."""
+    states, reads = certified_spectrum(sub, space, mo, OWN, title, first=16)
+    s, rows = sub.mf.get_ovlp(), shell_rows(sub.mol)
+    print(f"  every complete declared level of {title}, priced (root 0, "
+          f"mEh):", flush=True)
+    for key, (name, term, n) in DECLARED.items():
+        for j, c in enumerate(lev for lev in term_levels(states, reads, term, n)
+                              if len(lev) == n):
+            st = states[c[0]]
+            d = (st.e_ref - E_ROHF) * 1e3
+            default = price_pyscf(st)
+            with partition_as_solved():
+                solved = price_pyscf(st)
+            print(f"    {key:8s} level {j}: roots {c[0]:3d}..{c[-1]:3d} | "
+                  f"static {d:+9.3f} | E(2) PySCF {default * 1e3:+9.3f} | "
+                  f"as solved {solved * 1e3:+9.3f} (resorted "
+                  f"{resorted(st)}) | total {d + solved * 1e3:+9.3f} | "
+                  f"{config_text(state_populations([states[k] for k in c], s, rows))}",
+                  flush=True)
+
+
+def held_section(sub) -> None:
+    """The ground term's parent held by its spin (the module
+    docstring)."""
+    print("\n===== the parent held by its spin: 5L of 5f^3 6d 7s^2, "
+          "keyed (72, 6, -1), 17 roots =====", flush=True)
+    base = ladder.CASES["(4,12)m"].window(sub).space
+    m = start_m(sub).space
+    r1 = ladder.CASES["(6,13)@r1"].window(sub).space
+    records = []
+    print("\n  --- the base (4,12)m: nothing to hold (sector (4,0) holds "
+          "S = 2 only); the table's row must come back ---", flush=True)
+    with capped():
+        rec = run_term(NAME_P, PARENT, 17, 0, base, own=OWN, spin=2,
+                       certified=True)
+    if rec is not None:
+        records.append(("the base (4,12)m", rec))
+    print("\n  --- the windows: 7M's own and the even 5L's, rebuilt by "
+          "their constrained runs ---", flush=True)
+    with capped(wide=(r1, SPECTRUM)):
+        even = run_term(NAME5, L5, 17, 0, r1)
+    with capped(wide=(m, SPECTRUM)):
+        septet = run_term(TERMS["7M"][0], TERMS["7M"][1], 19, 0, m)
+    windows = [("(6,13)m [base + the 7s pair]", m)]
+    if septet is not None:
+        windows.append(("7M's own window", restart(sub, m, septet)))
+    if even is not None:
+        windows.append(("the even 5L's window", restart(sub, r1, even)))
+    print("\n  --- the parent, held, from each window ---", flush=True)
+    with capped():
+        for wname, space in windows:
+            rec = run_term(f"the parent from {wname}", PARENT, 17, 0, space,
+                           own=OWN, spin=2, certified=True)
+            if rec is not None:
+                records.append((wname, rec))
+        rec = run_term("the parent from (6,13)m, REPEATED", PARENT, 17, 0, m,
+                       own=OWN, spin=2, certified=True)
+        if rec is not None:
+            records.append(("(6,13)m, repeated", rec))
+    print("\n===== the held parent side by side (mEh vs ROHF) =====",
+          flush=True)
+    for wname, rec in records:
+        sol, c = rec["sol"], rec["sol"].certificate
+        print(f"    {wname[:34]:34s} {rec['dE']:+9.3f} | {rec['conv']:>13s} "
+              f"| spread {(max(s.e_ref for s in sol.states) - min(s.e_ref for s in sol.states)) * 1e3:.2e} "
+              f"| closure {c['closure']:.1e} | {config_text(rec['config'])} "
+              f"| E(2) root 0 {rec['e2'] * 1e3:+8.3f} | total "
+              f"{rec['dE'] + rec['e2'] * 1e3:+9.3f}", flush=True)
+    own = [rec for wname, rec in records if wname.startswith("(6,13)m [")]
+    if own:
+        window = restart(sub, m, own[0])
+        with capped():
+            price_certified(sub, window, window.mo, "the parent's own window")
+
+
 def main(argv=None) -> int:
     global _SUB, E_ROHF
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--sections", nargs="+", default=["terms", "path"],
-                   choices=["survey", "terms", "path", "ground"])
+                   choices=["survey", "terms", "path", "ground", "spectrum",
+                            "held"])
     args = p.parse_args(argv)
     _SUB = Substrate.load()
     E_ROHF = rohf_energy()
     phases()
     for section in args.sections:
         {"survey": survey, "terms": terms_section, "path": path_section,
-         "ground": ground_section}[section](_SUB)
+         "ground": ground_section, "spectrum": spectrum_section,
+         "held": held_section}[section](_SUB)
     return 0
 
 
