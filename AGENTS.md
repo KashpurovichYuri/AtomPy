@@ -39,7 +39,7 @@ restrictions lift). Mechanical enforcement: the global
 ## Running things
 
 ```bash
-pytest -m fast                                  # the gate's base: 486 tests, seconds
+pytest -m fast                                  # the gate's base: 518 tests, seconds
 pytest tests/unit/test_X.py tests/integration/Y.py   # + the diff's targeted files
 python scripts/run.py <atoms>                   # term tables -> elements/<Atom>/
 python scripts/regen_cells.py <atom> \
@@ -59,6 +59,10 @@ python scripts/u14e/u14e_correlation.py            # the term-resolved correlati
                                                   # --output-prefix and writes only files that are new or untracked;
                                                   # --certify re-meters the dumped wavefunctions (no calculation);
                                                   # --compare asks whether a prefixed run reproduces the archived store
+python scripts/u14e/u14e_sectors.py --output-prefix <stem>
+                                                  # the 7s occupation sectors of a run's certified wavefunctions:
+                                                  # p(7s^0, 7s^1, 7s^2) per component, the joint law over the shells;
+                                                  # nothing solved -> <stem>.sectors.{md,json}
 python scripts/u14e/correlation_audit.py --write # the offline NEVPT2-class audit of the store
                                                   # -> CORRELATION_AUDIT.md + NEVPT_CLASS_DELTAS.csv (no PySCF)
 ```
@@ -243,7 +247,7 @@ cold-start warning surface.
 
 ## Tests
 
-`pytest` runs 580 tests. The fast tier: `pytest -m fast` = 486
+`pytest` runs 612 tests. The fast tier: `pytest -m fast` = 518
 tests in seconds (machine-light selection). The heavy tail is
 HOURS-class — the per-commit gate is the fast tier plus the diff's
 targeted files (see Running things); the full-suite run is RETIRED. A
@@ -266,12 +270,13 @@ Layout and tiers:
 - `tests/unit/test_u14e_vv_*.py` pin the U14e V&V library
   (`scripts/u14e/vv`: the D2h column algebra, the reference substrate,
   the active spaces, the routes and their birth certificate, the
-  pricing adapters, the table, the case table, the verdict ledger) on
-  that frozen carbon reference — the library's contract is its modules'
-  docstrings, and the pins are the only tests outside `src/`.
-  `tests/unit/test_u14e_correlation.py` pins the term-resolved read's
-  instrument the same way (the term gate, the store's protection and
-  validation, the readout conventions, the provenance).
+  pricing adapters, the occupation sectors, the table, the case table,
+  the verdict ledger) on that frozen carbon reference — the library's
+  contract is its modules' docstrings, and the pins are the only tests
+  outside `src/`.  `tests/unit/test_u14e_correlation.py` and
+  `tests/unit/test_u14e_sectors.py` pin the term-resolved read and the
+  7s-sector experiment the same way (the term gate, the store's
+  protection and validation, the readout conventions, the provenance).
 - `tests/offline/` = the PySCF-free tier: the committed store's audit,
   runnable by plain `unittest` without the repo's environment.
 - `tests/integration/` = the campaign chemistry (TM references,
@@ -446,9 +451,12 @@ Stage A is done (map F17 -- the checkpoints hashed against the store,
 the term gate, the store's protection, the readout conventions; the
 archived wavefunctions re-metered, 4 of 4 clean); its review and
 simplification, and the adoption of the second review's READMEs, are
-map F18. Next: the certified rerun (is the archived read reproducible
-and certifiable by committed code?), then the 7s occupation sectors --
-the user's call (ticket 50).
+map F18. The certified rerun reproduced the archived read (137 of 137
+quantities within their band; every state's level verdict 0) and the
+7s occupation sectors are measured -- map F19, ticket 50: of the 15%
+of the ⁵L° parent without its 7s² pair, 85% is a single promotion to
+6d and 15% a double. Waiting on the user: the promotion of the rerun's
+store, and the next experiment (the fixed-orbital 7s² restriction).
 
 Review protocol after each ticket wave, then a design survey:
 

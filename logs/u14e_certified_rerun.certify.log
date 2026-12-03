@@ -1,0 +1,20 @@
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+===== 5Lo@4-12m: 17 components, re-metered from _certified_rerun.tmp_5Lo_4-12m.chk; conv 4.4e-11/2 | level 0 (as stored)
+  L^2 (71.99999964152441, 71.99999999992946), S^2 (5.999999999999997, 6.000000000000008), parity (-0.9999999999948852, -0.9999999999681204)
+  var L^2 5.9e-06, var S^2 2.8e-14, spread 2.30e-07 mEh | closure 3.8e-13, eigvec residual 2.5e-06
+  as stored: parity [-0.9999999999948852, -0.9999999999681204], purity [5.925981895416044e-06, 2.842170943040401e-14], closure 3.7785862602104767e-13, eigvec 2.469594606348074e-06
+===== 5Lo@6-13: 17 components, re-metered from _certified_rerun.tmp_5Lo_6-13.chk; conv 1.5e-09/5 | level 0 (as stored)
+  L^2 (71.99999990784157, 71.99999998570505), S^2 (6.000000000003552, 6.000000000010473), parity (-0.9999999999999959, -0.9999999999992724)
+  var L^2 1.5e-06, var S^2 6.3e-11, spread 6.70e-07 mEh | closure 3.8e-13, eigvec residual 5.8e-06
+  as stored: parity [-0.9999999999999959, -0.9999999999992724], purity [1.5416035239468329e-06, 6.279776698647765e-11], closure 3.754939425703669e-13, eigvec 5.751372278673355e-06
+===== 7Mo@6-13: 19 components, re-metered from _certified_rerun.tmp_7Mo_6-13.chk; conv 5.9e-08/3 | level 0 (as stored)
+  L^2 (89.99999999874596, 89.9999999994373), S^2 (11.999999999909173, 11.999999999955527), parity (-0.9999999999976965, -0.9999999999892064)
+  var L^2 8.8e-08, var S^2 5.4e-10, spread 6.96e-08 mEh | closure 3.7e-13, eigvec residual 3.7e-06
+  as stored: parity [-0.9999999999976965, -0.9999999999892064], purity [8.831739251036197e-08, 5.449010131997056e-10], closure 3.703007946745501e-13, eigvec 3.707604331106801e-06
+===== 5Le@6-13: 17 components, re-metered from _certified_rerun.tmp_5Le_6-13.chk; conv 8.0e-09/4 | level 0 (as stored)
+  L^2 (71.99999966561234, 71.99999998273974), S^2 (6.000002065682521, 6.000004872521668), parity (0.9999999999999989, 1.000000000000001)
+  var L^2 1.1e-05, var S^2 2.9e-05, spread 3.40e-06 mEh | closure 3.7e-13, eigvec residual 1.9e-05
+  as stored: parity [0.9999999999999989, 1.000000000000001], purity [1.077279830496991e-05, 2.9235106261182864e-05], closure 3.733740540286587e-13, eigvec 1.8839693691715995e-05
+
+  4 of 4 states clean on every clause the stored wavefunctions can show
+certify: wall 111.13s, maxrss 18062356KB

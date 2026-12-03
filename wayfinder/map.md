@@ -20,11 +20,13 @@ delivery chain.
   DESIGN-FIRST, user-gated — the render-level significance policy
   (the stores keep everything; the table keeps the physics).
 - [50 — The certified rerun, then the 7s occupation sectors](tickets/50-the-certified-rerun-and-the-7s-sectors.md):
-  the focused review's next session, WAITING FOR THE USER — Stage A's
-  checks, fixes and review are done (F17, F18): is the archived read
-  reproducible and certifiable by committed code (about an hour's
-  calculation), and is the departure from 7s² in ⁵L° a single or a
-  double promotion (read-only on the certified dumps)?
+  BOTH ANSWERED (F19): the archived read is reproducible and
+  certifiable (137 of 137 quantities within their band; every state's
+  level verdict 0), and the departure from 7s² in ⁵L° is 85% a single
+  promotion, 15% a double, the electron going to 6d.  THE USER'S TWO
+  CALLS: the promotion of the rerun's store (untracked under
+  scripts/u14e/_certified_rerun.tmp*), and the next experiment (the
+  fixed-orbital 7s² restriction, then the Sr/Sir difference).
 - [51 — Decompose the term-resolved read](tickets/51-decompose-the-term-resolved-read.md):
   AFTER ticket 50's experiments (the user's order) — one file of 1593
   lines split along its seams, every function carrying its contract.
@@ -699,6 +701,58 @@ configuration-inert).
        where the gitignored rungs live -- PRE-EXISTING (verified at
        bc7f9b8), a clone-safety gap of the suite, not of this change;
        the candidate fix is those tests creating their directory.
+  F19 (MEASURED 2026-12-01..03; ticket 50's two experiments;
+       logs/u14e_certified_rerun{,.compare,.certify,.sectors}.log)
+       THE CERTIFIED RERUN (the review's "Gate A"): is the archived
+       term-resolved read reproducible and certifiable by committed
+       code?  YES.  The full read under a prefix (2605 s): four states,
+       each CERTIFIED before its dump -- the level verdict, the clause
+       the archived run never stored, is 0 for every state -- and the
+       15 frozen levels at the archived root ranges.  --compare against
+       the archived store: 137 of 137 banded quantities within their
+       band -- E_CAS to 1.8e-08 mEh (band 1e-04), E(2) and the totals
+       to 0.022 mEh (the floor 0.1), the electrons per l to 4e-08
+       (band 1e-04); --certify: the new dumps equal their store, 4 of
+       4 clean.  READ: the SAME wavefunction (E_CAS equal to 1e-11 Eh)
+       prices E(2) differently by up to 0.022 mEh at root 0 and by
+       0.005 as the term mean -- the instrument's own noise, seen at
+       its source (F15's 0.1 mEh floor stands; the term mean is the
+       steadier readout).  THE STORE IS UNCHANGED (sha256 c8b0521b..):
+       the rerun's store, tables, dumps, comparison and sectors pages
+       sit untracked under scripts/u14e/_certified_rerun.tmp* until the
+       user's promotion decision.  THE 7S OCCUPATION SECTORS (Phase B;
+       u14e_sectors.py on the rerun's certified dumps, 11 s, nothing
+       solved): 5L° at CAS(6,13) -- p(7s^0) 0.022902, p(7s^1)
+       0.130721, p(7s^2) 0.846377: of the 15.4% not doubly occupied
+       85.1% is a SINGLE promotion, 14.9% a DOUBLE; the joint law
+       P(N_7s, N_6d, N_5f) is three sectors to 7e-05 -- 5f^3 6d 7s^2
+       0.846377, 5f^3 6d^2 7s 0.130677, 5f^3 6d^3 7s^0 0.022872: the 7s
+       hole goes to 6d and the 5f count stays three (Cov(N_7s, N_6d) =
+       -Var(N_7s) to 1e-04; Cov(N_7s, N_5f) -1.4e-04).  7M°: 0.000453
+       / 0.999547 / 0 -- p2 = 0 as a maximal-spin state demands; the
+       even 5L: 0.016380 / 0.041240 / 0.942380 (a 6d -> 5f channel of
+       0.15%).  F15's "weight 0.846 of 5f^3 6d 7s^2" is P(7s^2)
+       itself.  CERTIFICATES: the 7s column named by the S metric
+       (active column 12, the only l-pure s column), its S-overlap
+       with the reference's closed s pair 0.9935 = sqrt(0.9873), the
+       pair's own s weight; three constructions reconciled to 1.1e-14;
+       root 0's <N_7s> against the store's AO-trace population to
+       1e-14 in three symmetry classes; the rigorous bound from the
+       mean (0.8235 <= 0.8464 <= 0.9117); the components' spread
+       7e-05 / 7e-07 / 6e-05 -- the readout's eigenvector residual,
+       first order, and thread-dependent (a test band grazed at 1e-08:
+       1.65e-09 under 8 threads, 3.2e-08 under 16).
+       INSTRUMENT (vv/sectors.py): PySCF's reduced-density kernels
+       misread a COMPLEX CI vector (2.13.1: <n_s> of s^1 a^1 reads 0.5
+       from a complex-typed array of real entries, 1.0 from the real
+       one) -- the anchor is taken on real vectors only.  On carbon's
+       [2s, 2p] window nine roots read (L^2, S^2) = (2, 2): three 3P
+       terms (2s^2 2p^2, 2s^1 2p^3, 2s^0 2p^4), told apart by energy
+       (F13's lesson), their laws mirrored under 2s^2 2p^2 <->
+       2s^0 2p^4 and p1 = 0 by parity; the OPTIMIZED state's law
+       differs from the frozen window's (the optimizer relaxes the AO
+       columns, 0.60 Eh lower) -- the experiment reads the optimized,
+       certified state.
   THE HF-VIRTUAL CHANNEL SCREEN -- MEASURED 2026-11-27
   (`u14e_vv_screen.py` + logs/u14e_vv_screen.log,
   logs/u14e_vv_screen_spectrum.log; the inventory `vv.channels`):

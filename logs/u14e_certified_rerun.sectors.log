@@ -1,0 +1,7 @@
+  ROHF (trusted rung, loaded): E = -50.38185233, nao 177
+  5Lo@4-12m: no active s column
+  5Lo@6-13: p(7s^0, 7s^1, 7s^2) = 0.022902, 0.130721, 0.846377
+  7Mo@6-13: p(7s^0, 7s^1, 7s^2) = 0.000453, 0.999547, 0.000000
+  5Le@6-13: p(7s^0, 7s^1, 7s^2) = 0.016380, 0.041240, 0.942380
+  written scripts/u14e/_certified_rerun.tmp.sectors.md and .json; 11 s
+wall 10.94s, maxrss 428284KB
